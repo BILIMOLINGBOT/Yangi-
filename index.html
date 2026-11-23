@@ -14,6 +14,7 @@
       --text-secondary: #8E8E93;
       --accent-orange: #FF9F0A;
       --accent-blue: #0A84FF;
+      --accent-green: #30D158;
       --border-color: rgba(255, 255, 255, 0.08);
     }
 
@@ -63,14 +64,12 @@
       transition: all 0.3s ease;
     }
 
-    /* Olov o'chgan holat */
     .streak-pill .streak-icon {
       filter: grayscale(100%) opacity(0.4);
       transform: scale(0.95);
       transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Olov yongan holat (1-kun qo'shilganda yoki Bajarildi bosilganda) */
     .streak-pill.lit {
       border-color: rgba(255, 159, 10, 0.55);
       background: rgba(255, 159, 10, 0.14);
@@ -80,6 +79,25 @@
     .streak-pill.lit .streak-icon {
       filter: grayscale(0%) opacity(1);
       transform: scale(1.2);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: background 0.3s ease;
+    }
+
+    .sync-dot.online {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.6);
     }
 
     .stats-badge {
@@ -151,6 +169,17 @@
       border-radius: 8px;
     }
 
+    .stage-pill.overdue {
+      color: var(--accent-orange);
+      background: rgba(255, 159, 10, 0.16);
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     .task-title {
       font-size: 17px;
       font-weight: 600;
@@ -158,6 +187,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .task-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
     .done-btn {
@@ -200,7 +235,7 @@
 
     .empty-desc {
       font-size: 14px;
-      max-width: 250px;
+      max-width: 260px;
       line-height: 1.45;
     }
 
@@ -314,6 +349,7 @@
       font-size: 13px;
       color: var(--text-secondary);
       margin-bottom: 16px;
+      line-height: 1.4;
     }
 
     .input-field {
@@ -382,7 +418,10 @@
       <span class="streak-icon">🔥</span>
       <span id="streakCount">0</span>
     </div>
-    <div class="stats-badge" id="todayStats">Bugun: 0 ta</div>
+    <div class="header-right">
+      <div class="sync-dot" id="syncDot" title="Firebase sinxronizatsiya"></div>
+      <div class="stats-badge" id="todayStats">Bugun: 0 ta</div>
+    </div>
   </header>
 
   <div class="toast" id="toast"></div>
@@ -407,13 +446,33 @@
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <div class="modal-title">Bugun yangi nima o‘rgandingiz?</div>
-      <div class="modal-sub">Bugun 1-kun hisoblanadi. Ertaga (2-kuni) Bajarildi tugmasi bilan chiqadi.</div>
-      <input type="text" id="topicInput" class="input-field" placeholder="Mavzu nomini yozing..." autocomplete="off" />
+      <div class="modal-sub">Bugun 1-kun hisoblanadi. Keyingi takrorlashlar o‘rganilgan sanadan qat’iy 2, 7, 14 va 30-kunlarda chiqadi.</div>
+      <input type="text" id="topicInput" class="input-field" placeholder="Mavzu yoki ibora nomini yozing..." autocomplete="off" />
       <button class="save-btn" id="saveTopicBtn">Saqlash (1-kun)</button>
     </div>
   </div>
 
-  <script>
+  <!-- Firebase Modular SDK (v10+) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Firebase konfiguratsiyasi
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0gBUJNcrgvvntcrfKK7Ky8t6_9Qb96Io",
+      authDomain: "bilimilova-64833.firebaseapp.com",
+      databaseURL: "https://bilimilova-64833-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "bilimilova-64833",
+      storageBucket: "bilimilova-64833.firebasestorage.app",
+      messagingSenderId: "890689414502",
+      appId: "1:890689414502:web:3ff3fbf91870dfaf0c14a7",
+      measurementId: "G-SBD2L3ZDLJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Telegram WebApp sozlamalari
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -422,6 +481,24 @@
       tg.setBackgroundColor('#000000');
     }
 
+    // Foydalanuvchini aniqlash (Telegram ID yoki Qurilma ID)
+    function getUserId() {
+      const tgUserId = tg?.initDataUnsafe?.user?.id;
+      if (tgUserId) return `tg_${tgUserId}`;
+
+      let deviceId = localStorage.getItem('sr_device_id');
+      if (!deviceId) {
+        deviceId = 'dev_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+        localStorage.setItem('sr_device_id', deviceId);
+      }
+      return deviceId;
+    }
+
+    const userId = getUserId();
+    const userRef = ref(db, `users/${userId}`);
+    const topicsRef = ref(db, `users/${userId}/topics`);
+    const streakRef = ref(db, `users/${userId}/streak`);
+
     function haptic(type = 'light') {
       if (tg?.HapticFeedback) {
         if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
@@ -429,7 +506,11 @@
       }
     }
 
-    // Aniq mahalliy sana (YYYY-MM-DD)
+    // ==========================================
+    // SANA VA 1-2-7-14-30 QAT'IY HISOBLASH MANTIQI
+    // ==========================================
+    const REVIEW_STAGES = [2, 7, 14, 30];
+
     function formatLocalDate(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -437,11 +518,22 @@
       return `${y}-${m}-${d}`;
     }
 
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
     function addDaysToDateStr(baseDateStr, daysToAdd) {
-      const [y, m, d] = baseDateStr.split('-').map(Number);
-      const date = new Date(y, m - 1, d);
+      const date = parseLocalDate(baseDateStr);
       date.setDate(date.getDate() + daysToAdd);
       return formatLocalDate(date);
+    }
+
+    function diffDays(startDateStr, endDateStr) {
+      const start = parseLocalDate(startDateStr);
+      const end = parseLocalDate(endDateStr);
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((end - start) / msPerDay);
     }
 
     function getTodayStr() {
@@ -452,40 +544,93 @@
       return addDaysToDateStr(getTodayStr(), -1);
     }
 
-    // 1-kun = kiritilgan kun (darhol hisoblanadi)
-    // Keyingi bosqichlar: 2-kun (+1), 7-kun (+6), 14-kun (+13), 30-kun (+29)
-    const REVIEW_STAGES = [2, 7, 14, 30];
+    /**
+     * Har bir ibora faqat o'zining `learnedDate` sanasiga bog'langan holda keyingi bosqichni topadi.
+     * Agar foydalanuvchi kechiktirib takrorlasa ham, jadval siljib ketmaydi:
+     * masalan, 1-kuni o'rganilgan ibora 8-kuni takrorlansa (7-kun kechikib bajarilsa),
+     * keyingi bosqich avtomatik 14-kun (learnedDate + 13 kun) bo'ladi.
+     */
+    function calculateNextReviewFromLearnedDate(learnedDate, currentStage, todayStr) {
+      const currentIdx = REVIEW_STAGES.indexOf(currentStage);
+      if (currentIdx === -1 || currentIdx === REVIEW_STAGES.length - 1) {
+        return { stage: 'completed', nextReviewDate: null };
+      }
 
-    function getNextStage(currentStage) {
-      const idx = REVIEW_STAGES.indexOf(currentStage);
-      if (idx === -1 || idx === REVIEW_STAGES.length - 1) return 'completed';
-      return REVIEW_STAGES[idx + 1];
+      // Bugun o'rganilgan kundan nechanchi kun ekanligini aniqlaymiz (1-kun = 1)
+      const currentDayNumber = diffDays(learnedDate, todayStr) + 1;
+
+      // Hozirgi bosqichdan keyingi va hali kelajakda bo'lgan birinchi bosqichni tanlaymiz
+      for (let i = currentIdx + 1; i < REVIEW_STAGES.length; i++) {
+        const candidateStage = REVIEW_STAGES[i];
+        if (candidateStage > currentDayNumber) {
+          return {
+            stage: candidateStage,
+            nextReviewDate: addDaysToDateStr(learnedDate, candidateStage - 1)
+          };
+        }
+      }
+
+      // Agar bugungi kun 30-kundan ham o'tib ketgan bo'lsa, to'liq yakunlanadi
+      return { stage: 'completed', nextReviewDate: null };
     }
 
-    let topics = JSON.parse(localStorage.getItem('sr_topics_v4') || '[]');
-    let streakData = JSON.parse(localStorage.getItem('sr_streak_v4') || '{"count": 0, "lastDate": null}');
+    // Lokal kesh + Firebase state
+    let topics = JSON.parse(localStorage.getItem('sr_topics_v5') || '[]');
+    let streakData = JSON.parse(localStorage.getItem('sr_streak_v5') || '{"count": 0, "lastDate": null}');
 
-    function saveData() {
-      localStorage.setItem('sr_topics_v4', JSON.stringify(topics));
-      localStorage.setItem('sr_streak_v4', JSON.stringify(streakData));
+    function saveLocalCache() {
+      localStorage.setItem('sr_topics_v5', JSON.stringify(topics));
+      localStorage.setItem('sr_streak_v5', JSON.stringify(streakData));
     }
+
+    // Firebase bilan real-time sinxronizatsiya
+    onValue(userRef, (snapshot) => {
+      document.getElementById('syncDot').classList.add('online');
+      const data = snapshot.val();
+
+      if (data) {
+        if (data.topics) {
+          topics = Object.values(data.topics).sort((a, b) => Number(b.id) - Number(a.id));
+        } else {
+          topics = [];
+        }
+
+        if (data.streak) {
+          streakData = {
+            count: data.streak.count || 0,
+            lastDate: data.streak.lastDate || null
+          };
+        }
+        saveLocalCache();
+        render();
+      } else if (topics.length > 0 || streakData.count > 0) {
+        // Agar lokalda eski ma'lumot bo'lib, Firebase bo'sh bo'lsa, bulutga yuklaymiz
+        const topicsObj = {};
+        topics.forEach(t => { topicsObj[t.id] = t; });
+        set(userRef, { topics: topicsObj, streak: streakData });
+      }
+    }, (error) => {
+      console.error("Firebase xatosi:", error);
+      document.getElementById('syncDot').classList.remove('online');
+    });
 
     function checkStreak() {
       const today = getTodayStr();
       const yesterday = getYesterdayStr();
       if (streakData.lastDate && streakData.lastDate !== today && streakData.lastDate !== yesterday) {
         streakData.count = 0;
-        saveData();
+        saveLocalCache();
+        set(streakRef, streakData);
       }
     }
 
-    // Olovni yoqish (1-kun yangi kiritilganda ham, Bajarildi bosilganda ham)
     function igniteStreak() {
       const today = getTodayStr();
       if (streakData.lastDate !== today) {
         streakData.count += 1;
         streakData.lastDate = today;
-        saveData();
+        saveLocalCache();
+        set(streakRef, streakData);
       }
     }
 
@@ -495,7 +640,7 @@
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
     function render() {
@@ -511,8 +656,11 @@
         streakPill.classList.remove('lit');
       }
 
-      // Bugun takrorlanadiganlar
-      const dueTopics = topics.filter(t => t.stage !== 'completed' && t.nextReviewDate <= today);
+      // Bugun takrorlanadiganlar (muddati kelgan va kechikkanlar)
+      const dueTopics = topics
+        .filter(t => t.stage !== 'completed' && t.nextReviewDate <= today)
+        .sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate));
+
       // Keyingi kunlardagilar
       const upcomingTopics = topics
         .filter(t => t.stage !== 'completed' && t.nextReviewDate > today)
@@ -539,12 +687,21 @@
           row.className = 'task-row';
           row.id = `row-${topic.id}`;
 
+          const overdueDays = diffDays(topic.nextReviewDate, today);
+          const isOverdue = overdueDays > 0;
+          const metaText = isOverdue
+            ? `O‘rganilgan: ${topic.learnedDate} • ${overdueDays} kun kechikkan`
+            : `O‘rganilgan: ${topic.learnedDate}`;
+
           row.innerHTML = `
             <div class="task-left">
-              <span class="stage-pill">${topic.stage}-kun</span>
-              <span class="task-title">${escapeHtml(topic.title)}</span>
+              <span class="stage-pill ${isOverdue ? 'overdue' : ''}">${topic.stage}-kun</span>
+              <div class="task-info">
+                <span class="task-title">${escapeHtml(topic.title)}</span>
+                <span class="task-meta">${metaText}</span>
+              </div>
             </div>
-            <button class="done-btn" onclick="completeTopic('${topic.id}')">Bajarildi</button>
+            <button class="done-btn" data-id="${topic.id}">Bajarildi</button>
           `;
           listEl.appendChild(row);
         });
@@ -566,8 +723,14 @@
       }
     }
 
-    // Mavzu oldidagi "Bajarildi" tugmasi bosilganda
-    window.completeTopic = function(id) {
+    // Event delegation orqali "Bajarildi" tugmasini ushlash
+    document.getElementById('taskList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.done-btn');
+      if (!btn) return;
+      completeTopic(btn.dataset.id);
+    });
+
+    function completeTopic(id) {
       const topic = topics.find(t => t.id === id);
       if (!topic) return;
 
@@ -575,23 +738,28 @@
       const row = document.getElementById(`row-${id}`);
       if (row) row.classList.add('completing');
 
-      const nextStage = getNextStage(topic.stage);
+      const today = getTodayStr();
+      // Qat'iy o'rganilgan sana (topic.learnedDate) bo'yicha keyingi bosqichni hisoblash
+      const nextPlan = calculateNextReviewFromLearnedDate(topic.learnedDate, topic.stage, today);
 
       setTimeout(() => {
-        if (nextStage === 'completed') {
+        if (nextPlan.stage === 'completed') {
           topic.stage = 'completed';
-          showToast('🔥 30 kunlik takrorlash tugadi!');
+          topic.completedDate = today;
+          showToast('🔥 30 kunlik takrorlash to‘liq tugadi!');
         } else {
-          topic.stage = nextStage;
-          topic.nextReviewDate = addDaysToDateStr(topic.learnedDate, nextStage - 1);
-          showToast(`🔥 Olov yondi! Keyingisi: ${nextStage}-kuni`);
+          topic.stage = nextPlan.stage;
+          topic.nextReviewDate = nextPlan.nextReviewDate;
+          showToast(`🔥 Keyingisi: ${nextPlan.stage}-kuni (${nextPlan.nextReviewDate})`);
         }
 
+        // Firebase va lokal keshni yangilash
+        update(ref(db, `users/${userId}/topics/${topic.id}`), topic);
         igniteStreak();
-        saveData();
+        saveLocalCache();
         render();
       }, 240);
-    };
+    }
 
     // Modal oynani ochish/yopish
     const modalBackdrop = document.getElementById('modalBackdrop');
@@ -611,7 +779,7 @@
       if (e.key === 'Enter') document.getElementById('saveTopicBtn').click();
     });
 
-    // "+ Yangi" saqlanganda: 1-kun hisoblanadi va 🔥 darhol yonadi!
+    // "+ Yangi" saqlanganda: 1-kun hisoblanadi va Firebase'ga yoziladi
     document.getElementById('saveTopicBtn').addEventListener('click', () => {
       const title = topicInput.value.trim();
       if (!title) {
@@ -622,23 +790,25 @@
 
       haptic('success');
       const today = getTodayStr();
-      const day2Date = addDaysToDateStr(today, 1);
-
-      topics.unshift({
+      const day2Date = addDaysToDateStr(today, 1); // 2-kun = learnedDate + 1 kun
+      const newTopic = {
         id: Date.now().toString(),
         title,
-        learnedDate: today,       // Bugun = 1-kun bajarildi
-        stage: 2,                 // Keyingi takrorlash = 2-kun (ertaga)
+        learnedDate: today,
+        stage: 2,
         nextReviewDate: day2Date
-      });
+      };
 
-      // 1-kun kiritilgani uchun olovni darhol yoqish
+      topics.unshift(newTopic);
+
+      // Firebase va lokal keshga saqlash
+      set(ref(db, `users/${userId}/topics/${newTopic.id}`), newTopic);
       igniteStreak();
-      saveData();
+      saveLocalCache();
 
       topicInput.value = '';
       modalBackdrop.classList.remove('open');
-      showToast('🔥 1-kun hisoblandi! Ertaga (2-kuni) chiqadi');
+      showToast(`🔥 1-kun saqlandi! Ertaga (${day2Date}) chiqadi`);
       render();
     });
 
