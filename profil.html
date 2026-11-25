@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>L.uz — Profil</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .glass-header {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: env(safe-area-inset-top);
+    }
+    .island-nav {
+      background: rgba(18, 18, 18, 0.86);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+    .modal-sheet {
+      background: #0d0d0d;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="glass-header sticky top-0 z-40">
+    <div class="max-w-[480px] mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button onclick="history.length > 1 ? history.back() : location.href='index.html'"
+          class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+          </svg>
+        </button>
+        <span id="headerUsername" class="font-semibold text-[15px]">Profil</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="admin.html" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs text-zinc-300 font-medium transition">
+          Admin
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[480px] mx-auto">
+    <!-- Profile Card -->
+    <section class="px-4 pt-5 pb-4">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <h1 id="profileName" class="text-xl font-bold tracking-tight truncate">Yuklanmoqda...</h1>
+            <span id="profileVerifiedBadge" class="hidden">
+              <svg class="w-5 h-5 text-zinc-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.39 1.98 3.07-.38.94 2.95 2.75 1.41-.82 2.99 1.48 2.71-2.29 2.09-.18 3.09-3.01.71-1.82 2.51-2.99-.82-2.99.82-1.82-2.51-3.01-.71-.18-3.09-2.29-2.09 1.48-2.71-.82-2.99 2.75-1.41.94-2.95 3.07.38L12 2zm-1.1 13.4l5.3-5.3-1.4-1.4-3.9 3.9-1.9-1.9-1.4 1.4 3.3 3.3z"/>
+              </svg>
+            </span>
+          </div>
+          <p id="profileUsername" class="text-sm text-zinc-500 mt-0.5">@username</p>
+        </div>
+
+        <img id="profileAvatar" src="" alt=""
+          class="w-[72px] h-[72px] rounded-full object-cover bg-zinc-900 border border-white/15 shrink-0" />
+      </div>
+
+      <p id="profileBio" class="mt-3 text-sm text-zinc-200 leading-relaxed whitespace-pre-line"></p>
+
+      <!-- Stats: Postlar soni, Followers, Following -->
+      <div class="mt-4 grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-white/[0.03] border border-white/[0.07] text-center">
+        <div>
+          <div id="postsCountStat" class="text-base font-bold text-white">0</div>
+          <div class="text-xs text-zinc-500 mt-0.5">Postlar</div>
+        </div>
+        <div class="border-x border-white/[0.07]">
+          <div id="followersCountStat" class="text-base font-bold text-white">0</div>
+          <div class="text-xs text-zinc-500 mt-0.5">Kuzatuvchilar</div>
+        </div>
+        <div>
+          <div id="followingCountStat" class="text-base font-bold text-white">0</div>
+          <div class="text-xs text-zinc-500 mt-0.5">Kuzatilmoqda</div>
+        </div>
+      </div>
+
+      <!-- Action Button: Profilni tahrirlash yoki Follow -->
+      <div id="actionArea" class="mt-4"></div>
+    </section>
+
+    <!-- Tabs: Postlar | Javoblar | Saqlanganlar -->
+    <div class="grid grid-cols-3 border-b border-white/[0.08] text-sm font-medium">
+      <button onclick="switchTab('posts')" id="tab-posts"
+        class="py-3 text-white border-b-2 border-white transition">
+        Postlar
+      </button>
+      <button onclick="switchTab('replies')" id="tab-replies"
+        class="py-3 text-zinc-500 border-b-2 border-transparent hover:text-zinc-300 transition">
+        Javoblar
+      </button>
+      <button onclick="switchTab('saved')" id="tab-saved"
+        class="py-3 text-zinc-500 border-b-2 border-transparent hover:text-zinc-300 transition">
+        Saqlanganlar
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div id="tabContent" class="divide-y divide-white/[0.08]">
+      <div class="py-16 text-center text-zinc-500 text-sm">Yuklanmoqda...</div>
+    </div>
+  </main>
+
+  <!-- Floating Island Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none"
+       style="padding-bottom: calc(14px + env(safe-area-inset-bottom));">
+    <div class="island-nav pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-full">
+      <a href="index.html" class="w-11 h-11 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+        </svg>
+      </a>
+
+      <a href="index.html" class="w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+      </a>
+
+      <a href="notification.html" class="w-11 h-11 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+        </svg>
+      </a>
+
+      <a href="profil.html" class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center transition">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5z"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Profilni tahrirlash Modal -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="modal-sheet w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-4 pb-8">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="closeEditProfile()" class="text-sm text-zinc-400 hover:text-white px-2 py-1">Bekor qilish</button>
+        <span class="text-sm font-semibold">Profilni tahrirlash</span>
+        <button id="saveProfileBtn" onclick="saveProfileChanges()" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold">
+          Saqlash
+        </button>
+      </div>
+
+      <!-- Avatar tanlash -->
+      <div class="flex flex-col items-center mb-4">
+        <label class="relative cursor-pointer group">
+          <img id="editAvatarPreview" src="" alt="" class="w-20 h-20 rounded-full object-cover bg-zinc-900 border border-white/15" />
+          <div class="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center text-xs font-medium text-white">
+            Rasm
+          </div>
+          <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarFile(event)" />
+        </label>
+        <span class="text-[11px] text-zinc-500 mt-1.5">Avatarni o‘zgartirish uchun bosing</span>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Ism</label>
+          <input id="editNameInput" type="text" maxlength="50"
+            class="w-full bg-zinc-900 border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Username</label>
+          <input id="editUsernameInput" type="text" maxlength="30"
+            class="w-full bg-zinc-900 border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Bio</label>
+          <textarea id="editBioInput" rows="3" maxlength="160" placeholder="O‘zingiz haqingizda..."
+            class="w-full bg-zinc-900 border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm text-white resize-none focus:outline-none focus:border-white/30"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900 border border-white/15 text-xs font-medium text-white shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor("#000000");
+      tg.setBackgroundColor("#000000");
+    }
+
+    function defaultAvatar(name) {
+      const letter = (name || "U").trim().charAt(0).toUpperCase();
+      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%2318181b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='42' font-weight='600'>${encodeURIComponent(letter)}</text></svg>`;
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return "";
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return `${Math.max(1, diff)}s`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}d`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}s`;
+      return `${Math.floor(diff / 86400)}k`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    let currentUser = null;
+    let targetUid = new URLSearchParams(window.location.search).get("uid");
+    let profileData = null;
+    let currentTab = "posts";
+    let isFollowing = false;
+    let newAvatarDataUrl = null;
+
+    async function init() {
+      const tgUser = tg?.initDataUnsafe?.user;
+      let myUid = tgUser?.id ? String(tgUser.id) : localStorage.getItem("luz_uid");
+      if (!myUid) {
+        myUid = "user_" + Math.random().toString(36).slice(2, 9);
+        localStorage.setItem("luz_uid", myUid);
+      }
+
+      const mySnap = await getDoc(doc(db, "users", myUid));
+      if (mySnap.exists()) {
+        currentUser = { uid: myUid, ...mySnap.data() };
+      } else {
+        const name = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Javlonbek";
+        currentUser = {
+          uid: myUid,
+          name,
+          username: (tgUser?.username || myUid).toLowerCase(),
+          bio: "",
+          avatar: tgUser?.photo_url || defaultAvatar(name),
+          verified: false,
+          followersCount: 0,
+          followingCount: 0,
+          postsCount: 0,
+          createdAt: Date.now()
+        };
+        await setDoc(doc(db, "users", myUid), currentUser);
+      }
+
+      if (!targetUid) targetUid = myUid;
+
+      onSnapshot(doc(db, "users", targetUid), (snap) => {
+        if (!snap.exists()) {
+          document.getElementById("profileName").textContent = "Foydalanuvchi topilmadi";
+          return;
+        }
+        profileData = { uid: snap.id, ...snap.data() };
+        renderProfileHeader();
+      });
+
+      if (targetUid !== currentUser.uid) {
+        const followId = `${currentUser.uid}_${targetUid}`;
+        onSnapshot(doc(db, "follows", followId), (snap) => {
+          isFollowing = snap.exists();
+          renderActionButtons();
+        });
+      }
+
+      loadTabContent("posts");
+    }
+
+    function renderProfileHeader() {
+      if (!profileData) return;
+      document.getElementById("headerUsername").textContent = `@${profileData.username}`;
+      document.getElementById("profileName").textContent = profileData.name;
+      document.getElementById("profileUsername").textContent = `@${profileData.username}`;
+      document.getElementById("profileAvatar").src = profileData.avatar || defaultAvatar(profileData.name);
+      document.getElementById("profileBio").textContent = profileData.bio || "";
+      document.getElementById("followersCountStat").textContent = profileData.followersCount || 0;
+      document.getElementById("followingCountStat").textContent = profileData.followingCount || 0;
+
+      const badge = document.getElementById("profileVerifiedBadge");
+      if (profileData.verified) badge.classList.remove("hidden");
+      else badge.classList.add("hidden");
+
+      renderActionButtons();
+    }
+
+    function renderActionButtons() {
+      const area = document.getElementById("actionArea");
+      if (targetUid === currentUser.uid) {
+        area.innerHTML = `
+          <button onclick="openEditProfile()"
+            class="w-full py-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-sm font-semibold text-white active:scale-[0.99] transition">
+            Profilni tahrirlash
+          </button>`;
+      } else {
+        area.innerHTML = `
+          <button onclick="toggleFollow()"
+            class="w-full py-2.5 rounded-2xl text-sm font-semibold active:scale-[0.99] transition ${
+              isFollowing
+                ? "bg-white/[0.08] border border-white/15 text-white"
+                : "bg-white text-black"
+            }">
+            ${isFollowing ? "Kuzatilmoqda" : "Kuzatish"}
+          </button>`;
+      }
+    }
+
+    // Follow / Unfollow
+    window.toggleFollow = async function () {
+      if (!currentUser || !profileData || targetUid === currentUser.uid) return;
+      const followId = `${currentUser.uid}_${targetUid}`;
+      const followRef = doc(db, "follows", followId);
+      tg?.HapticFeedback?.impactOccurred("light");
+
+      if (isFollowing) {
+        await deleteDoc(followRef);
+        await updateDoc(doc(db, "users", targetUid), { followersCount: increment(-1) });
+        await updateDoc(doc(db, "users", currentUser.uid), { followingCount: increment(-1) });
+      } else {
+        await setDoc(followRef, {
+          followerId: currentUser.uid,
+          followingId: targetUid,
+          createdAt: Date.now()
+        });
+        await updateDoc(doc(db, "users", targetUid), { followersCount: increment(1) });
+        await updateDoc(doc(db, "users", currentUser.uid), { followingCount: increment(1) });
+
+        await addDoc(collection(db, "notifications"), {
+          toUserId: targetUid,
+          fromUserId: currentUser.uid,
+          fromName: currentUser.name,
+          fromUsername: currentUser.username,
+          fromAvatar: currentUser.avatar,
+          fromVerified: !!currentUser.verified,
+          type: "follow",
+          postId: null,
+          text: "",
+          read: false,
+          createdAt: Date.now()
+        });
+      }
+    };
+
+    
+    // Tab almashtirish: Postlar | Javoblar | Saqlanganlar
+    window.switchTab = function (tab) {
+      currentTab = tab;
+      ["posts", "replies", "saved"].forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          el.className = "py-3 text-white border-b-2 border-white transition";
+        } else {
+          el.className = "py-3 text-zinc-500 border-b-2 border-transparent hover:text-zinc-300 transition";
+        }
+      });
+      loadTabContent(tab);
+    };
+
+    async function loadTabContent(tab) {
+      const box = document.getElementById("tabContent");
+      box.innerHTML = `<div class="py-16 text-center text-zinc-500 text-sm">Yuklanmoqda...</div>`;
+
+      if (tab === "posts") {
+        const q = query(collection(db, "posts"), where("authorId", "==", targetUid));
+        const snap = await getDocs(q);
+        const posts = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        document.getElementById("postsCountStat").textContent = posts.length;
+        renderPostList(posts, "Hali postlar yozilmagan");
+      } else if (tab === "replies") {
+        const q = query(collection(db, "comments"), where("authorId", "==", targetUid));
+        const snap = await getDocs(q);
+        const replies = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (!replies.length) {
+          box.innerHTML = `<div class="py-16 text-center text-zinc-500 text-sm">Hali izoh va javoblar yo‘q</div>`;
+          return;
+        }
+        box.innerHTML = replies.map((r) => `
+          <div class="px-4 py-3.5">
+            <div class="text-xs text-zinc-500 mb-1">
+              @${escapeHtml(r.postAuthorUsername || "post")} postiga javob · ${timeAgo(r.createdAt)}
+            </div>
+            ${r.postSnippet ? `<div class="text-xs text-zinc-400 border-l-2 border-zinc-700 pl-2.5 mb-2 line-clamp-1">${escapeHtml(r.postSnippet)}</div>` : ""}
+            <p class="text-sm text-white leading-relaxed">${escapeHtml(r.text)}</p>
+          </div>
+        `).join("");
+      } else if (tab === "saved") {
+        const q = query(collection(db, "posts"), where("saves", "array-contains", targetUid));
+        const snap = await getDocs(q);
+        const savedPosts = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        renderPostList(savedPosts, "Saqlangan postlar yo‘q");
+      }
+    }
+
+    function renderPostList(posts, emptyMsg) {
+      const box = document.getElementById("tabContent");
+      if (!posts.length) {
+        box.innerHTML = `<div class="py-16 text-center text-zinc-500 text-sm">${emptyMsg}</div>`;
+        return;
+      }
+
+      box.innerHTML = posts.map((post) => {
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const views = Array.isArray(post.views) ? post.views : [];
+        const isOwner = post.authorId === currentUser.uid;
+        const avatar = post.authorId === profileData?.uid ? profileData.avatar : post.authorAvatar;
+        const name = post.authorId === profileData?.uid ? profileData.name : post.authorName;
+        const username = post.authorId === profileData?.uid ? profileData.username : post.authorUsername;
+
+        return `
+        <article class="px-4 py-3.5">
+          <div class="flex gap-3">
+            <a href="profil.html?uid=${encodeURIComponent(post.authorId)}" class="shrink-0">
+              <img src="${escapeHtml(avatar || defaultAvatar(name))}" class="w-10 h-10 rounded-full object-cover bg-zinc-900 border border-white/10" />
+            </a>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <a href="profil.html?uid=${encodeURIComponent(post.authorId)}" class="flex items-center gap-1 min-w-0">
+                  <span class="font-semibold text-[15px] text-white truncate">${escapeHtml(name)}</span>
+                  <span class="text-xs text-zinc-500 truncate">@${escapeHtml(username)}</span>
+                  <span class="text-xs text-zinc-600">· ${timeAgo(post.createdAt)}</span>
+                </a>
+                ${isOwner ? `<button onclick="deleteOwnPost('${post.id}')" class="text-xs text-zinc-500 hover:text-red-400 px-2 py-1">O‘chirish</button>` : ""}
+              </div>
+              <p class="mt-1.5 text-[15px] text-zinc-100 leading-relaxed whitespace-pre-line break-words">${escapeHtml(post.text)}</p>
+              <div class="mt-2.5 flex items-center gap-5 text-xs text-zinc-500">
+                <span>♥ ${likes.length}</span>
+                <span>💬 ${post.commentsCount || 0}</span>
+                <span>👁 ${views.length || 1}</span>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    window.deleteOwnPost = async function (postId) {
+      if (!confirm("Postni o‘chirmoqchimisiz?")) return;
+      await deleteDoc(doc(db, "posts", postId));
+      await updateDoc(doc(db, "users", currentUser.uid), { postsCount: increment(-1) });
+      showToast("Post o‘chirildi");
+      loadTabContent(currentTab);
+    };
+
+    // Profilni tahrirlash
+    window.openEditProfile = function () {
+      if (!profileData) return;
+      newAvatarDataUrl = null;
+      document.getElementById("editAvatarPreview").src = profileData.avatar || defaultAvatar(profileData.name);
+      document.getElementById("editNameInput").value = profileData.name || "";
+      document.getElementById("editUsernameInput").value = profileData.username || "";
+      document.getElementById("editBioInput").value = profileData.bio || "";
+      document.getElementById("editProfileModal").classList.remove("hidden");
+    };
+
+    window.closeEditProfile = function () {
+      document.getElementById("editProfileModal").classList.add("hidden");
+    };
+
+    // Rasmni telefon galereyasidan yuklash va 256x256 o'lchamga siqish
+    window.handleAvatarFile = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          newAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          document.getElementById("editAvatarPreview").src = newAvatarDataUrl;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveProfileChanges = async function () {
+      const name = document.getElementById("editNameInput").value.trim();
+      const username = document.getElementById("editUsernameInput").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const bio = document.getElementById("editBioInput").value.trim();
+
+      if (!name || !username) {
+        showToast("Ism va username kiriting");
+        return;
+      }
+
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+
+      try {
+        const updates = {
+          name,
+          username,
+          bio,
+          avatar: newAvatarDataUrl || profileData.avatar
+        };
+        await updateDoc(doc(db, "users", currentUser.uid), updates);
+        closeEditProfile();
+        showToast("Profil yangilandi");
+        loadTabContent(currentTab);
+      } catch (_) {
+        showToast("Saqlashda xatolik");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    init();
+  </script>
+</body>
+</html>
