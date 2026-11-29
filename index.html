@@ -1,515 +1,769 @@
 <!DOCTYPE html>
-<html lang="uz" class="dark">
+<html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>L.uz — Asosiy sahifa</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>L.uz — Home</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      color-scheme: dark;
-    }
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+      --bg: #000;
+      --card: #0a0a0a;
+      --border: #2f3336;
+      --text: #e7e9ea;
+      --dim: #71767b;
+      --blue: #1d9bf0;
+      --red: #f91880;
+      --green: #00ba7c;
     }
     body {
-      background-color: #000000;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      margin: 0;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
-      overscroll-behavior-y: contain;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 90px;
     }
-    .glass-header {
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: env(safe-area-inset-top);
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .island-nav {
-      background: rgba(18, 18, 18, 0.86);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    .logo { font-size: 22px; font-weight: 900; letter-spacing: .5px; }
+    .logo span { color: var(--blue); }
+    .pill {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .modal-sheet {
-      background: #0d0d0d;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    .skeleton { padding: 16px; }
+    .sk {
+      height: 72px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #111 25%, #1d1d1d 50%, #111 75%);
+      background-size: 200% 100%;
+      animation: sh 1.2s infinite;
+      margin-bottom: 12px;
     }
-    .no-scrollbar::-webkit-scrollbar {
+    @keyframes sh {
+      to { background-position: -200% 0; }
+    }
+    .feed { max-width: 600px; margin: 0 auto; }
+    .post {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+    }
+    .meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .meta b { font-size: 15px; }
+    .meta .u, .meta .t { color: var(--dim); }
+    .body { flex: 1; min-width: 0; }
+    .text {
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .pimg {
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      max-width: 420px;
+      margin-top: 4px;
+    }
+    .act {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 999px;
+      min-width: 62px;
+      justify-content: flex-start;
+      transition: .15s;
+    }
+    .act span { font-variant-numeric: tabular-nums; min-width: 18px; text-align: left; }
+    .act:hover { color: var(--blue); background: rgba(29, 155, 240, .1); }
+    .act.liked { color: var(--red); }
+    .act.liked:hover { background: rgba(249, 24, 128, .1); }
+    .act.saved { color: var(--green); }
+    .act.saved:hover { background: rgba(0, 186, 124, .1); }
+    .act:active { transform: scale(.92); }
+    .menu {
+      margin-left: auto;
+      color: var(--dim);
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .empty { text-align: center; padding: 40px 20px; color: var(--dim); }
+    .empty b { color: var(--text); display: block; font-size: 18px; margin-bottom: 6px; }
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 30;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      font-size: 28px;
+      box-shadow: 0 8px 24px rgba(29, 155, 240, .4);
+      cursor: pointer;
+    }
+    .bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .bottom button {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+    .bottom button.active { color: #fff; font-weight: 700; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
       display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
     }
-    @keyframes spinOnce {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .modal.open { display: flex; }
+    .sheet {
+      background: #111;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
     }
-    .spin-anim {
-      animation: spinOnce 0.6s ease-in-out;
+    .sheet textarea {
+      width: 100%;
+      min-height: 110px;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      padding: 12px;
+      font-size: 16px;
+      resize: none;
+      outline: none;
+      margin-top: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .count { color: var(--dim); font-size: 13px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 110px;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #000;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .detail {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 40;
+      display: none;
+      overflow-y: auto;
+      padding-bottom: 100px;
+    }
+    .detail.open { display: block; }
+    .cmt {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reply-wrap {
+      margin-left: 56px;
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+    }
+    .cinput {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 45;
+    }
+    .cinput input {
+      flex: 1;
+      background: #111;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      outline: none;
     }
   </style>
 </head>
 <body>
-
-  <!-- Sticky Frosted Header -->
-  <header class="glass-header sticky top-0 z-40">
-    <div class="max-w-[480px] mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-xl font-bold tracking-tight">L.uz</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="refreshBtn" onclick="refreshFeed()" title="Yangilash"
-          class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 flex items-center justify-center transition">
-          <svg id="refreshIcon" class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
-      </div>
-    </div>
+  <header class="top">
+    <div class="logo">L<span>.uz</span></div>
+    <button class="pill" onclick="openComposer()">+ Post</button>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-[480px] mx-auto">
-    <!-- Config Warning (agar firebaseConfig kiritilmagan bo'lsa) -->
-    <div id="configWarning" class="hidden m-4 p-3.5 rounded-2xl bg-zinc-900 border border-white/15 text-xs text-zinc-300">
-      Firebase ma'lumotlarini <code class="text-white font-mono">firebaseConfig</code> qismiga kiriting.
+  <div id="newBadge" style="display:none;text-align:center;padding:8px;background:#1d9bf0;color:#fff;font-size:13px;cursor:pointer" onclick="location.reload()">
+    Yangi postlar bor — ko'rish
+  </div>
+
+  <div id="feed" class="feed">
+    <div class="skeleton">
+      <div class="sk"></div>
+      <div class="sk"></div>
+      <div class="sk"></div>
     </div>
+  </div>
 
-    <!-- Quick Compose Bar -->
-    <div onclick="openComposeModal()" class="px-4 py-3.5 border-b border-white/[0.08] flex items-center gap-3 cursor-pointer active:bg-white/[0.02] transition">
-      <img id="quickAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover bg-zinc-900 border border-white/10" />
-      <div class="flex-1 text-zinc-500 text-[15px]">Nima yangiliklar? Post yozing...</div>
-      <span class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold">Yozish</span>
-    </div>
+  <button class="fab" onclick="openComposer()">+</button>
 
-    <!-- Posts Feed -->
-    <div id="feedContainer" class="divide-y divide-white/[0.08]">
-      <div class="py-16 text-center text-zinc-500 text-sm">Yuklanmoqda...</div>
-    </div>
-  </main>
-
-  <!-- Floating Island Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none"
-       style="padding-bottom: calc(14px + env(safe-area-inset-bottom));">
-    <div class="island-nav pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-full">
-      <!-- Home -->
-      <a href="index.html" class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center transition">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 3.172L3 10.5V20a1 1 0 001 1h5v-6h6v6h5a1 1 0 001-1v-9.5l-9-7.328z"/>
-        </svg>
-      </a>
-
-      <!-- Compose Post -->
-      <button onclick="openComposeModal()" class="w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center active:scale-95 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-        </svg>
-      </button>
-
-      <!-- Notifications -->
-      <a href="notification.html" class="relative w-11 h-11 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
-        </svg>
-        <span id="notifDot" class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-white"></span>
-      </a>
-
-      <!-- Profile -->
-      <a href="profil.html" class="w-11 h-11 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-        </svg>
-      </a>
-    </div>
+  <nav class="bottom">
+    <button class="active">🏠<br>Home</button>
+    <button onclick="toast('Search sahifasi keyingi bosqichda')">🔍<br>Search</button>
+    <button onclick="toast('Bildirishnomalar: ' + notifications.length + ' ta')">🔔<br>Notification</button>
+    <button onclick="toast('Profil: @' + me.username)">👤<br>Profile</button>
   </nav>
 
-  <!-- Compose / Edit Post Modal -->
-  <div id="postModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="modal-sheet w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-4 pb-8">
-      <div class="flex items-center justify-between mb-3">
-        <button onclick="closePostModal()" class="text-sm text-zinc-400 hover:text-white px-2 py-1">Bekor qilish</button>
-        <span id="postModalTitle" class="text-sm font-semibold">Yangi post</span>
-        <button id="submitPostBtn" onclick="savePost()" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold disabled:opacity-40">
-          Ulashish
-        </button>
+  <!-- COMPOSER -->
+  <div id="composer" class="modal" onclick="if(event.target===this)closeComposer()">
+    <div class="sheet">
+      <b style="font-size:17px">Yangi post</b>
+      <textarea id="postText" placeholder="Nima yangilik?" maxlength="280"></textarea>
+      <div class="row">
+        <span class="count"><span id="charCount">0</span>/280</span>
+        <button class="pill" onclick="publishPost()">Postni yuborish</button>
       </div>
-      <div class="flex gap-3 mt-2">
-        <img id="modalUserAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover bg-zinc-900 shrink-0" />
-        <div class="flex-1">
-          <textarea id="postTextarea" rows="5" maxlength="1000" placeholder="Fikringizni yozing..."
-            class="w-full bg-transparent text-white placeholder-zinc-500 text-[15px] leading-relaxed resize-none focus:outline-none"></textarea>
-          <div class="flex justify-end mt-1">
-            <span id="charCount" class="text-xs text-zinc-500">0 / 1000</span>
+    </div>
+  </div>
+
+  <!-- COMMENT DETAIL -->
+  <div id="detail" class="detail">
+    <div style="position:sticky;top:0;background:rgba(0,0,0,.9);padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:5;border-bottom:1px solid #2f3336">
+      <button onclick="closeDetail()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">←</button>
+      <b>Post</b>
+    </div>
+    <div id="detailPost"></div>
+    <div style="padding:12px 16px;color:#71767b;font-size:13px;border-bottom:1px solid #2f3336">Izohlar</div>
+    <div id="detailComments"></div>
+    <div style="height:70px"></div>
+    <div class="cinput">
+      <input id="commentInput" placeholder="Izoh yozing...">
+      <button class="pill" onclick="sendComment()">Yuborish</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // HOME ALOHIDA MODUL
+    const DB_KEY = 'luz_home_v1';
+    let me = { id: 'me_1', name: 'Siz', username: 'siz', color: '#1d9bf0', initial: 'S' };
+    let posts = [], comments = [], notifications = [], likes = new Set(), saves = new Set(), views = new Set();
+    let currentPostId = null, replyTo = null;
+
+    // Telegram dan user olish
+    try {
+      const tg = window.Telegram?.WebApp;
+      tg?.ready();
+      const u = tg?.initDataUnsafe?.user;
+      if (u) {
+        const fullName = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || 'Siz';
+        me = {
+          id: 'tg_' + u.id,
+          name: fullName,
+          username: u.username || ('user' + u.id),
+          color: '#1d9bf0',
+          initial: (u.first_name || 'S')[0].toUpperCase()
+        };
+      }
+    } catch (e) {}
+
+    function seed() {
+      const users = [
+        { id: 'u1', name: 'Azizbek Karimov', username: 'azizbek', color: '#1d9bf0', initial: 'A' },
+        { id: 'u2', name: 'Madina Aliyeva', username: 'madina', color: '#f91880', initial: 'M' },
+        { id: 'u3', name: "Jasur Toshpo'latov", username: 'jasur', color: '#00ba7c', initial: 'J' },
+        { id: 'u4', name: 'Nilufar Saidova', username: 'nilufar', color: '#7856ff', initial: 'N' }
+      ];
+
+      posts = [
+        {
+          id: 'p1',
+          author: users[0],
+          text: "Toshkentda bugun havo juda chiroyli! L.uz ni sinab ko'ryapman — X dan ham qulay chiqyapti.",
+          img: '',
+          imgBg: 'linear-gradient(135deg, #1d9bf0, #7856ff)',
+          time: Date.now() - 1000 * 60 * 25,
+          likes: 24,
+          views: 312,
+          edited: false
+        },
+        {
+          id: 'p2',
+          author: users[1],
+          text: "Yangi loyiha ustida ishlayapman. Tez orada hammaga ko'rsataman\n#Texnologiya #Luz",
+          img: '',
+          time: Date.now() - 1000 * 60 * 60 * 2,
+          likes: 58,
+          views: 891,
+          edited: false
+        },
+        {
+          id: 'p3',
+          author: users[2],
+          text: 'Kim Telegram Mini App da real-time like tizimini qurgan? Men hozir aynan shuni qilyapman',
+          img: '',
+          imgBg: 'linear-gradient(135deg, #00ba7c, #1d9bf0)',
+          time: Date.now() - 1000 * 60 * 60 * 5,
+          likes: 112,
+          views: 2103,
+          edited: true
+        },
+        {
+          id: 'p4',
+          author: users[3],
+          text: "Kitob o'qish — eng yaxshi investitsiya. Bugun 50 sahifa o'qidim",
+          img: '',
+          time: Date.now() - 1000 * 60 * 60 * 9,
+          likes: 31,
+          views: 445,
+          edited: false
+        }
+      ];
+
+      comments = [
+        { id: 'c1', postId: 'p1', author: users[1], text: "Rostdan ham zo'r chiqibdi!", time: Date.now() - 1000 * 60 * 12, likes: 3, parentId: null },
+        { id: 'c2', postId: 'p1', author: users[2], text: "Men ham qo'shildim, zo'r ekan", time: Date.now() - 1000 * 60 * 8, likes: 5, parentId: 'c1' },
+        { id: 'c3', postId: 'p3', author: users[0], text: "IntersectionObserver bilan views ni hisoblash eng to'g'ri yo'l.", time: Date.now() - 1000 * 60 * 30, likes: 9, parentId: null }
+      ];
+
+      likes = new Set(['p2']);
+      saves = new Set(['p3']);
+      views = new Set();
+      notifications = [{ id: 'n1', text: 'Madina postingizga like bosdi', time: Date.now() - 1000 * 60 * 10, read: false }];
+      saveDB();
+    }
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify({
+        posts,
+        comments,
+        notifications,
+        likes: [...likes],
+        saves: [...saves],
+        views: [...views]
+      }));
+    }
+
+    function loadDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (!raw) { seed(); return; }
+      try {
+        const d = JSON.parse(raw);
+        posts = d.posts || [];
+        comments = d.comments || [];
+        notifications = d.notifications || [];
+        likes = new Set(d.likes || []);
+        saves = new Set(d.saves || []);
+        views = new Set(d.views || []);
+      } catch (e) {
+        seed();
+      }
+    }
+
+    function timeAgo(t) {
+      const s = Math.floor((Date.now() - t) / 1000);
+      if (s < 60) return s + 's';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      return Math.floor(s / 86400) + 'k';
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // POST KARTASI (HOME ning yuragi)
+    function postHTML(p) {
+      const liked = likes.has(p.id), saved = saves.has(p.id);
+      const commentCount = comments.filter(c => c.postId === p.id).length;
+      return `<article class="post" data-post="${p.id}" onclick="openDetail('${p.id}')">
+        <div class="avatar" style="background:${p.author.color}">${esc(p.author.initial)}</div>
+        <div class="body">
+          <div class="meta">
+            <b>${esc(p.author.name)}</b>
+            <span class="u">@${esc(p.author.username)}</span>
+            <span class="t">· ${timeAgo(p.time)} ${p.edited ? '· Edited' : ''}</span>
+            ${p.author.id === me.id ? `<button class="menu" onclick="event.stopPropagation(); postMenu('${p.id}')">...</button>` : ''}
+          </div>
+          <div class="text">${esc(p.text)}</div>
+          ${p.img ? `<div class="pimg" style="background:${p.imgBg || '#111'}">${p.img}</div>` : ''}
+          <div class="actions">
+            <button class="act" onclick="event.stopPropagation(); openDetail('${p.id}')">💬 <span>${commentCount}</span></button>
+            <button class="act" onclick="event.stopPropagation(); toast('${p.views} marta ko\\'rilgan')">👁 <span>${p.views}</span></button>
+            <button class="act ${saved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSave('${p.id}', this)">🔖 <span>${saved ? 'Saqlangan' : 'Saqlash'}</span></button>
+            <button class="act" onclick="event.stopPropagation(); sharePost('${p.id}')">↗️ <span>Ulashish</span></button>
+            <button class="act ${liked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLike('${p.id}', this)"><i style="font-style:normal">${liked ? '❤️' : '🤍'}</i> <span>${p.likes}</span></button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Comments Bottom Sheet Modal -->
-  <div id="commentsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end justify-center">
-    <div class="modal-sheet w-full max-w-[480px] h-[78vh] rounded-t-3xl flex flex-col">
-      <div class="px-4 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
-        <span class="w-8"></span>
-        <span class="text-sm font-semibold">Izohlar</span>
-        <button onclick="closeCommentsModal()" class="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-zinc-300">
-          ✕
-        </button>
-      </div>
-
-      <div id="commentsList" class="flex-1 overflow-y-auto divide-y divide-white/[0.06] px-4">
-        <div class="py-12 text-center text-zinc-500 text-sm">Izohlar yuklanmoqda...</div>
-      </div>
-
-      <div class="p-3 border-t border-white/[0.08] bg-black flex items-center gap-2"
-           style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
-        <input id="commentInput" type="text" maxlength="500" placeholder="Izoh yozing..."
-          class="flex-1 bg-zinc-900 border border-white/10 rounded-full px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
-        <button onclick="submitComment()" class="px-4 py-2.5 rounded-full bg-white text-black text-xs font-semibold active:scale-95 transition">
-          Yuborish
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900 border border-white/15 text-xs font-medium text-white shadow-xl"></div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-      query, orderBy, where, limit, onSnapshot, arrayUnion, arrayRemove, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // 1. FIREBASE KONFIGURATSIYASI (O'zingizning loyihangiz kalitlarini qo'ying)
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    if (firebaseConfig.apiKey === "YOUR_API_KEY") {
-      document.getElementById("configWarning").classList.remove("hidden");
+      </article>`;
     }
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // Telegram WebApp sozlamalari
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.setHeaderColor("#000000");
-      tg.setBackgroundColor("#000000");
-    }
-
-    function defaultAvatar(name) {
-      const letter = (name || "U").trim().charAt(0).toUpperCase();
-      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%2318181b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='42' font-weight='600'>${encodeURIComponent(letter)}</text></svg>`;
-    }
-
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function timeAgo(ts) {
-      if (!ts) return "";
-      const diff = Math.floor((Date.now() - ts) / 1000);
-      if (diff < 60) return `${Math.max(1, diff)}s`;
-      if (diff < 3600) return `${Math.floor(diff / 60)}d`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}s`;
-      return `${Math.floor(diff / 86400)}k`;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
-    }
-
-    // Joriy foydalanuvchini aniqlash va bazada sinxronlash
-    let currentUser = null;
-    const usersCache = {};
-    let editingPostId = null;
-    let activeCommentPost = null;
-    let unsubComments = null;
-
-    async function initCurrentUser() {
-      const tgUser = tg?.initDataUnsafe?.user;
-      let uid = tgUser?.id ? String(tgUser.id) : localStorage.getItem("luz_uid");
-      if (!uid) {
-        uid = "user_" + Math.random().toString(36).slice(2, 9);
-        localStorage.setItem("luz_uid", uid);
-      }
-
-      const fallbackName = tgUser
-        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
-        : "Javlonbek";
-      const fallbackUsername = tgUser?.username
-        ? tgUser.username.toLowerCase()
-        : uid.toLowerCase();
-
-      const userRef = doc(db, "users", uid);
-      const snap = await getDoc(userRef);
-
-      if (snap.exists()) {
-        currentUser = { uid, ...snap.data() };
-      } else {
-        currentUser = {
-          uid,
-          name: fallbackName,
-          username: fallbackUsername,
-          bio: "",
-          avatar: tgUser?.photo_url || defaultAvatar(fallbackName),
-          verified: false,
-          followersCount: 0,
-          followingCount: 0,
-          postsCount: 0,
-          createdAt: Date.now()
-        };
-        await setDoc(userRef, currentUser);
-      }
-
-      usersCache[uid] = currentUser;
-      document.getElementById("quickAvatar").src = currentUser.avatar || defaultAvatar(currentUser.name);
-      document.getElementById("modalUserAvatar").src = currentUser.avatar || defaultAvatar(currentUser.name);
-      listenUnreadNotifications();
-    }
-
-    function listenUnreadNotifications() {
-      const q = query(
-        collection(db, "notifications"),
-        where("toUserId", "==", currentUser.uid),
-        where("read", "==", false),
-        limit(1)
-      );
-      onSnapshot(q, (snap) => {
-        const dot = document.getElementById("notifDot");
-        if (!snap.empty) dot.classList.remove("hidden");
-        else dot.classList.add("hidden");
-      });
-    }
-
-    async function getUserInfo(uid, fallbackPost = {}) {
-      if (usersCache[uid]) return usersCache[uid];
-      try {
-        const snap = await getDoc(doc(db, "users", uid));
-        if (snap.exists()) {
-          usersCache[uid] = { uid, ...snap.data() };
-          return usersCache[uid];
-        }
-      } catch (_) {}
-      return {
-        uid,
-        name: fallbackPost.authorName || "Foydalanuvchi",
-        username: fallbackPost.authorUsername || "user",
-        avatar: fallbackPost.authorAvatar || defaultAvatar(fallbackPost.authorName),
-        verified: !!fallbackPost.authorVerified
-      };
-    }
-
-    const verifiedBadgeSvg = `
-      <svg class="w-4 h-4 text-zinc-300 shrink-0 inline-block" viewBox="0 0 24 24" fill="currentColor" title="Tasdiqlangan">
-        <path d="M12 2l2.39 1.98 3.07-.38.94 2.95 2.75 1.41-.82 2.99 1.48 2.71-2.29 2.09-.18 3.09-3.01.71-1.82 2.51-2.99-.82-2.99.82-1.82-2.51-3.01-.71-.18-3.09-2.29-2.09 1.48-2.71-.82-2.99 2.75-1.41.94-2.95 3.07.38L12 2zm-1.1 13.4l5.3-5.3-1.4-1.4-3.9 3.9-1.9-1.9-1.4 1.4 3.3 3.3z"/>
-      </svg>`;
-
-    // Ko'rishlar (Views) sonini hisoblash uchun IntersectionObserver
-    const viewedInSession = new Set();
-    const viewObserver = new IntersectionObserver((entries) => {
-      entries.forEach(async (entry) => {
-        if (!entry.isIntersecting || !currentUser) return;
-        const postId = entry.target.dataset.postId;
-        if (!postId || viewedInSession.has(postId)) return;
-        viewedInSession.add(postId);
-        try {
-          await updateDoc(doc(db, "posts", postId), {
-            views: arrayUnion(currentUser.uid)
-          });
-        } catch (_) {}
-      });
-    }, { threshold: 0.6 });
-
-    let allPosts = [];
-
-    function renderPosts(posts) {
-      allPosts = posts;
-      const container = document.getElementById("feedContainer");
+    function renderFeed() {
+      const el = document.getElementById('feed');
       if (!posts.length) {
-        container.innerHTML = `<div class="py-20 text-center text-zinc-500 text-sm">Hozircha postlar yo‘q. Birinchi bo‘lib yozing!</div>`;
+        el.innerHTML = `<div class="empty"><b>Hozircha post yo'q</b>Birinchi postni siz yozing!</div>`;
         return;
       }
+      el.innerHTML = posts.slice().sort((a, b) => b.time - a.time).map(postHTML).join('');
+      observeViews();
+    }
 
-      container.innerHTML = posts.map((post) => {
-        const author = usersCache[post.authorId] || {
-          name: post.authorName,
-          username: post.authorUsername,
-          avatar: post.authorAvatar,
-          verified: post.authorVerified
-        };
-        const isOwner = post.authorId === currentUser.uid;
-        const likes = Array.isArray(post.likes) ? post.likes : [];
-        const saves = Array.isArray(post.saves) ? post.saves : [];
-        const views = Array.isArray(post.views) ? post.views : [];
-        const isLiked = likes.includes(currentUser.uid);
-        const isSaved = saves.includes(currentUser.uid);
-
-        return `
-        <article data-post-id="${post.id}" class="post-card px-4 py-3.5 transition">
-          <div class="flex gap-3">
-            <!-- Post egasi avatar -->
-            <a href="profil.html?uid=${encodeURIComponent(post.authorId)}" class="shrink-0">
-              <img src="${escapeHtml(author.avatar || defaultAvatar(author.name))}" alt=""
-                class="w-10 h-10 rounded-full object-cover bg-zinc-900 border border-white/10" />
-            </a>
-
-            <div class="flex-1 min-w-0">
-              <!-- Header: Muallif, Verified, vaqt, menu -->
-              <div class="flex items-center justify-between gap-2">
-                <a href="profil.html?uid=${encodeURIComponent(post.authorId)}" class="flex items-center gap-1 min-w-0">
-                  <span class="font-semibold text-[15px] text-white truncate">${escapeHtml(author.name)}</span>
-                  ${author.verified ? verifiedBadgeSvg : ""}
-                  <span class="text-xs text-zinc-500 truncate">@${escapeHtml(author.username)}</span>
-                  <span class="text-xs text-zinc-600">· ${timeAgo(post.createdAt)}</span>
-                  ${post.updatedAt ? `<span class="text-[11px] text-zinc-600">(tahrirlangan)</span>` : ""}
-                </a>
-
-                ${isOwner ? `
-                <div class="relative">
-                  <button onclick="togglePostMenu('${post.id}')" class="w-8 h-8 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-zinc-400">
-                    •••
-                  </button>
-                  <div id="menu-${post.id}" class="hidden absolute right-0 mt-1 w-36 rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden z-20">
-                    <button onclick="openEditModal('${post.id}')" class="w-full px-3.5 py-2.5 text-left text-xs text-white hover:bg-white/[0.08] flex items-center gap-2">
-                      Tahrirlash
-                    </button>
-                    <button onclick="deletePost('${post.id}')" class="w-full px-3.5 py-2.5 text-left text-xs text-red-400 hover:bg-white/[0.08] flex items-center gap-2">
-                      O‘chirish
-                    </button>
-                  </div>
-                </div>` : ""}
-              </div>
-
-              <!-- Post matni -->
-              <p class="mt-1.5 text-[15px] text-zinc-100 leading-relaxed whitespace-pre-line break-words">${escapeHtml(post.text)}</p>
-
-              <!-- Actions: Like, Comment, Views, Save, Share -->
-              <div class="mt-3 flex items-center justify-between text-zinc-500 max-w-[340px]">
-                <!-- Like -->
-                <button onclick="toggleLike('${post.id}')" class="flex items-center gap-1.5 text-xs ${isLiked ? "text-red-500" : "hover:text-white"} active:scale-90 transition">
-                  <svg class="w-[18px] h-[18px]" fill="${isLiked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
-                  </svg>
-                  <span>${likes.length || ""}</span>
-                </button>
-
-                
-    // Comment (Izohlar)
-    window.openCommentsModal = function (postId) {
-      activeCommentPost = allPosts.find((p) => p.id === postId);
-      if (!activeCommentPost) return;
-      document.getElementById("commentsModal").classList.remove("hidden");
-
-      if (unsubComments) unsubComments();
-      const q = query(
-        collection(db, "comments"),
-        where("postId", "==", postId),
-        orderBy("createdAt", "asc")
-      );
-      unsubComments = onSnapshot(q, (snap) => {
-        const list = document.getElementById("commentsList");
-        if (snap.empty) {
-          list.innerHTML = `<div class="py-12 text-center text-zinc-500 text-sm">Hali izohlar yo‘q</div>`;
-          return;
-        }
-        list.innerHTML = snap.docs.map((d) => {
-          const c = d.data();
-          return `
-          <div class="py-3 flex gap-2.5">
-            <a href="profil.html?uid=${encodeURIComponent(c.authorId)}" class="shrink-0">
-              <img src="${escapeHtml(c.authorAvatar || defaultAvatar(c.authorName))}" class="w-8 h-8 rounded-full object-cover bg-zinc-900" />
-            </a>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1">
-                <a href="profil.html?uid=${encodeURIComponent(c.authorId)}" class="text-xs font-semibold text-white truncate">${escapeHtml(c.authorName)}</a>
-                ${c.authorVerified ? verifiedBadgeSvg : ""}
-                <span class="text-[11px] text-zinc-500">· ${timeAgo(c.createdAt)}</span>
-              </div>
-              <p class="text-sm text-zinc-200 mt-0.5 break-words">${escapeHtml(c.text)}</p>
-            </div>
-          </div>`;
-        }).join("");
-      });
-    };
-
-    window.closeCommentsModal = function () {
-      document.getElementById("commentsModal").classList.add("hidden");
-      if (unsubComments) unsubComments();
-      activeCommentPost = null;
-    };
-
-    window.submitComment = async function () {
-      const input = document.getElementById("commentInput");
-      const text = input.value.trim();
-      if (!text || !activeCommentPost || !currentUser) return;
-      input.value = "";
-
-      await addDoc(collection(db, "comments"), {
-        postId: activeCommentPost.id,
-        postSnippet: activeCommentPost.text.slice(0, 60),
-        postAuthorUsername: activeCommentPost.authorUsername,
-        authorId: currentUser.uid,
-        authorName: currentUser.name,
-        authorUsername: currentUser.username,
-        authorAvatar: currentUser.avatar,
-        authorVerified: !!currentUser.verified,
-        text,
-        createdAt: Date.now()
-      });
-
-      await updateDoc(doc(db, "posts", activeCommentPost.id), {
-        commentsCount: increment(1)
-      });
-
-      if (activeCommentPost.authorId !== currentUser.uid) {
-        await addDoc(collection(db, "notifications"), {
-          toUserId: activeCommentPost.authorId,
-          fromUserId: currentUser.uid,
-          fromName: currentUser.name,
-          fromUsername: currentUser.username,
-          fromAvatar: currentUser.avatar,
-          fromVerified: !!currentUser.verified,
-          type: "comment",
-          postId: activeCommentPost.id,
-          text: text.slice(0, 80),
-          read: false,
-          createdAt: Date.now()
+    // VIEWS: IntersectionObserver 50% + 1 soniya
+    let viewTimers = {};
+    function observeViews() {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const id = en.target.dataset.post;
+          if (en.intersectionRatio >= 0.5) {
+            if (!viewTimers[id]) {
+              viewTimers[id] = setTimeout(() => {
+                if (!views.has(id)) {
+                  views.add(id);
+                  const p = posts.find(x => x.id === id);
+                  if (p) {
+                    p.views++;
+                    saveDB();
+                    updatePostCounts(id);
+                  }
+                }
+              }, 1000);
+            }
+          } else {
+            clearTimeout(viewTimers[id]);
+            delete viewTimers[id];
+          }
         });
-      }
-      tg?.HapticFeedback?.impactOccurred("light");
-    };
+      }, { threshold: 0.5 });
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("[id^='menu-']") && !e.target.closest("button")) {
-        document.querySelectorAll("[id^='menu-']").forEach((el) => el.classList.add("hidden"));
+      document.querySelectorAll('[data-post]').forEach(el => io.observe(el));
+    }
+
+    function updatePostCounts(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      document.querySelectorAll(`[data-post="${id}"] .actions`).forEach(a => {
+        const btns = a.querySelectorAll('.act');
+        btns[1].querySelector('span').textContent = p.views;
+      });
+    }
+
+    // LIKE
+    function toggleLike(id, btn) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      const icon = btn.querySelector('i');
+      if (likes.has(id)) {
+        likes.delete(id);
+        p.likes = Math.max(0, p.likes - 1);
+        btn.classList.remove('liked');
+        if (icon) icon.textContent = '🤍';
+        if (p.author.id !== me.id) {
+          notifications = notifications.filter(n => !(n.type === 'like' && n.postId === id));
+        }
+      } else {
+        likes.add(id);
+        p.likes++;
+        btn.classList.add('liked');
+        if (icon) icon.textContent = '❤️';
+        if (p.author.id !== me.id) {
+          notifications.unshift({
+            id: 'n' + Date.now(),
+            type: 'like',
+            postId: id,
+            text: `${me.name} postingizga like bosdi`,
+            time: Date.now(),
+            read: false
+          });
+        }
       }
+      btn.querySelector('span').textContent = p.likes;
+      saveDB();
+      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+    }
+
+    // SAVE
+    function toggleSave(id, btn) {
+      if (saves.has(id)) {
+        saves.delete(id);
+        btn.classList.remove('saved');
+        btn.querySelector('span').textContent = 'Saqlash';
+        toast('Saqlanganlardan olib tashlandi');
+      } else {
+        saves.add(id);
+        btn.classList.add('saved');
+        btn.querySelector('span').textContent = 'Saqlangan';
+        toast("Saqlandi — Profile > Saved da ko'rasiz");
+      }
+      saveDB();
+    }
+
+    
+    // SHARE
+    function sharePost(id) {
+      const link = 'https://t.me/LuzBot/app?startapp=post_' + id;
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      try {
+        window.Telegram?.WebApp?.openTelegramLink(
+          'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent("L.uz dagi postni ko'ring!")
+        );
+      } catch (e) {}
+      toast('Havola nusxalandi: ' + link);
+    }
+
+    // POST YOZISH / MENU
+    function openComposer() {
+      document.getElementById('composer').classList.add('open');
+      document.getElementById('postText').focus();
+    }
+
+    function closeComposer() {
+      document.getElementById('composer').classList.remove('open');
+    }
+
+    document.getElementById('postText').addEventListener('input', e => {
+      document.getElementById('charCount').textContent = e.target.value.length;
     });
 
-    await initCurrentUser();
-    startFeedListener();
+    function publishPost() {
+      const t = document.getElementById('postText').value.trim();
+      if (!t) return toast('Avval matn yozing');
+      const p = {
+        id: 'p' + Date.now(),
+        author: me,
+        text: t,
+        img: '',
+        time: Date.now(),
+        likes: 0,
+        views: 0,
+        edited: false
+      };
+      posts.unshift(p);
+      saveDB();
+      closeComposer();
+      document.getElementById('postText').value = '';
+      document.getElementById('charCount').textContent = '0';
+      renderFeed();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('Post yuborildi!');
+    }
+
+    function postMenu(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      const act = prompt("1 - Tahrirlash, 2 - O'chirish\nTanlang (1/2):", '1');
+      if (act === '1') {
+        const nt = prompt('Post matnini tahrirlang:', p.text);
+        if (nt && nt.trim()) {
+          p.text = nt.trim();
+          p.edited = true;
+          saveDB();
+          renderFeed();
+          if (currentPostId === id) openDetail(id);
+          toast('Tahrirlandi');
+        }
+      }
+      if (act === '2') {
+        if (confirm("Postni o'chirmoqchimisiz?")) {
+          posts = posts.filter(x => x.id !== id);
+          comments = comments.filter(c => c.postId !== id);
+          saveDB();
+          if (currentPostId === id) closeDetail();
+          else renderFeed();
+          toast("Post o'chirildi");
+        }
+      }
+    }
+
+    // COMMENT DETAIL
+    function openDetail(id) {
+      currentPostId = id;
+      replyTo = null;
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('detailPost').innerHTML = postHTML(p);
+      renderComments();
+      document.getElementById('detail').classList.add('open');
+    }
+
+    function closeDetail() {
+      currentPostId = null;
+      document.getElementById('detail').classList.remove('open');
+      renderFeed();
+    }
+
+    function renderComments() {
+      const list = comments.filter(c => c.postId === currentPostId);
+      const top = list.filter(c => !c.parentId);
+      const html = top.map(c => {
+        const replies = list.filter(r => r.parentId === c.id);
+        const rHtml = replies.map(r => `
+          <div class="cmt" style="margin-left:44px;border-left:2px solid #2f3336;padding-left:12px">
+            <div class="avatar" style="width:32px;height:32px;font-size:14px;background:${r.author.color}">${esc(r.author.initial)}</div>
+            <div style="flex:1">
+              <div class="meta"><b>${esc(r.author.name)}</b><span class="t">· ${timeAgo(r.time)}</span></div>
+              <div class="text">${esc(r.text)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="cmt">
+            <div class="avatar" style="width:36px;height:36px;font-size:15px;background:${c.author.color}">${esc(c.author.initial)}</div>
+            <div style="flex:1">
+              <div class="meta"><b>${esc(c.author.name)}</b><span class="t">· ${timeAgo(c.time)}</span></div>
+              <div class="text">${esc(c.text)}</div>
+              <button onclick="replyTo='${c.id}';document.getElementById('commentInput').value='@${c.author.username} ';document.getElementById('commentInput').focus()" style="background:none;border:none;color:#1d9bf0;font-size:13px;cursor:pointer">
+                Javob berish
+              </button>
+            </div>
+          </div>
+          ${rHtml}
+        `;
+      }).join('');
+
+      document.getElementById('detailComments').innerHTML = html || `<div class="empty">Hozircha izoh yo'q — birinchisini siz yozing!</div>`;
+    }
+
+    function sendComment() {
+      const inp = document.getElementById('commentInput');
+      const t = inp.value.trim();
+      if (!t || !currentPostId) return;
+      const p = posts.find(x => x.id === currentPostId);
+      comments.push({
+        id: 'c' + Date.now(),
+        postId: currentPostId,
+        author: me,
+        text: t,
+        time: Date.now(),
+        likes: 0,
+        parentId: replyTo
+      });
+      if (p && p.author.id !== me.id) {
+        notifications.unshift({
+          id: 'n' + Date.now(),
+          type: 'comment',
+          postId: currentPostId,
+          text: `${me.name} postingizga izoh yozdi`,
+          time: Date.now(),
+          read: false
+        });
+      }
+      inp.value = '';
+      replyTo = null;
+      saveDB();
+      openDetail(currentPostId);
+      toast('Izoh yuborildi');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.style.display = 'none', 2200);
+    }
+
+    document.getElementById('commentInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendComment();
+    });
+
+    // START
+    loadDB();
+    setTimeout(renderFeed, 500);
   </script>
 </body>
 </html>
