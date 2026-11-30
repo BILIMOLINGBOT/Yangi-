@@ -1,769 +1,495 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>L.uz — Home</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #000;
-      --card: #0a0a0a;
-      --border: #2f3336;
-      --text: #e7e9ea;
-      --dim: #71767b;
-      --blue: #1d9bf0;
-      --red: #f91880;
-      --green: #00ba7c;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 90px;
-    }
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(0, 0, 0, .85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .logo { font-size: 22px; font-weight: 900; letter-spacing: .5px; }
-    .logo span { color: var(--blue); }
-    .pill {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .skeleton { padding: 16px; }
-    .sk {
-      height: 72px;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #111 25%, #1d1d1d 50%, #111 75%);
-      background-size: 200% 100%;
-      animation: sh 1.2s infinite;
-      margin-bottom: 12px;
-    }
-    @keyframes sh {
-      to { background-position: -200% 0; }
-    }
-    .feed { max-width: 600px; margin: 0 auto; }
-    .post {
-      display: flex;
-      gap: 12px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #fff;
-      font-size: 18px;
-    }
-    .meta {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      font-size: 14px;
-    }
-    .meta b { font-size: 15px; }
-    .meta .u, .meta .t { color: var(--dim); }
-    .body { flex: 1; min-width: 0; }
-    .text {
-      font-size: 15px;
-      line-height: 1.5;
-      margin: 4px 0 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .pimg {
-      width: 100%;
-      height: 220px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 48px;
-      margin-bottom: 10px;
-    }
-    .actions {
-      display: flex;
-      justify-content: space-between;
-      max-width: 420px;
-      margin-top: 4px;
-    }
-    .act {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      color: var(--dim);
-      font-size: 13px;
-      cursor: pointer;
-      padding: 6px 8px;
-      border-radius: 999px;
-      min-width: 62px;
-      justify-content: flex-start;
-      transition: .15s;
-    }
-    .act span { font-variant-numeric: tabular-nums; min-width: 18px; text-align: left; }
-    .act:hover { color: var(--blue); background: rgba(29, 155, 240, .1); }
-    .act.liked { color: var(--red); }
-    .act.liked:hover { background: rgba(249, 24, 128, .1); }
-    .act.saved { color: var(--green); }
-    .act.saved:hover { background: rgba(0, 186, 124, .1); }
-    .act:active { transform: scale(.92); }
-    .menu {
-      margin-left: auto;
-      color: var(--dim);
-      background: none;
-      border: none;
-      font-size: 18px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-    .empty { text-align: center; padding: 40px 20px; color: var(--dim); }
-    .empty b { color: var(--text); display: block; font-size: 18px; margin-bottom: 6px; }
-    .fab {
-      position: fixed;
-      right: 16px;
-      bottom: 84px;
-      z-index: 30;
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      font-size: 28px;
-      box-shadow: 0 8px 24px rgba(29, 155, 240, .4);
-      cursor: pointer;
-    }
-    .bottom {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #000;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-      z-index: 20;
-    }
-    .bottom button {
-      background: none;
-      border: none;
-      color: var(--dim);
-      font-size: 12px;
-      cursor: pointer;
-      padding: 6px 10px;
-    }
-    .bottom button.active { color: #fff; font-weight: 700; }
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .7);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
-    .modal.open { display: flex; }
-    .sheet {
-      background: #111;
-      width: 100%;
-      max-width: 600px;
-      border-radius: 20px 20px 0 0;
-      padding: 16px;
-      padding-bottom: calc(20px + env(safe-area-inset-bottom));
-    }
-    .sheet textarea {
-      width: 100%;
-      min-height: 110px;
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: #fff;
-      padding: 12px;
-      font-size: 16px;
-      resize: none;
-      outline: none;
-      margin-top: 10px;
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-    }
-    .count { color: var(--dim); font-size: 13px; }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 110px;
-      transform: translateX(-50%);
-      background: #fff;
-      color: #000;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      display: none;
-      z-index: 99;
-      white-space: nowrap;
-    }
-    .detail {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 40;
-      display: none;
-      overflow-y: auto;
-      padding-bottom: 100px;
-    }
-    .detail.open { display: block; }
-    .cmt {
-      display: flex;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .reply-wrap {
-      margin-left: 56px;
-      border-left: 2px solid var(--border);
-      padding-left: 12px;
-    }
-    .cinput {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #000;
-      border-top: 1px solid var(--border);
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      z-index: 45;
-    }
-    .cinput input {
-      flex: 1;
-      background: #111;
-      border: 1px solid var(--border);
-      color: #fff;
-      border-radius: 999px;
-      padding: 10px 14px;
-      outline: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Uy - L.uz</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+        html,body{background:#000!important;color:#fff;overscroll-behavior-y:none}
+        body{display:flex;justify-content:center;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+        .mobile-container{width:100%;max-width:420px;padding:0 0 140px 0;display:flex;flex-direction:column}
+
+        /* Header */
+        .modern-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 90px 20px 14px 20px;
+            background: rgba(18, 18, 20, 0.55);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .brand-title {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .admin-trigger-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .admin-trigger-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.2); }
+
+        .verified-badge-sm{width:15px;height:15px;flex-shrink:0;display:inline-block;vertical-align:middle;margin-left:4px}
+
+        .feed{width:100%;display:flex;flex-direction:column;padding-bottom:8px;gap:0}
+
+        /* POST STILI */
+        .post-item{width:100%;padding:16px 20px;text-align:left;cursor:pointer;transition:background .15s ease;background:transparent;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:10px;align-items:flex-start}
+        .post-item:active{background:rgba(255,255,255,0.03)}
+
+        .post-avatar-initial{width:42px;height:42px;border-radius:50%;flex-shrink:0;cursor:pointer;background:linear-gradient(135deg,#3a3a3c 0%,#1c1c1e 100%);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;text-transform:uppercase}
+        .post-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+        .post-head-info{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1}
+        .post-user{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:inline-flex;align-items:center}
+        .post-time{font-size:13px;color:#8e8e93;flex-shrink:0}
+        
+        /* ••• TUGMASI */
+        .post-more-btn{background:none;border:none;color:#8e8e93;padding:4px 8px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .post-more-btn svg{width:18px;height:18px;fill:currentColor}
+
+        .post-text{font-size:15px;line-height:1.45;color:#f2f2f7;white-space:pre-wrap;word-break:break-word;margin-bottom:12px}
+
+        .post-actions{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-top:4px}
+        .act-btn{background:none;border:none;display:flex;align-items:center;gap:6px;color:#8e8e93;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;padding:10px 6px;flex:1;justify-content:center;border-radius:12px}
+        .act-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+        .act-count{font-variant-numeric:tabular-nums;font-size:13px;min-width:14px;text-align:left}
+        .act-btn.liked{color:#ff2d55}
+        .act-btn.liked svg{fill:#ff2d55;stroke:#ff2d55}
+        .act-btn.saved{color:#fff}
+        .act-btn.saved svg{fill:#fff;stroke:#fff}
+
+        /* ===== POST TUGMASI VA COMPOSER ===== */
+        .post-btn{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;background:linear-gradient(135deg,#fff 0%,#e5e5e5 100%);color:#000;border:none;border-radius:100px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;user-select:none;box-shadow:0 8px 24px rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.4)}
+        .post-btn svg{width:18px;height:18px;stroke:#000;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+        .composer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:600;opacity:0;pointer-events:none;transition:opacity .25s}
+        .composer-overlay.show{opacity:1;pointer-events:auto}
+        .composer{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:420px;background:#141415;border-radius:32px 32px 0 0;border:1px solid #2c2c2e;border-bottom:none;z-index:601;padding:24px 20px calc(24px + env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.34,1.2,.64,1);box-shadow:0 -10px 60px rgba(0,0,0,.9)}
+        .composer.show{transform:translate(-50%,0)}
+        .composer-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+        .composer-title{font-size:17px;font-weight:700}
+        .composer-close{background:#2c2c2e;border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8e8e93}
+        .composer-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
+        .composer-body{display:flex;gap:12px;margin-bottom:16px}
+        .composer-avatar-initial{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#3a3a3c 0%,#1c1c1e 100%);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff}
+        .composer-input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:16px;font-family:inherit;resize:none;min-height:64px;max-height:160px;line-height:1.4;padding-top:10px}
+        .composer-actions{display:flex;justify-content:flex-end;align-items:center}
+        .composer-submit{background:linear-gradient(135deg,#fff 0%,#e5e5e5 100%);color:#000;border:none;border-radius:100px;padding:12px 28px;font-size:15px;font-weight:700;cursor:pointer}
+
+        /* ACTION SHEET (••• MENYU) */
+        .sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:700;opacity:0;pointer-events:none;transition:opacity .2s}
+        .sheet-overlay.show{opacity:1;pointer-events:auto}
+        .action-sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:420px;background:#1c1c1e;border-radius:26px 26px 0 0;border:1px solid #2c2c2e;border-bottom:none;z-index:701;padding:16px 16px calc(24px + env(safe-area-inset-bottom));transition:transform .3s cubic-bezier(.34,1.2,.64,1);display:flex;flex-direction:column;gap:8px}
+        .action-sheet.show{transform:translate(-50%,0)}
+        .sheet-handle{width:36px;height:4px;background:#3a3a3c;border-radius:2px;margin:0 auto 8px}
+        .sheet-btn{width:100%;padding:15px 16px;background:#2c2c2e;border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px}
+        .sheet-btn.danger{color:#ff453a}
+        .sheet-btn.cancel{justify-content:center;background:#141415;color:#8e8e93;margin-top:4px}
+        .sheet-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+
+        /* ISLAND NAVIGATSIYA */
+        .bottom-nav{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:380px;background:rgba(28,28,30,0.85);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border:1px solid rgba(255,255,255,0.1);border-radius:40px;z-index:50;box-shadow:0 10px 40px rgba(0,0,0,0.6);padding:6px 12px}
+        .bottom-nav-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
+        .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;text-decoration:none;color:#8e8e93;position:relative}
+        .nav-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+        .nav-active{color:#fff}
+        .nav-label{font-size:10px;font-weight:600}
+        .nav-avatar-initial{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#2c2c2e;color:#fff}
+        .nav-badge{position:absolute;top:2px;right:25%;background:#ff2d55;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:2px 5px;min-width:16px;text-align:center;border:2px solid #1c1c1e}
+
+        /* DETAIL & ADMIN OVERLAYS */
+        .detail-overlay, .admin-overlay{position:fixed;inset:0;background:#000;z-index:500;display:none;flex-direction:column}
+        .detail-overlay.show, .admin-overlay.show{display:flex}
+        .admin-overlay{z-index:550}
+
+        .detail-header, .admin-header{
+            display:flex;align-items:center;justify-content:space-between;padding:90px 16px 14px;
+            border-bottom:0.5px solid rgba(255,255,255,0.12);background:rgba(18,18,20,0.65);
+            backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+            max-width:420px;width:100%;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:20;
+        }
+        .header-back-btn{background:rgba(255,255,255,0.1);border:none;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+        .header-back-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5}
+        .detail-title, .admin-title{font-size:17px;font-weight:700;text-align:center;flex:1}
+
+        .detail-scroll, .admin-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:138px;padding-bottom:30px;max-width:420px;width:100%;margin:0 auto}
+        .detail-post{padding:16px 20px;border-bottom:8px solid #0d0d0f}
+        .detail-text{font-size:16px;line-height:1.5;color:#f2f2f7;white-space:pre-wrap;word-break:break-word;margin-bottom:16px}
+
+        .detail-comments-title{padding:18px 20px 12px;font-size:14px;font-weight:700;color:#fff}
+        .detail-comments-list{padding:0 20px;display:flex;flex-direction:column}
+
+        /* IZOHLAR & X (TWITTER) USLUBIDAGI AVATAR-TO-AVATAR VERTIKAL CHIZIQ */
+        .comment-thread{display:flex;flex-direction:column;position:relative;border-bottom:1px solid rgba(255,255,255,0.06);padding:8px 0}
+        .comment-thread:last-child{border-bottom:none}
+        .comment-row{display:flex;gap:10px;padding:6px 0;align-items:stretch}
+        .comment-row.has-next-line{padding-bottom:0}
+        .comment-row.has-next-line .comment-content{padding-bottom:10px}
+        .comment-row.is-reply{padding-top:0}
+        .comment-row.is-reply .comment-content{padding-top:14px}
+
+        .comment-avatar-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:38px}
+        .comment-avatar-initial{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:#1c1c1e;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff}
+        .thread-line-up{width:2px;height:14px;background:#333639;margin-bottom:4px;flex-shrink:0}
+        .thread-line-down{width:2px;background:#333639;flex:1;margin-top:4px;min-height:14px}
+
+        .comment-content{flex:1;min-width:0;padding-bottom:6px}
+        .comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+        .comment-head-info{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1}
+        .comment-user{font-size:14px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .comment-time{font-size:12px;color:#8e8e93;flex-shrink:0}
+        .comment-more-btn{background:none;border:none;color:#8e8e93;padding:4px 6px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .comment-more-btn svg{width:17px;height:17px;fill:currentColor}
+        .comment-text{font-size:14px;line-height:1.45;color:#e5e5ea;word-break:break-word;white-space:pre-wrap;margin-bottom:6px}
+
+        .comment-actions{display:flex;align-items:center;justify-content:space-between;gap:2px;margin-left:-6px;padding-top:2px}
+        .comment-act{background:none;border:none;color:#8e8e93;font-size:12px;font-weight:500;cursor:pointer;padding:6px;display:inline-flex;align-items:center;gap:4px;border-radius:10px}
+        .comment-act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+        .comment-act.liked{color:#ff2d55}
+        .comment-act.liked svg{fill:#ff2d55;stroke:#ff2d55}
+        .comment-act.saved{color:#ffd60a}
+        .comment-act.saved svg{fill:#ffd60a;stroke:#ffd60a}
+
+        .detail-input-bar{padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#000;max-width:420px;width:100%;margin:0 auto}
+        .detail-island{display:flex;gap:10px;align-items:flex-end;background:#1c1c1e;border-radius:26px;padding:6px 6px 6px 16px;border:1px solid #2c2c2e}
+        .detail-input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;font-family:inherit;resize:none;outline:none;max-height:90px;line-height:1.4;padding:8px 0}
+        .detail-send{background:#fff;color:#000;border:none;border-radius:50%;width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+        .detail-send svg{width:17px;height:17px;stroke:#000;fill:none;stroke-width:2.5}
+
+        /* BOSH ADMINISTRATOR PANELI STILLARI */
+        .admin-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 20px}
+        .admin-stat-card{background:#141415;border:1px solid #2c2c2e;border-radius:18px;padding:16px}
+        .admin-stat-val{font-size:24px;font-weight:800;color:#fff;margin-bottom:4px}
+        .admin-stat-lbl{font-size:12px;color:#8e8e93}
+        .admin-section-title{padding:12px 20px 8px;font-size:14px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px}
+        .admin-user-card{margin:0 20px 10px;background:#141415;border:1px solid #2c2c2e;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+        .admin-user-top{display:flex;align-items:center;gap:10px}
+        .admin-user-meta{font-size:12px;color:#8e8e93;line-height:1.5;background:#1c1c1e;padding:10px 12px;border-radius:12px}
+        .admin-user-actions{display:flex;gap:8px}
+        .admin-btn{flex:1;padding:9px 10px;border-radius:12px;border:none;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+        .admin-btn.verify{background:#fff;color:#000}
+        .admin-btn.del{background:rgba(255,69,58,0.16);color:#ff453a}
+    </style>
 </head>
 <body>
-  <header class="top">
-    <div class="logo">L<span>.uz</span></div>
-    <button class="pill" onclick="openComposer()">+ Post</button>
-  </header>
 
-  <div id="newBadge" style="display:none;text-align:center;padding:8px;background:#1d9bf0;color:#fff;font-size:13px;cursor:pointer" onclick="location.reload()">
-    Yangi postlar bor — ko'rish
-  </div>
+<div class="mobile-container">
+    <header class="modern-header">
+        <h1 class="brand-title">Lenta</h1>
+        <button class="admin-trigger-btn" onclick="document.getElementById('adminOverlay').classList.add('show')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Admin
+        </button>
+    </header>
 
-  <div id="feed" class="feed">
-    <div class="skeleton">
-      <div class="sk"></div>
-      <div class="sk"></div>
-      <div class="sk"></div>
-    </div>
-  </div>
-
-  <button class="fab" onclick="openComposer()">+</button>
-
-  <nav class="bottom">
-    <button class="active">🏠<br>Home</button>
-    <button onclick="toast('Search sahifasi keyingi bosqichda')">🔍<br>Search</button>
-    <button onclick="toast('Bildirishnomalar: ' + notifications.length + ' ta')">🔔<br>Notification</button>
-    <button onclick="toast('Profil: @' + me.username)">👤<br>Profile</button>
-  </nav>
-
-  <!-- COMPOSER -->
-  <div id="composer" class="modal" onclick="if(event.target===this)closeComposer()">
-    <div class="sheet">
-      <b style="font-size:17px">Yangi post</b>
-      <textarea id="postText" placeholder="Nima yangilik?" maxlength="280"></textarea>
-      <div class="row">
-        <span class="count"><span id="charCount">0</span>/280</span>
-        <button class="pill" onclick="publishPost()">Postni yuborish</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- COMMENT DETAIL -->
-  <div id="detail" class="detail">
-    <div style="position:sticky;top:0;background:rgba(0,0,0,.9);padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:5;border-bottom:1px solid #2f3336">
-      <button onclick="closeDetail()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">←</button>
-      <b>Post</b>
-    </div>
-    <div id="detailPost"></div>
-    <div style="padding:12px 16px;color:#71767b;font-size:13px;border-bottom:1px solid #2f3336">Izohlar</div>
-    <div id="detailComments"></div>
-    <div style="height:70px"></div>
-    <div class="cinput">
-      <input id="commentInput" placeholder="Izoh yozing...">
-      <button class="pill" onclick="sendComment()">Yuborish</button>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    // HOME ALOHIDA MODUL
-    const DB_KEY = 'luz_home_v1';
-    let me = { id: 'me_1', name: 'Siz', username: 'siz', color: '#1d9bf0', initial: 'S' };
-    let posts = [], comments = [], notifications = [], likes = new Set(), saves = new Set(), views = new Set();
-    let currentPostId = null, replyTo = null;
-
-    // Telegram dan user olish
-    try {
-      const tg = window.Telegram?.WebApp;
-      tg?.ready();
-      const u = tg?.initDataUnsafe?.user;
-      if (u) {
-        const fullName = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || 'Siz';
-        me = {
-          id: 'tg_' + u.id,
-          name: fullName,
-          username: u.username || ('user' + u.id),
-          color: '#1d9bf0',
-          initial: (u.first_name || 'S')[0].toUpperCase()
-        };
-      }
-    } catch (e) {}
-
-    function seed() {
-      const users = [
-        { id: 'u1', name: 'Azizbek Karimov', username: 'azizbek', color: '#1d9bf0', initial: 'A' },
-        { id: 'u2', name: 'Madina Aliyeva', username: 'madina', color: '#f91880', initial: 'M' },
-        { id: 'u3', name: "Jasur Toshpo'latov", username: 'jasur', color: '#00ba7c', initial: 'J' },
-        { id: 'u4', name: 'Nilufar Saidova', username: 'nilufar', color: '#7856ff', initial: 'N' }
-      ];
-
-      posts = [
-        {
-          id: 'p1',
-          author: users[0],
-          text: "Toshkentda bugun havo juda chiroyli! L.uz ni sinab ko'ryapman — X dan ham qulay chiqyapti.",
-          img: '',
-          imgBg: 'linear-gradient(135deg, #1d9bf0, #7856ff)',
-          time: Date.now() - 1000 * 60 * 25,
-          likes: 24,
-          views: 312,
-          edited: false
-        },
-        {
-          id: 'p2',
-          author: users[1],
-          text: "Yangi loyiha ustida ishlayapman. Tez orada hammaga ko'rsataman\n#Texnologiya #Luz",
-          img: '',
-          time: Date.now() - 1000 * 60 * 60 * 2,
-          likes: 58,
-          views: 891,
-          edited: false
-        },
-        {
-          id: 'p3',
-          author: users[2],
-          text: 'Kim Telegram Mini App da real-time like tizimini qurgan? Men hozir aynan shuni qilyapman',
-          img: '',
-          imgBg: 'linear-gradient(135deg, #00ba7c, #1d9bf0)',
-          time: Date.now() - 1000 * 60 * 60 * 5,
-          likes: 112,
-          views: 2103,
-          edited: true
-        },
-        {
-          id: 'p4',
-          author: users[3],
-          text: "Kitob o'qish — eng yaxshi investitsiya. Bugun 50 sahifa o'qidim",
-          img: '',
-          time: Date.now() - 1000 * 60 * 60 * 9,
-          likes: 31,
-          views: 445,
-          edited: false
-        }
-      ];
-
-      comments = [
-        { id: 'c1', postId: 'p1', author: users[1], text: "Rostdan ham zo'r chiqibdi!", time: Date.now() - 1000 * 60 * 12, likes: 3, parentId: null },
-        { id: 'c2', postId: 'p1', author: users[2], text: "Men ham qo'shildim, zo'r ekan", time: Date.now() - 1000 * 60 * 8, likes: 5, parentId: 'c1' },
-        { id: 'c3', postId: 'p3', author: users[0], text: "IntersectionObserver bilan views ni hisoblash eng to'g'ri yo'l.", time: Date.now() - 1000 * 60 * 30, likes: 9, parentId: null }
-      ];
-
-      likes = new Set(['p2']);
-      saves = new Set(['p3']);
-      views = new Set();
-      notifications = [{ id: 'n1', text: 'Madina postingizga like bosdi', time: Date.now() - 1000 * 60 * 10, read: false }];
-      saveDB();
-    }
-
-    function saveDB() {
-      localStorage.setItem(DB_KEY, JSON.stringify({
-        posts,
-        comments,
-        notifications,
-        likes: [...likes],
-        saves: [...saves],
-        views: [...views]
-      }));
-    }
-
-    function loadDB() {
-      const raw = localStorage.getItem(DB_KEY);
-      if (!raw) { seed(); return; }
-      try {
-        const d = JSON.parse(raw);
-        posts = d.posts || [];
-        comments = d.comments || [];
-        notifications = d.notifications || [];
-        likes = new Set(d.likes || []);
-        saves = new Set(d.saves || []);
-        views = new Set(d.views || []);
-      } catch (e) {
-        seed();
-      }
-    }
-
-    function timeAgo(t) {
-      const s = Math.floor((Date.now() - t) / 1000);
-      if (s < 60) return s + 's';
-      if (s < 3600) return Math.floor(s / 60) + 'm';
-      if (s < 86400) return Math.floor(s / 3600) + 'h';
-      return Math.floor(s / 86400) + 'k';
-    }
-
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    // POST KARTASI (HOME ning yuragi)
-    function postHTML(p) {
-      const liked = likes.has(p.id), saved = saves.has(p.id);
-      const commentCount = comments.filter(c => c.postId === p.id).length;
-      return `<article class="post" data-post="${p.id}" onclick="openDetail('${p.id}')">
-        <div class="avatar" style="background:${p.author.color}">${esc(p.author.initial)}</div>
-        <div class="body">
-          <div class="meta">
-            <b>${esc(p.author.name)}</b>
-            <span class="u">@${esc(p.author.username)}</span>
-            <span class="t">· ${timeAgo(p.time)} ${p.edited ? '· Edited' : ''}</span>
-            ${p.author.id === me.id ? `<button class="menu" onclick="event.stopPropagation(); postMenu('${p.id}')">...</button>` : ''}
-          </div>
-          <div class="text">${esc(p.text)}</div>
-          ${p.img ? `<div class="pimg" style="background:${p.imgBg || '#111'}">${p.img}</div>` : ''}
-          <div class="actions">
-            <button class="act" onclick="event.stopPropagation(); openDetail('${p.id}')">💬 <span>${commentCount}</span></button>
-            <button class="act" onclick="event.stopPropagation(); toast('${p.views} marta ko\\'rilgan')">👁 <span>${p.views}</span></button>
-            <button class="act ${saved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSave('${p.id}', this)">🔖 <span>${saved ? 'Saqlangan' : 'Saqlash'}</span></button>
-            <button class="act" onclick="event.stopPropagation(); sharePost('${p.id}')">↗️ <span>Ulashish</span></button>
-            <button class="act ${liked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLike('${p.id}', this)"><i style="font-style:normal">${liked ? '❤️' : '🤍'}</i> <span>${p.likes}</span></button>
-          </div>
+    <div class="feed">
+        <!-- NAMUNA POST 1 -->
+        <div class="post-item" onclick="document.getElementById('detailOverlay').classList.add('show')">
+            <div style="flex-shrink: 0;">
+                <div class="post-avatar-initial">J</div>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+                <div class="post-head-row">
+                    <div class="post-head-info">
+                        <div class="post-user">
+                            Javlonbek
+                            <svg class="verified-badge-sm" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#ffffff" stroke="none"></path><path d="m9 12 2 2 4-4" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </div>
+                        <div class="post-time">5 daqiqa oldin</div>
+                    </div>
+                    <button class="post-more-btn" onclick="event.stopPropagation(); openSheet()">
+                        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                    </button>
+                </div>
+                <div class="post-text">L.uz ilovasining yangi iOS dark-mode UI dizayni tayyor! Minimalistik, tezkor va ko'zga yoqimli.</div>
+                <!-- KETMA-KETLIK: comment, views, like, save, share -->
+                <div class="post-actions">
+                    <button class="act-btn">
+                        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                        <span class="act-count">4</span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span class="act-count">142</span>
+                    </button>
+                    <button class="act-btn liked" onclick="event.stopPropagation(); this.classList.toggle('liked')">
+                        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <span class="act-count">24</span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation(); this.classList.toggle('saved')">
+                        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                        <span class="act-count"></span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <span class="act-count"></span>
+                    </button>
+                </div>
+            </div>
         </div>
-      </article>`;
-    }
 
-    function renderFeed() {
-      const el = document.getElementById('feed');
-      if (!posts.length) {
-        el.innerHTML = `<div class="empty"><b>Hozircha post yo'q</b>Birinchi postni siz yozing!</div>`;
-        return;
-      }
-      el.innerHTML = posts.slice().sort((a, b) => b.time - a.time).map(postHTML).join('');
-      observeViews();
-    }
+        <!-- NAMUNA POST 2 -->
+        <div class="post-item" onclick="document.getElementById('detailOverlay').classList.add('show')">
+            <div style="flex-shrink: 0;">
+                <div class="post-avatar-initial">L</div>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+                <div class="post-head-row">
+                    <div class="post-head-info">
+                        <div class="post-user">L.uz Rasmiy</div>
+                        <div class="post-time">1 soat oldin</div>
+                    </div>
+                </div>
+                <div class="post-text">Bu yerda faqat sof HTML va CSS matnli interfeys ko'rinishi joylashgan.</div>
+                <!-- KETMA-KETLIK: comment, views, like, save, share -->
+                <div class="post-actions">
+                    <button class="act-btn">
+                        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                        <span class="act-count">0</span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span class="act-count">89</span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation(); this.classList.toggle('liked')">
+                        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <span class="act-count">12</span>
+                    </button>
+                    <button class="act-btn saved" onclick="event.stopPropagation(); this.classList.toggle('saved')">
+                        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                        <span class="act-count"></span>
+                    </button>
+                    <button class="act-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <span class="act-count"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    // VIEWS: IntersectionObserver 50% + 1 soniya
-    let viewTimers = {};
-    function observeViews() {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(en => {
-          const id = en.target.dataset.post;
-          if (en.intersectionRatio >= 0.5) {
-            if (!viewTimers[id]) {
-              viewTimers[id] = setTimeout(() => {
-                if (!views.has(id)) {
-                  views.add(id);
-                  const p = posts.find(x => x.id === id);
-                  if (p) {
-                    p.views++;
-                    saveDB();
-                    updatePostCounts(id);
-                  }
-                }
-              }, 1000);
-            }
-          } else {
-            clearTimeout(viewTimers[id]);
-            delete viewTimers[id];
-          }
-        });
-      }, { threshold: 0.5 });
+<!-- POST YOZISH TUGMASI -->
+<button class="post-btn" onclick="openComposer()" aria-label="Post yozish">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post
+</button>
 
-      document.querySelectorAll('[data-post]').forEach(el => io.observe(el));
-    }
+<!-- POST COMPOSER (FAQAT MATN) -->
+<div class="composer-overlay" id="composerOverlay" onclick="closeComposer()"></div>
+<div class="composer" id="composer">
+    <div class="composer-header">
+        <span class="composer-title">Yangi post</span>
+        <button class="composer-close" onclick="closeComposer()" aria-label="Yopish">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="composer-body">
+        <div class="composer-avatar-initial">J</div>
+        <textarea class="composer-input" placeholder="Nima haqida o'ylayapsiz?" rows="3"></textarea>
+    </div>
+    <div class="composer-actions">
+        <button class="composer-submit" onclick="closeComposer()">Yuborish</button>
+    </div>
+</div>
 
-    function updatePostCounts(id) {
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      document.querySelectorAll(`[data-post="${id}"] .actions`).forEach(a => {
-        const btns = a.querySelectorAll('.act');
-        btns[1].querySelector('span').textContent = p.views;
-      });
-    }
+<!-- ACTION SHEET (••• MENYU) -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+<div class="action-sheet" id="actionSheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-btn" onclick="closeSheet()">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Tahrirlash</span>
+    </button>
+    <button class="sheet-btn danger" onclick="closeSheet()">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>O'chirish</span>
+    </button>
+    <button class="sheet-btn cancel" onclick="closeSheet()">Bekor qilish</button>
+</div>
 
-    // LIKE
-    function toggleLike(id, btn) {
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      const icon = btn.querySelector('i');
-      if (likes.has(id)) {
-        likes.delete(id);
-        p.likes = Math.max(0, p.likes - 1);
-        btn.classList.remove('liked');
-        if (icon) icon.textContent = '🤍';
-        if (p.author.id !== me.id) {
-          notifications = notifications.filter(n => !(n.type === 'like' && n.postId === id));
-        }
-      } else {
-        likes.add(id);
-        p.likes++;
-        btn.classList.add('liked');
-        if (icon) icon.textContent = '❤️';
-        if (p.author.id !== me.id) {
-          notifications.unshift({
-            id: 'n' + Date.now(),
-            type: 'like',
-            postId: id,
-            text: `${me.name} postingizga like bosdi`,
-            time: Date.now(),
-            read: false
-          });
-        }
-      }
-      btn.querySelector('span').textContent = p.likes;
-      saveDB();
-      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
-    }
+<!-- OROLCHA NAVIGATSIYA -->
+<nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+        <a href="index.html" class="nav-btn nav-active">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span class="nav-label">Uy</span>
+        </a>
+        <a href="notification.html" class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="nav-badge">3</span>
+            <span class="nav-label">Bildirishnoma</span>
+        </a>
+        <a href="qidiruv.html" class="nav-btn">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="nav-label">Qidiruv</span>
+        </a>
+        <a href="profil.html" class="nav-btn">
+            <div class="nav-avatar-initial">J</div>
+            <span class="nav-label">Profil</span>
+        </a>
+    </div>
+</nav>
 
-    // SAVE
-    function toggleSave(id, btn) {
-      if (saves.has(id)) {
-        saves.delete(id);
-        btn.classList.remove('saved');
-        btn.querySelector('span').textContent = 'Saqlash';
-        toast('Saqlanganlardan olib tashlandi');
-      } else {
-        saves.add(id);
-        btn.classList.add('saved');
-        btn.querySelector('span').textContent = 'Saqlangan';
-        toast("Saqlandi — Profile > Saved da ko'rasiz");
-      }
-      saveDB();
-    }
+<!-- POST DETAIL VIEW (IZOHLAR BILAN) -->
+<div class="detail-overlay" id="detailOverlay">
+    <div class="detail-header">
+        <button class="header-back-btn" onclick="document.getElementById('detailOverlay').classList.remove('show')" aria-label="Orqaga">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="detail-title">Post</span>
+        <div style="width:34px"></div>
+    </div>
+    <div class="detail-scroll">
+        <div class="detail-post">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <div class="post-avatar-initial">J</div>
+                <div class="post-head-info">
+                    <div class="post-user">Javlonbek</div>
+                    <div class="post-time">5 daqiqa oldin</div>
+                </div>
+            </div>
+            <div class="detail-text">L.uz ilovasining yangi iOS dark-mode UI dizayni tayyor! Minimalistik, tezkor va ko'zga yoqimli.</div>
+        </div>
+        <div class="detail-comments-title">Izohlar (2)</div>
+        <div class="detail-comments-list">
+            <div class="comment-thread">
+                <!-- Asosiy izoh -->
+                <div class="comment-row has-next-line">
+                    <div class="comment-avatar-col">
+                        <div class="comment-avatar-initial">A</div>
+                        <div class="thread-line-down"></div>
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-head">
+                            <div class="comment-head-info">
+                                <span class="comment-user">Ali</span>
+                                <span class="comment-time">3 daqiqa oldin</span>
+                            </div>
+                            <button class="comment-more-btn" onclick="openSheet()">
+                                <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                            </button>
+                        </div>
+                        <div class="comment-text">Juda chiroyli chiqibdi!</div>
+                        <!-- KETMA-KETLIK: comment, views, like, save, share -->
+                        <div class="comment-actions">
+                            <button class="comment-act"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>1</span></button>
+                            <button class="comment-act"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>18</span></button>
+                            <button class="comment-act liked" onclick="this.classList.toggle('liked')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>5</span></button>
+                            <button class="comment-act saved" onclick="this.classList.toggle('saved')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+                            <button class="comment-act"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Javob (X-style vertikal chiziq bilan) -->
+                <div class="comment-row is-reply">
+                    <div class="comment-avatar-col">
+                        <div class="thread-line-up"></div>
+                        <div class="comment-avatar-initial">J</div>
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-head">
+                            <div class="comment-head-info">
+                                <span class="comment-user">Javlonbek</span>
+                                <span class="comment-time">1 daqiqa oldin</span>
+                            </div>
+                        </div>
+                        <div class="comment-text">Katta rahmat!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="detail-input-bar">
+        <div class="detail-island">
+            <textarea class="detail-input" placeholder="Izoh yozish..." rows="1"></textarea>
+            <button class="detail-send">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
 
-    
-    // SHARE
-    function sharePost(id) {
-      const link = 'https://t.me/LuzBot/app?startapp=post_' + id;
-      if (navigator.clipboard) navigator.clipboard.writeText(link);
-      try {
-        window.Telegram?.WebApp?.openTelegramLink(
-          'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent("L.uz dagi postni ko'ring!")
-        );
-      } catch (e) {}
-      toast('Havola nusxalandi: ' + link);
-    }
+<!-- BOSH ADMINISTRATOR PANELI -->
+<div class="admin-overlay" id="adminOverlay">
+    <div class="admin-header">
+        <button class="header-back-btn" onclick="document.getElementById('adminOverlay').classList.remove('show')" aria-label="Orqaga">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="admin-title">Bosh Administrator</span>
+        <div style="width:34px"></div>
+    </div>
+    <div class="admin-scroll">
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">128</div>
+                <div class="admin-stat-lbl">Jami foydalanuvchilar</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">540</div>
+                <div class="admin-stat-lbl">Jami postlar</div>
+            </div>
+        </div>
+        <div class="admin-section-title">Foydalanuvchilar va Kanallar</div>
+        <div class="admin-user-card">
+            <div class="admin-user-top">
+                <div style="flex:1;min-width:0">
+                    <div class="post-user">Javlonbek</div>
+                    <div class="post-time">ID: 7051581070</div>
+                </div>
+            </div>
+            <div class="admin-user-meta">
+                <div>Ro'yxatdan o'tgan sana: <b>01.10.2026</b></div>
+                <div>Foydalanish muddati: <b>59 kun</b></div>
+                <div>Yozgan postlari soni: <b>14 ta</b></div>
+            </div>
+            <div class="admin-user-actions">
+                <button class="admin-btn verify">Tasdiqlash belgisi berish</button>
+                <button class="admin-btn del">Kanalni o'chirish</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-    // POST YOZISH / MENU
+<script>
     function openComposer() {
-      document.getElementById('composer').classList.add('open');
-      document.getElementById('postText').focus();
+        document.getElementById('composerOverlay').classList.add('show');
+        document.getElementById('composer').classList.add('show');
     }
-
     function closeComposer() {
-      document.getElementById('composer').classList.remove('open');
+        document.getElementById('composerOverlay').classList.remove('show');
+        document.getElementById('composer').classList.remove('show');
     }
-
-    document.getElementById('postText').addEventListener('input', e => {
-      document.getElementById('charCount').textContent = e.target.value.length;
-    });
-
-    function publishPost() {
-      const t = document.getElementById('postText').value.trim();
-      if (!t) return toast('Avval matn yozing');
-      const p = {
-        id: 'p' + Date.now(),
-        author: me,
-        text: t,
-        img: '',
-        time: Date.now(),
-        likes: 0,
-        views: 0,
-        edited: false
-      };
-      posts.unshift(p);
-      saveDB();
-      closeComposer();
-      document.getElementById('postText').value = '';
-      document.getElementById('charCount').textContent = '0';
-      renderFeed();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      toast('Post yuborildi!');
+    function openSheet() {
+        document.getElementById('sheetOverlay').classList.add('show');
+        document.getElementById('actionSheet').classList.add('show');
     }
-
-    function postMenu(id) {
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      const act = prompt("1 - Tahrirlash, 2 - O'chirish\nTanlang (1/2):", '1');
-      if (act === '1') {
-        const nt = prompt('Post matnini tahrirlang:', p.text);
-        if (nt && nt.trim()) {
-          p.text = nt.trim();
-          p.edited = true;
-          saveDB();
-          renderFeed();
-          if (currentPostId === id) openDetail(id);
-          toast('Tahrirlandi');
-        }
-      }
-      if (act === '2') {
-        if (confirm("Postni o'chirmoqchimisiz?")) {
-          posts = posts.filter(x => x.id !== id);
-          comments = comments.filter(c => c.postId !== id);
-          saveDB();
-          if (currentPostId === id) closeDetail();
-          else renderFeed();
-          toast("Post o'chirildi");
-        }
-      }
+    function closeSheet() {
+        document.getElementById('sheetOverlay').classList.remove('show');
+        document.getElementById('actionSheet').classList.remove('show');
     }
-
-    // COMMENT DETAIL
-    function openDetail(id) {
-      currentPostId = id;
-      replyTo = null;
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('detailPost').innerHTML = postHTML(p);
-      renderComments();
-      document.getElementById('detail').classList.add('open');
-    }
-
-    function closeDetail() {
-      currentPostId = null;
-      document.getElementById('detail').classList.remove('open');
-      renderFeed();
-    }
-
-    function renderComments() {
-      const list = comments.filter(c => c.postId === currentPostId);
-      const top = list.filter(c => !c.parentId);
-      const html = top.map(c => {
-        const replies = list.filter(r => r.parentId === c.id);
-        const rHtml = replies.map(r => `
-          <div class="cmt" style="margin-left:44px;border-left:2px solid #2f3336;padding-left:12px">
-            <div class="avatar" style="width:32px;height:32px;font-size:14px;background:${r.author.color}">${esc(r.author.initial)}</div>
-            <div style="flex:1">
-              <div class="meta"><b>${esc(r.author.name)}</b><span class="t">· ${timeAgo(r.time)}</span></div>
-              <div class="text">${esc(r.text)}</div>
-            </div>
-          </div>
-        `).join('');
-
-        return `
-          <div class="cmt">
-            <div class="avatar" style="width:36px;height:36px;font-size:15px;background:${c.author.color}">${esc(c.author.initial)}</div>
-            <div style="flex:1">
-              <div class="meta"><b>${esc(c.author.name)}</b><span class="t">· ${timeAgo(c.time)}</span></div>
-              <div class="text">${esc(c.text)}</div>
-              <button onclick="replyTo='${c.id}';document.getElementById('commentInput').value='@${c.author.username} ';document.getElementById('commentInput').focus()" style="background:none;border:none;color:#1d9bf0;font-size:13px;cursor:pointer">
-                Javob berish
-              </button>
-            </div>
-          </div>
-          ${rHtml}
-        `;
-      }).join('');
-
-      document.getElementById('detailComments').innerHTML = html || `<div class="empty">Hozircha izoh yo'q — birinchisini siz yozing!</div>`;
-    }
-
-    function sendComment() {
-      const inp = document.getElementById('commentInput');
-      const t = inp.value.trim();
-      if (!t || !currentPostId) return;
-      const p = posts.find(x => x.id === currentPostId);
-      comments.push({
-        id: 'c' + Date.now(),
-        postId: currentPostId,
-        author: me,
-        text: t,
-        time: Date.now(),
-        likes: 0,
-        parentId: replyTo
-      });
-      if (p && p.author.id !== me.id) {
-        notifications.unshift({
-          id: 'n' + Date.now(),
-          type: 'comment',
-          postId: currentPostId,
-          text: `${me.name} postingizga izoh yozdi`,
-          time: Date.now(),
-          read: false
-        });
-      }
-      inp.value = '';
-      replyTo = null;
-      saveDB();
-      openDetail(currentPostId);
-      toast('Izoh yuborildi');
-    }
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 2200);
-    }
-
-    document.getElementById('commentInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') sendComment();
-    });
-
-    // START
-    loadDB();
-    setTimeout(renderFeed, 500);
-  </script>
+</script>
 </body>
 </html>
