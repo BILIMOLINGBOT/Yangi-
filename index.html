@@ -18,13 +18,17 @@
       overscroll-behavior-y: none;
     }
     .ios-glass {
-      background: rgba(18, 18, 20, 0.78);
+      background: rgba(18, 18, 20, 0.8);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
     .ios-card {
       background: #121214;
       border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ios-subcard {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -53,11 +57,10 @@
               L.uz
             </span>
           </div>
-          <p class="text-[11px] text-zinc-500">Boshqaruv va real vaqt statistikasi</p>
+          <p class="text-[11px] text-zinc-500">Analitika va platforma nazorati</p>
         </div>
       </div>
 
-      <!-- Yangilash tugmasi -->
       <button id="refresh-btn" aria-label="Yangilash" class="w-9 h-9 rounded-full bg-white/[0.06] active:scale-95 transition flex items-center justify-center text-zinc-300 hover:text-white">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -66,219 +69,399 @@
     </div>
   </header>
 
-  <!-- Asosiy kontent -->
   <main class="max-w-md mx-auto px-4 pt-4 space-y-5">
 
-    <!-- 1. Asosiy ko‘rsatkichlar (2x2 Bento Grid) -->
-    <section aria-label="Statistika">
-      <div class="grid grid-cols-2 gap-3">
-        <!-- Jami foydalanuvchilar -->
-        <div class="ios-card rounded-2xl p-4 flex flex-col justify-between">
+    <!-- ========================================================= -->
+    <!-- ASOSIY 5 TA UMUMIY KO‘RSATKICH (BENTO GRID)               -->
+    <!-- ========================================================= -->
+    <section aria-label="Asosiy ko‘rsatkichlar" class="space-y-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
+        <!-- 1. Jami foydalanuvchilar -->
+        <div class="ios-card rounded-2xl p-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-[12px] font-medium text-zinc-400">Foydalanuvchilar</span>
-            <div class="w-7 h-7 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="text-[11px] font-medium text-zinc-400">1. Jami foydalanuvchilar</span>
+            <span class="w-6 h-6 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-            </div>
+            </span>
           </div>
-          <div class="mt-3">
-            <div id="stat-total-users" class="text-2xl font-bold tracking-tight text-white">0</div>
-            <div class="mt-1 flex items-center gap-1.5">
-              <span id="stat-new-users" class="text-[11px] font-medium text-emerald-400">+0 bugun</span>
-            </div>
-          </div>
+          <div id="stat-total-users" class="mt-2 text-2xl font-bold tracking-tight text-white">0</div>
         </div>
 
-        <!-- Kunlik faollar (DAU) -->
-        <div class="ios-card rounded-2xl p-4 flex flex-col justify-between">
+        <!-- 2. Jami postlar -->
+        <div class="ios-card rounded-2xl p-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-[12px] font-medium text-zinc-400">Faol (24 soat)</span>
-            <div class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-          </div>
-          <div class="mt-3">
-            <div id="stat-active-users" class="text-2xl font-bold tracking-tight text-white">0</div>
-            <div class="mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-[11px] text-zinc-400">Oxirgi 24 soatda</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Jami postlar -->
-        <div class="ios-card rounded-2xl p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[12px] font-medium text-zinc-400">Jami postlar</span>
-            <div class="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="text-[11px] font-medium text-zinc-400">2. Jami postlar</span>
+            <span class="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
               </svg>
-            </div>
+            </span>
           </div>
-          <div class="mt-3">
-            <div id="stat-total-posts" class="text-2xl font-bold tracking-tight text-white">0</div>
-            <div class="mt-1">
-              <span id="stat-today-posts" class="text-[11px] font-medium text-purple-400">+0 bugun</span>
-            </div>
+          <div id="stat-total-posts" class="mt-2 text-2xl font-bold tracking-tight text-white">0</div>
+        </div>
+
+        <!-- 3. Kunlik faol foydalanuvchilar -->
+        <div class="ios-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-zinc-400">3. Kunlik faol</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-dau" class="text-2xl font-bold tracking-tight text-white">0</span>
+            <span class="text-[10px] text-emerald-400 font-medium">24 soat</span>
           </div>
         </div>
 
-        <!-- Faollik / Izohlar -->
-        <div class="ios-card rounded-2xl p-4 flex flex-col justify-between">
+        <!-- 4. Jami ko‘rishlar -->
+        <div class="ios-card rounded-2xl p-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-[12px] font-medium text-zinc-400">Jami izohlar</span>
-            <div class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="text-[11px] font-medium text-zinc-400">4. Jami ko‘rishlar</span>
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-total-views" class="mt-2 text-2xl font-bold tracking-tight text-white">0</div>
+        </div>
+      </div>
+
+      <!-- 5. Jami izohlar va layklar -->
+      <div class="ios-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-medium text-zinc-400">5. Jami izohlar va layklar</span>
+          <span class="text-[10px] text-zinc-500">Umumiy faollik</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="ios-subcard rounded-xl px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
+              <span class="text-[12px]">Izohlar</span>
             </div>
+            <span id="stat-total-comments" class="text-[16px] font-bold text-white">0</span>
           </div>
-          <div class="mt-3">
-            <div id="stat-total-comments" class="text-2xl font-bold tracking-tight text-white">0</div>
-            <div class="mt-1">
-              <span class="text-[11px] text-zinc-400">Barcha muhokamalar</span>
+
+          <div class="ios-subcard rounded-xl px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              <span class="text-[12px]">Layklar</span>
             </div>
+            <span id="stat-total-likes" class="text-[16px] font-bold text-white">0</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Bo‘lim almashtirgich (iOS Segmented Control) -->
-    <section class="space-y-3">
-      <div class="p-1 rounded-2xl bg-[#121214] border border-white/[0.08] grid grid-cols-2 gap-1">
-        <button id="tab-users" onclick="switchTab('users')" class="py-2 text-[13px] font-semibold rounded-xl bg-white text-black transition">
-          Foydalanuvchilar
-        </button>
-        <button id="tab-posts" onclick="switchTab('posts')" class="py-2 text-[13px] font-medium rounded-xl text-zinc-400 hover:text-white transition">
-          Postlar nazorati
-        </button>
+    <!-- ========================================================= -->
+    <!-- BO‘LIM ALMASHTIRGICH (iOS SEGMENTED CONTROL)              -->
+    <!-- ========================================================= -->
+    <nav aria-label="Admin bo‘limlari" class="p-1 rounded-2xl bg-[#121214] border border-white/[0.08] grid grid-cols-3 gap-1">
+      <button id="tab-btn-activity" onclick="switchSection('activity')" class="py-2 text-[12px] font-semibold rounded-xl bg-white text-black transition">
+        Faollik
+      </button>
+      <button id="tab-btn-posts" onclick="switchSection('posts')" class="py-2 text-[12px] font-medium rounded-xl text-zinc-400 hover:text-white transition">
+        Postlar
+      </button>
+      <button id="tab-btn-verify" onclick="switchSection('verify')" class="py-2 text-[12px] font-medium rounded-xl text-zinc-400 hover:text-white transition">
+        Tasdiqlash
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- 1-BO‘LIM: FOYDALANUVCHILAR FAOLLIGI (6 KO‘RSATKICH)        -->
+    <!-- ========================================================= -->
+    <section id="sec-activity" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-[13px] font-semibold text-zinc-300">Foydalanuvchilar faolligi</h2>
+        <span class="text-[11px] text-zinc-500">Retention & o‘sish</span>
       </div>
 
-      <!-- Qidiruv maydoni -->
+      <div class="ios-card rounded-2xl divide-y divide-white/[0.06]">
+        <!-- Bugun faol bo'lganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Bugun faol bo‘lganlar</p>
+              <p class="text-[11px] text-zinc-500">Oxirgi 24 soat ichida kirganlar</p>
+            </div>
+          </div>
+          <span id="act-today" class="text-[16px] font-bold text-emerald-400">0</span>
+        </div>
+
+        <!-- Oxirgi 7 kunda faol bo'lganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Oxirgi 7 kunda faol bo‘lganlar</p>
+              <p class="text-[11px] text-zinc-500">Haftalik faol auditoriya (WAU)</p>
+            </div>
+          </div>
+          <span id="act-7d" class="text-[16px] font-bold text-white">0</span>
+        </div>
+
+        <!-- Oxirgi 30 kunda faol bo'lganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Oxirgi 30 kunda faol bo‘lganlar</p>
+              <p class="text-[11px] text-zinc-500">Oylik faol auditoriya (MAU)</p>
+            </div>
+          </div>
+          <span id="act-30d" class="text-[16px] font-bold text-white">0</span>
+        </div>
+
+        <!-- Umuman faol bo'lmaganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Umuman faol bo‘lmaganlar</p>
+              <p class="text-[11px] text-zinc-500">30+ kundan beri kirmagan yoki harakatsiz</p>
+            </div>
+          </div>
+          <span id="act-inactive" class="text-[16px] font-bold text-zinc-400">0</span>
+        </div>
+
+        <!-- Yangi ro'yxatdan o'tganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Yangi ro‘yxatdan o‘tganlar</p>
+              <p class="text-[11px] text-zinc-500">Bugun ilk bor qo‘shilganlar</p>
+            </div>
+          </div>
+          <span id="act-new" class="text-[16px] font-bold text-cyan-400">+0</span>
+        </div>
+
+        <!-- Qayta platformaga kirganlar -->
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <div>
+              <p class="text-[13px] font-medium text-white">Qayta platformaga kirganlar</p>
+              <p class="text-[11px] text-zinc-500">Avval ro‘yxatdan o‘tib, bugun qaytganlar</p>
+            </div>
+          </div>
+          <span id="act-returning" class="text-[16px] font-bold text-amber-400">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2-BO‘LIM: POSTLAR STATISTIKASI VA TOP REYTINGLAR          -->
+    <!-- ========================================================= -->
+    <section id="sec-posts" class="hidden space-y-4">
+      <!-- Vaqt va holat bo'yicha postlar -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-[13px] font-semibold text-zinc-300">Postlar statistikasi</h2>
+          <span class="text-[11px] text-zinc-500">Vaqt va holat kesimida</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="ios-card rounded-2xl p-3">
+            <p class="text-[11px] text-zinc-400">Jami postlar</p>
+            <p id="post-stat-total" class="mt-1 text-xl font-bold text-white">0</p>
+          </div>
+
+          <div class="ios-card rounded-2xl p-3">
+            <p class="text-[11px] text-zinc-400">Bugun yozilgan postlar</p>
+            <p id="post-stat-today" class="mt-1 text-xl font-bold text-emerald-400">0</p>
+          </div>
+
+          <div class="ios-card rounded-2xl p-3">
+            <p class="text-[11px] text-zinc-400">Bu haftadagi postlar</p>
+            <p id="post-stat-week" class="mt-1 text-xl font-bold text-blue-400">0</p>
+          </div>
+
+          <div class="ios-card rounded-2xl p-3">
+            <p class="text-[11px] text-zinc-400">Bu oydagi postlar</p>
+            <p id="post-stat-month" class="mt-1 text-xl font-bold text-purple-400">0</p>
+          </div>
+        </div>
+
+        <!-- O'chirilgan postlar -->
+        <div class="ios-card rounded-2xl p-3.5 flex items-center justify-between border-red-500/20">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[13px] font-medium text-white">O‘chirilgan postlar</p>
+              <p class="text-[11px] text-zinc-500">Admin yoki muallif o‘chirgan</p>
+            </div>
+          </div>
+          <span id="post-stat-deleted" class="text-lg font-bold text-red-400">0</span>
+        </div>
+      </div>
+
+      <!-- Eng ko'p ko'rilgan postlar -->
+      <div class="ios-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[13px] font-semibold text-cyan-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Eng ko‘p ko‘rilgan postlar
+          </h3>
+          <span class="text-[10px] text-zinc-500">TOP</span>
+        </div>
+        <div id="top-viewed-posts" class="space-y-2">
+          <div class="ios-subcard rounded-xl p-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[12px] text-white truncate">1. L.uz yangi imkoniyatlari haqida post...</p>
+              <p class="text-[10px] text-zinc-500">@javlonbek</p>
+            </div>
+            <span class="text-[12px] font-bold text-cyan-400 shrink-0">1,240</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eng ko'p yoqtirilgan postlar -->
+      <div class="ios-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[13px] font-semibold text-rose-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Eng ko‘p yoqtirilgan postlar
+          </h3>
+          <span class="text-[10px] text-zinc-500">TOP</span>
+        </div>
+        <div id="top-liked-posts" class="space-y-2">
+          <div class="ios-subcard rounded-xl p-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[12px] text-white truncate">1. Bugungi kunning eng yaxshi fikri...</p>
+              <p class="text-[10px] text-zinc-500">@user_uz</p>
+            </div>
+            <span class="text-[12px] font-bold text-rose-400 shrink-0">318</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eng ko'p izoh olingan postlar -->
+      <div class="ios-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[13px] font-semibold text-amber-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Eng ko‘p izoh olingan postlar
+          </h3>
+          <span class="text-[10px] text-zinc-500">TOP</span>
+        </div>
+        <div id="top-commented-posts" class="space-y-2">
+          <div class="ios-subcard rounded-xl p-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[12px] text-white truncate">1. Qaysi dasturlash tili qulayroq?</p>
+              <p class="text-[10px] text-zinc-500">@dev_uz</p>
+            </div>
+            <span class="text-[12px] font-bold text-amber-400 shrink-0">94</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- ========================================================= -->
+    <!-- 3-BO‘LIM: TASDIQLASH BELGISI BERISH VA OLISH               -->
+    <!-- ========================================================= -->
+    <section id="sec-verify" class="hidden space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-[13px] font-semibold text-zinc-300">Tasdiqlash belgisi boshqaruvi</h2>
+        <span class="text-[11px] text-blue-400">Verified Badge</span>
+      </div>
+
+      <!-- Qidiruv -->
       <div class="relative">
         <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
         </svg>
         <input
-          id="admin-search"
+          id="verify-search"
           type="text"
-          placeholder="Ism, @username yoki ID bo‘yicha qidirish..."
-          class="w-full bg-[#121214] border border-white/[0.08] rounded-2xl pl-10 pr-4 py-2.5 text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition"
+          placeholder="Ism, @username yoki Telegram ID..."
+          class="w-full bg-[#121214] border border-white/[0.08] rounded-2xl pl-10 pr-4 py-2.5 text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500/50 transition"
         />
       </div>
-    </section>
 
-    <!-- 3. Foydalanuvchilar ro‘yxati (UI Shablon) -->
-    <section id="panel-users" class="space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-[13px] font-semibold text-zinc-400">So‘nggi foydalanuvchilar</h2>
-        <span id="users-filter-label" class="text-[11px] text-zinc-500">Barchasi</span>
-      </div>
-
-      <div id="users-list" class="space-y-2.5">
-        <!-- Foydalanuvchi kartochkasi shabloni -->
-        <div class="ios-card rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-sm font-bold text-white shrink-0">
-                JR
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1">
-                  <p class="text-[14px] font-semibold text-white truncate">Javlonbek Rashidov</p>
-                  <!-- Tasdiqlangan belgi (Verified) -->
-                  <svg class="w-4 h-4 text-blue-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <p class="text-[12px] text-zinc-400 truncate">@javlonbek • ID: 548291034</p>
-              </div>
+      <!-- Foydalanuvchilar ro'yxati -->
+      <div id="verify-users-list" class="space-y-2.5">
+        <!-- Tasdiqlangan foydalanuvchi misoli -->
+        <div class="ios-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-xs font-bold text-white shrink-0">
+              JR
             </div>
-            <span class="px-2 py-0.5 text-[10px] font-medium rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-              Faol
-            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <p class="text-[13px] font-semibold text-white truncate">Javlonbek Rashidov</p>
+                <svg class="verify-icon w-4 h-4 text-blue-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <p class="text-[11px] text-zinc-400 truncate">@javlonbek • 14 post</p>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2.5 border-t border-white/[0.06] text-[12px]">
-            <div class="flex items-center gap-3 text-zinc-400">
-              <span><strong class="text-white">12</strong> post</span>
-              <span>•</span>
-              <span>5 daq oldin</span>
+          <button
+            data-verified="true"
+            onclick="toggleVerifyUI(this)"
+            class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 border border-red-500/20 text-[11px] font-semibold active:scale-95 transition shrink-0"
+          >
+            Tasdiqlashni olish
+          </button>
+        </div>
+
+        <!-- Tasdiqlanmagan foydalanuvchi misoli -->
+        <div class="ios-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-200 shrink-0">
+              AK
             </div>
-            <div class="flex items-center gap-2">
-              <button class="px-2.5 py-1 rounded-xl bg-blue-500/15 text-blue-400 font-medium active:scale-95 transition">
-                Tasdiqlash
-              </button>
-              <button class="px-2.5 py-1 rounded-xl bg-red-500/15 text-red-400 font-medium active:scale-95 transition">
-                Bloklash
-              </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <p class="text-[13px] font-semibold text-white truncate">Azizbek Karimov</p>
+                <svg class="verify-icon hidden w-4 h-4 text-blue-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <p class="text-[11px] text-zinc-400 truncate">@aziz_uz • 6 post</p>
             </div>
           </div>
+
+          <button
+            data-verified="false"
+            onclick="toggleVerifyUI(this)"
+            class="px-3 py-1.5 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/20 text-[11px] font-semibold active:scale-95 transition shrink-0"
+          >
+            Tasdiqlash berish
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- 4. Postlar nazorati ro‘yxati (UI Shablon) -->
-    <section id="panel-posts" class="hidden space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-[13px] font-semibold text-zinc-400">Oxirgi joylangan postlar</h2>
-        <span class="text-[11px] text-zinc-500">Moderatsiya</span>
-      </div>
-
-      <div id="posts-list" class="space-y-2.5">
-        <!-- Post kartochkasi shabloni -->
-        <div class="ios-card rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-semibold text-zinc-200">
-                U
-              </div>
-              <div>
-                <p class="text-[13px] font-semibold text-white">Foydalanuvchi nomi</p>
-                <p class="text-[11px] text-zinc-500">Bugun, 17:40</p>
-              </div>
-            </div>
-            <button class="px-2.5 py-1 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-medium active:scale-95 transition">
-              O‘chirish
-            </button>
-          </div>
-
-          <p class="text-[13px] text-zinc-200 leading-relaxed">
-            L.uz platformasidagi post matni shu yerda ko‘rinadi. Admin keraksiz yoki qoidaga zid postlarni bir bosishda o‘chira oladi.
-          </p>
-
-          <!-- Belgilar tartibi: Izoh, Ko‘rishlar, Layk -->
-          <div class="flex items-center gap-5 pt-2 border-t border-white/[0.06] text-zinc-400 text-[12px]">
-            <span class="flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-              4
-            </span>
-            <span class="flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              128
-            </span>
-            <span class="flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-              19
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- Pastki suzuvchi navigatsiya orolchasi (Floating Pill Navigation) -->
+  <!-- Pastki suzuvchi navigatsiya orolchasi -->
   <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
     <div class="ios-glass border border-white/15 rounded-full px-5 py-2.5 shadow-2xl flex items-center gap-7">
       <a href="index.html" aria-label="Lenta" class="text-zinc-400 hover:text-white transition">
@@ -300,7 +483,7 @@
     </div>
   </nav>
 
-  <!-- Faqat UI tab almashtirish skripti -->
+  <!-- UI interaktiv boshqaruv skripti -->
   <script>
     if (window.Telegram?.WebApp) {
       Telegram.WebApp.ready();
@@ -309,22 +492,36 @@
       Telegram.WebApp.setBackgroundColor("#000000");
     }
 
-    function switchTab(tab) {
-      const usersPanel = document.getElementById("panel-users");
-      const postsPanel = document.getElementById("panel-posts");
-      const tabUsers = document.getElementById("tab-users");
-      const tabPosts = document.getElementById("tab-posts");
+    function switchSection(section) {
+      const sections = ["activity", "posts", "verify"];
+      sections.forEach((key) => {
+        const el = document.getElementById(`sec-${key}`);
+        const btn = document.getElementById(`tab-btn-${key}`);
+        if (key === section) {
+          el.classList.remove("hidden");
+          btn.className = "py-2 text-[12px] font-semibold rounded-xl bg-white text-black transition";
+        } else {
+          el.classList.add("hidden");
+          btn.className = "py-2 text-[12px] font-medium rounded-xl text-zinc-400 hover:text-white transition";
+        }
+      });
+    }
 
-      if (tab === "users") {
-        usersPanel.classList.remove("hidden");
-        postsPanel.classList.add("hidden");
-        tabUsers.className = "py-2 text-[13px] font-semibold rounded-xl bg-white text-black transition";
-        tabPosts.className = "py-2 text-[13px] font-medium rounded-xl text-zinc-400 hover:text-white transition";
+    function toggleVerifyUI(btn) {
+      const card = btn.closest(".ios-card");
+      const icon = card.querySelector(".verify-icon");
+      const isVerified = btn.dataset.verified === "true";
+
+      if (isVerified) {
+        btn.dataset.verified = "false";
+        btn.textContent = "Tasdiqlash berish";
+        btn.className = "px-3 py-1.5 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/20 text-[11px] font-semibold active:scale-95 transition shrink-0";
+        icon.classList.add("hidden");
       } else {
-        postsPanel.classList.remove("hidden");
-        usersPanel.classList.add("hidden");
-        tabPosts.className = "py-2 text-[13px] font-semibold rounded-xl bg-white text-black transition";
-        tabUsers.className = "py-2 text-[13px] font-medium rounded-xl text-zinc-400 hover:text-white transition";
+        btn.dataset.verified = "true";
+        btn.textContent = "Tasdiqlashni olish";
+        btn.className = "px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 border border-red-500/20 text-[11px] font-semibold active:scale-95 transition shrink-0";
+        icon.classList.remove("hidden");
       }
     }
   </script>
