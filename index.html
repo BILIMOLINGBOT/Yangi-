@@ -31,11 +31,13 @@
       -webkit-backdrop-filter: blur(18px);
     }
 
-    .glass-nav {
-      background: rgba(12, 12, 14, 0.72);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    /* Muallaq (Floating) navigatsiya orolchasi */
+    .floating-nav {
+      background: rgba(20, 20, 24, 0.74);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
     }
 
     /* X (Twitter) uslubidagi vertikal bog'lovchi chiziq */
@@ -49,13 +51,11 @@
       border-radius: 9999px;
     }
 
-    /* Scrollbar yashirish */
     ::-webkit-scrollbar {
       width: 0px;
       background: transparent;
     }
 
-    /* Modal animatsiyasi */
     @keyframes slideUp {
       from {
         transform: translateY(24px);
@@ -72,13 +72,13 @@
     }
 
     .safe-pb {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
     }
   </style>
 </head>
 <body class="bg-black text-[#e7e9ea] min-h-screen select-none">
 
-  <!-- YUQORI PANEL: Chapda "Lenta", o'ngda "admin" (o'rtasi bo'sh) -->
+  <!-- YUQORI PANEL: Chapda "Lenta", o'ngda "admin" -->
   <header class="sticky top-0 z-30 glass-bar border-b border-[#2f3336]/70 px-4 h-14 flex items-center justify-between">
     <button onclick="switchTab('home')" class="flex items-center gap-2 focus:outline-none">
       <span class="text-[22px] font-extrabold tracking-tight text-white">Lenta</span>
@@ -90,7 +90,7 @@
     </button>
   </header>
 
-  <!-- ASOSIY KONTENT (Kartalarsiz, o'rta ramkalarsiz sof qora oqim) -->
+  <!-- ASOSIY KONTENT -->
   <main id="appMain" class="w-full safe-pb">
     <!-- Home Lentasi -->
     <section id="view-home" class="block">
@@ -148,7 +148,7 @@
         </div>
       </div>
 
-      <!-- Profil ichki tablari: Postlar / Saqlangan -->
+      <!-- Profil ichki tablari -->
       <div class="grid grid-cols-2 border-b border-[#2f3336]/70 text-[14px] font-semibold">
         <button id="profTabPosts" onclick="switchProfileSubTab('posts')" class="py-3 text-white border-b-2 border-white transition">
           Postlar
@@ -160,10 +160,10 @@
       <div id="profileFeedContainer"></div>
     </section>
 
-    <!-- POST DETAIL VIEW (Post ustiga bosilganda ochiladi) -->
-    <section id="view-detail" class="hidden pb-24">
-      <!-- Detail yuqori paneli -->
-      <div class="sticky top-14 z-20 glass-bar border-b border-[#2f3336]/70 px-4 h-12 flex items-center gap-4">
+    <!-- POST DETAIL VIEW (Ajratuvchi gorizontal chiziqlarsiz) -->
+    <section id="view-detail" class="hidden pb-28">
+      <!-- Detail yuqori paneli (chiziqsiz) -->
+      <div class="sticky top-14 z-20 glass-bar px-4 h-12 flex items-center gap-4">
         <button onclick="closeDetailView()" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -175,16 +175,16 @@
       <!-- Asosiy post tarkibi -->
       <div id="detailPostContent"></div>
 
-      <!-- Izohlar ro'yxati (X uslubidagi vertikal chiziqlar bilan) -->
+      <!-- Izohlar ro'yxati -->
       <div id="detailCommentsList"></div>
 
-      <!-- ZAMONAVIY IZOH YOZISH PANELI (Pastki qismda mahkamlangan) -->
-      <div class="fixed left-0 right-0 z-30 glass-bar border-t border-[#2f3336]/80 px-3 py-2.5" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);">
-        <div class="flex items-end gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0 mb-0.5">
+      <!-- ZAMONAVIY IZOH YOZISH PANELI (Chiziqsiz, muallaq navigatsiya ustida) -->
+      <div class="fixed left-0 right-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pt-3 pb-2" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);">
+        <div class="max-w-lg mx-auto flex items-end gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0 mb-1">
             LA
           </div>
-          <div class="flex-1 bg-[#16181c] border border-white/[0.09] focus-within:border-white/30 rounded-2xl px-3.5 py-2 flex items-end gap-2 transition">
+          <div class="flex-1 bg-[#16181c] border border-white/[0.1] focus-within:border-white/30 rounded-3xl px-3.5 py-2 flex items-end gap-2 transition">
             <textarea
               id="detailCommentInput"
               rows="1"
@@ -206,13 +206,13 @@
     </section>
   </main>
 
-  <!-- MUALLAQ "POST" TUGMASI (Navigatsiya paneli ustida, ortiqcha matnlarsiz) -->
+  <!-- MUALLAQ "POST" TUGMASI (Muallaq navigatsiya paneli ustida) -->
   <button
     id="floatingPostBtn"
     onclick="openPostModal()"
     aria-label="Post"
     class="fixed right-4 z-30 h-12 px-5 rounded-full bg-white text-black font-bold text-[15px] shadow-[0_6px_24px_rgba(255,255,255,0.22)] hover:bg-zinc-200 active:scale-95 transition flex items-center gap-1.5"
-    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);"
+    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);"
   >
     <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -220,50 +220,45 @@
     <span>Post</span>
   </button>
 
-  <!-- PASTKI SHAFFOF NAVIGATSIYA PANELI (Home, Search, Notification, Profil) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="h-16 grid grid-cols-4 items-center">
+  <!-- MUALLAQ (FLOATING) SHAFFOF NAVIGATSIYA PANELI -->
+  <nav
+    class="fixed left-4 right-4 z-40 mx-auto max-w-[360px] rounded-full floating-nav px-2"
+    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);"
+  >
+    <div class="h-[60px] grid grid-cols-4 items-center gap-1">
       <!-- Home -->
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center h-full text-white transition">
-        <div class="p-2 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/[0.08]">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2.1 1 12h3v9h7v-6h2v6h7v-9h3L12 2.1z"/>
-          </svg>
-        </div>
+      <button onclick="switchTab('home')" id="nav-home" class="flex items-center justify-center h-11 rounded-full bg-white/[0.14] text-white transition active:scale-95">
+        <svg class="w-[21px] h-[21px]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2.1 1 12h3v9h7v-6h2v6h7v-9h3L12 2.1z"/>
+        </svg>
       </button>
 
       <!-- Search -->
-      <button onclick="switchTab('search')" id="nav-search" class="flex flex-col items-center justify-center h-full text-[#71767b] hover:text-white transition">
-        <div class="p-2 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.05]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path stroke-linecap="round" d="m21 21-4.35-4.35"></path>
-          </svg>
-        </div>
+      <button onclick="switchTab('search')" id="nav-search" class="flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path stroke-linecap="round" d="m21 21-4.35-4.35"></path>
+        </svg>
       </button>
 
       <!-- Notification -->
-      <button onclick="switchTab('notifications')" id="nav-notifications" class="relative flex flex-col items-center justify-center h-full text-[#71767b] hover:text-white transition">
-        <div class="p-2 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.05] relative">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-          </svg>
-          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#1d9bf0]"></span>
-        </div>
+      <button onclick="switchTab('notifications')" id="nav-notifications" class="relative flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+        </svg>
+        <span class="absolute top-2.5 right-6 w-1.5 h-1.5 rounded-full bg-[#1d9bf0]"></span>
       </button>
 
       <!-- Profil -->
-      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center h-full text-[#71767b] hover:text-white transition">
-        <div class="p-2 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.05]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-          </svg>
-        </div>
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+        </svg>
       </button>
     </div>
   </nav>
 
-  <!-- YANGI POST YOZISH MODALI (Muallif aniq ko'rsatilgan, rasm yuklashsiz) -->
+  <!-- YANGI POST YOZISH MODALI -->
   <div id="postModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex flex-col">
     <div class="w-full h-full bg-black flex flex-col animate-slide-up">
       <div class="px-4 h-14 border-b border-[#2f3336]/70 flex items-center justify-between">
@@ -280,7 +275,6 @@
           LA
         </div>
         <div class="flex-1 flex flex-col">
-          <!-- Post muallifi -->
           <div class="flex items-center gap-1.5 mb-2">
             <span class="text-[15px] font-bold text-white">Lenta Admin</span>
             <span class="text-[13px] text-[#71767b]">@admin</span>
@@ -296,10 +290,9 @@
     </div>
   </div>
 
-  <!-- X (TWITTER) USLUBIDAGI IZOHGA JAVOB YOZISH MODALI (Vertikal chiziq bilan) -->
+  <!-- X (TWITTER) USLUBIDAGI IZOHGA JAVOB YOZISH MODALI -->
   <div id="replyModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex flex-col">
     <div class="w-full h-full bg-black flex flex-col animate-slide-up">
-      <!-- Yuqori tugmalar -->
       <div class="px-4 h-14 border-b border-[#2f3336]/70 flex items-center justify-between">
         <button onclick="closeReplyModal()" class="text-[15px] text-white/80 hover:text-white">
           Bekor qilish
@@ -310,13 +303,11 @@
       </div>
 
       <div class="p-4 overflow-y-auto flex-1">
-        <!-- Asosiy izoh + pastga tushuvchi X (Twitter) chizig'i -->
         <div class="flex gap-3">
           <div class="flex flex-col items-center shrink-0">
             <div id="replyTargetAvatar" class="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
               U
             </div>
-            <!-- X uslubidagi ulovchi chiziq -->
             <div class="thread-connector"></div>
           </div>
 
@@ -334,7 +325,6 @@
           </div>
         </div>
 
-        <!-- Javob yozuvchi qismi (chiziq ostida) -->
         <div class="flex gap-3">
           <div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-xs font-bold text-white shrink-0">
             LA
@@ -400,7 +390,6 @@
   </div>
 
   <script>
-    // Boshlang'ich ma'lumotlar (Postlar, Izohlar va Izohga javoblar)
     let posts = [
       {
         id: 1,
@@ -477,16 +466,14 @@
 
     let currentTab = "home";
     let activePostId = null;
-    let activeReplyTarget = null; // { postId, commentId }
+    let activeReplyTarget = null;
     let profileSubTab = "posts";
 
-    // Raqamlarni qisqartirib ko'rsatish
     function formatCount(num) {
       if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
       return num;
     }
 
-    // 5 ta interaktiv ikonka paneli (Reply, Views, Save, Like, Share)
     function renderActionRow(item, type, postId, commentId = null, replyId = null) {
       const replyCount = type === "post"
         ? item.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0)
@@ -555,7 +542,6 @@
       `;
     }
 
-    // Bitta post HTML ko'rinishi (Kartasiz, X uslubida)
     function createPostHTML(post) {
       return `
         <article onclick="openDetailView(${post.id})" class="px-4 py-3.5 border-b border-[#2f3336]/70 hover:bg-white/[0.02] transition cursor-pointer">
@@ -583,14 +569,12 @@
       `;
     }
 
-    // Asosiy lentani chizish
     function renderFeed() {
       const container = document.getElementById("feedContainer");
       container.innerHTML = posts.map(createPostHTML).join("");
       updateAdminStats();
     }
 
-    // Detail View ochish
     function openDetailView(postId) {
       activePostId = postId;
       const post = posts.find(p => p.id === postId);
@@ -616,11 +600,12 @@
       switchTab(currentTab);
     }
 
-    // Detail View ichki tarkibi + X (Twitter) chiziqli izohlar
+    
+    // Detail View ichki tarkibi (Gorizontal chiziqlarsiz)
     function renderDetailContent(post) {
       const detailPostEl = document.getElementById("detailPostContent");
       detailPostEl.innerHTML = `
-        <div class="px-4 py-4 border-b border-[#2f3336]/70">
+        <div class="px-4 pt-3 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-sm font-bold text-white">
               ${post.initials}
@@ -640,7 +625,7 @@
 
           <p class="text-[17px] text-white mt-3.5 leading-relaxed whitespace-pre-line break-words">${escapeHTML(post.text)}</p>
 
-          <div class="mt-3 pt-3 border-t border-[#2f3336]/60">
+          <div class="mt-3 pt-1">
             ${renderActionRow(post, "post", post.id)}
           </div>
         </div>
@@ -659,8 +644,7 @@
       commentsEl.innerHTML = post.comments.map(comment => {
         const hasReplies = comment.replies && comment.replies.length > 0;
         return `
-          <div class="border-b border-[#2f3336]/70 px-4 pt-3.5 pb-2">
-            <!-- Asosiy izoh -->
+          <div class="px-4 pt-3.5 pb-2">
             <div class="flex gap-3">
               <div class="flex flex-col items-center shrink-0">
                 <div class="w-9 h-9 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
@@ -681,7 +665,6 @@
               </div>
             </div>
 
-            <!-- Izohga yozilgan javoblar (X uslubidagi vertikal chiziq bilan bog'langan) -->
             ${hasReplies ? comment.replies.map((rep, idx) => {
               const isLastReply = idx === comment.replies.length - 1;
               return `
@@ -718,7 +701,6 @@
       }).join("");
     }
 
-    // Detail View dan to'g'ridan-to'g'ri izoh yuborish
     function submitDetailComment() {
       const input = document.getElementById("detailCommentInput");
       const text = input.value.trim();
@@ -749,7 +731,6 @@
       updateAdminStats();
     }
 
-    // X (Twitter) uslubidagi Izohga javob modalini ochish
     function openReplyModal(postId, commentId) {
       const post = posts.find(p => p.id === postId);
       if (!post) return;
@@ -811,8 +792,6 @@
       updateAdminStats();
     }
 
-    
-    // Like va Save holatlarini boshqarish (Post, Izoh va Javoblar uchun)
     function findTargetItem(type, postId, commentId, replyId) {
       const post = posts.find(p => p.id === postId);
       if (!post) return null;
@@ -860,7 +839,6 @@
       }
     }
 
-    // Yangi post yaratish modali
     function openPostModal() {
       const input = document.getElementById("newPostText");
       input.value = "";
@@ -901,7 +879,6 @@
       }
     }
 
-    // Navigatsiya tablarini almashtirish
     function switchTab(tab) {
       currentTab = tab;
       activePostId = null;
@@ -912,18 +889,14 @@
       document.getElementById(`view-${tab}`).classList.remove("hidden");
       document.getElementById("floatingPostBtn").classList.remove("hidden");
 
-      // Navigatsiya ikonkalarining aktiv ko'rinishi
       ["home", "search", "notifications", "profile"].forEach(n => {
         const btn = document.getElementById(`nav-${n}`);
-        const box = btn.querySelector("div");
         if (n === tab) {
           btn.classList.remove("text-[#71767b]");
-          btn.classList.add("text-white");
-          box.className = "p-2 rounded-2xl bg-white/[0.12] backdrop-blur-md border border-white/[0.16] relative";
+          btn.classList.add("bg-white/[0.14]", "text-white");
         } else {
+          btn.classList.remove("bg-white/[0.14]", "text-white");
           btn.classList.add("text-[#71767b]");
-          btn.classList.remove("text-white");
-          box.className = "p-2 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.05] relative";
         }
       });
 
@@ -933,7 +906,6 @@
       if (tab === "profile") renderProfile();
     }
 
-    // Qidiruv
     function renderSearch() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const filtered = posts.filter(p =>
@@ -947,7 +919,6 @@
         : `<div class="py-14 text-center text-[14px] text-[#71767b]">Hech narsa topilmadi</div>`;
     }
 
-    // Bildirishnomalar
     function renderNotifications() {
       const container = document.getElementById("notificationsContainer");
       const items = [
@@ -968,7 +939,6 @@
       `).join("");
     }
 
-    // Profil
     function switchProfileSubTab(sub) {
       profileSubTab = sub;
       document.getElementById("profTabPosts").className = sub === "posts"
@@ -994,7 +964,6 @@
         : `<div class="py-14 text-center text-[14px] text-[#71767b]">Hozircha boʻsh</div>`;
     }
 
-    // Admin statistikasi
     function openAdminModal() {
       updateAdminStats();
       document.getElementById("adminModal").classList.remove("hidden");
@@ -1016,7 +985,6 @@
       document.getElementById("statViews").textContent = formatCount(totalViews);
     }
 
-    // Yordamchi funksiyalar
     function autoGrow(el) {
       el.style.height = "auto";
       el.style.height = el.scrollHeight + "px";
@@ -1045,7 +1013,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Dastlabki yuklash
     renderFeed();
   </script>
 </body>
