@@ -3,1017 +3,785 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Lenta</title>
+  <title>L.uz — Admin Dashboard</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
+    :root { color-scheme: dark; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       background-color: #000000;
-      color: #e7e9ea;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #ffffff;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
-
-    /* Shaffof shisha effekti (Glassmorphism) */
-    .glass-bar {
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    .glass-header {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
     }
-
-    /* Muallaq (Floating) navigatsiya orolchasi */
-    .floating-nav {
-      background: rgba(20, 20, 24, 0.74);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    .stat-card {
+      background-color: #141415;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 22px;
     }
-
-    /* X (Twitter) uslubidagi vertikal bog'lovchi chiziq */
-    .thread-connector {
-      width: 2px;
-      background-color: #2f3336;
-      flex: 1;
-      min-height: 18px;
-      margin-top: 4px;
-      margin-bottom: 4px;
-      border-radius: 9999px;
+    .skeleton {
+      background: linear-gradient(90deg, #1a1a1c 25%, #262629 50%, #1a1a1c 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
     }
-
-    ::-webkit-scrollbar {
-      width: 0px;
-      background: transparent;
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
-
-    @keyframes slideUp {
-      from {
-        transform: translateY(24px);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
-
-    .animate-slide-up {
-      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
-
-    .safe-pb {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
-    }
+    .animate-sheet-up { animation: sheetUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    ::-webkit-scrollbar { width: 0; background: transparent; }
   </style>
 </head>
-<body class="bg-black text-[#e7e9ea] min-h-screen select-none">
+<body class="bg-black text-white min-h-[100dvh] select-none pb-14">
 
-  <!-- YUQORI PANEL: Chapda "Lenta", o'ngda "admin" -->
-  <header class="sticky top-0 z-30 glass-bar border-b border-[#2f3336]/70 px-4 h-14 flex items-center justify-between">
-    <button onclick="switchTab('home')" class="flex items-center gap-2 focus:outline-none">
-      <span class="text-[22px] font-extrabold tracking-tight text-white">Lenta</span>
-    </button>
-
-    <button onclick="openAdminModal()" class="px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.12] text-[13px] font-medium text-white transition active:scale-95 flex items-center gap-1.5">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-      <span>admin</span>
-    </button>
-  </header>
-
-  <!-- ASOSIY KONTENT -->
-  <main id="appMain" class="w-full safe-pb">
-    <!-- Home Lentasi -->
-    <section id="view-home" class="block">
-      <div id="feedContainer"></div>
-    </section>
-
-    <!-- Qidiruv (Search) -->
-    <section id="view-search" class="hidden">
-      <div class="px-4 py-3 border-b border-[#2f3336]/70 sticky top-14 z-20 glass-bar">
-        <div class="flex items-center gap-2.5 bg-[#16181c] border border-white/[0.08] rounded-full px-4 py-2.5">
-          <svg class="w-4 h-4 text-[#71767b]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input
-            id="searchInput"
-            type="text"
-            oninput="renderSearch()"
-            placeholder="Lenta boʻylab qidirish..."
-            class="bg-transparent text-[15px] text-white placeholder-[#71767b] focus:outline-none w-full"
-          />
-        </div>
-      </div>
-      <div id="searchResults"></div>
-    </section>
-
-    <!-- Bildirishnomalar (Notification) -->
-    <section id="view-notifications" class="hidden">
-      <div id="notificationsContainer"></div>
-    </section>
-
-    <!-- Profil -->
-    <section id="view-profile" class="hidden">
-      <div class="px-4 pt-5 pb-4 border-b border-[#2f3336]/70">
-        <div class="flex items-center justify-between">
-          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-600 border border-white/15 flex items-center justify-center text-xl font-bold text-white">
-            LA
-          </div>
-          <button onclick="openPostModal()" class="px-4 py-1.5 rounded-full border border-[#536471] text-[14px] font-semibold text-white hover:bg-white/10 transition">
-            Post yozish
-          </button>
-        </div>
-        <div class="mt-3">
-          <div class="flex items-center gap-1">
-            <h2 class="text-[19px] font-bold text-white">Lenta Admin</h2>
-            <svg class="w-4 h-4 text-[#1d9bf0]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
-            </svg>
-          </div>
-          <p class="text-[14px] text-[#71767b]">@admin</p>
-        </div>
-        <div class="flex items-center gap-5 mt-3 text-[14px]">
-          <span><strong id="profilePostCount" class="text-white">0</strong> <span class="text-[#71767b]">Postlar</span></span>
-          <span><strong id="profileSavedCount" class="text-white">0</strong> <span class="text-[#71767b]">Saqlangan</span></span>
-        </div>
-      </div>
-
-      <!-- Profil ichki tablari -->
-      <div class="grid grid-cols-2 border-b border-[#2f3336]/70 text-[14px] font-semibold">
-        <button id="profTabPosts" onclick="switchProfileSubTab('posts')" class="py-3 text-white border-b-2 border-white transition">
-          Postlar
-        </button>
-        <button id="profTabSaved" onclick="switchProfileSubTab('saved')" class="py-3 text-[#71767b] border-b-2 border-transparent transition">
-          Saqlangan
-        </button>
-      </div>
-      <div id="profileFeedContainer"></div>
-    </section>
-
-    <!-- POST DETAIL VIEW (Ajratuvchi gorizontal chiziqlarsiz) -->
-    <section id="view-detail" class="hidden pb-28">
-      <!-- Detail yuqori paneli (chiziqsiz) -->
-      <div class="sticky top-14 z-20 glass-bar px-4 h-12 flex items-center gap-4">
-        <button onclick="closeDetailView()" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 text-white transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- YUQORI HEADER -->
+  <header class="sticky top-0 z-30 glass-header pt-[70px] border-b border-white/[0.06]">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" aria-label="Orqaga" class="p-2 -ml-2 rounded-full hover:bg-white/10 transition active:scale-90">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
           </svg>
-        </button>
-        <span class="text-[17px] font-bold text-white">Post</span>
-      </div>
-
-      <!-- Asosiy post tarkibi -->
-      <div id="detailPostContent"></div>
-
-      <!-- Izohlar ro'yxati -->
-      <div id="detailCommentsList"></div>
-
-      <!-- ZAMONAVIY IZOH YOZISH PANELI (Chiziqsiz, muallaq navigatsiya ustida) -->
-      <div class="fixed left-0 right-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pt-3 pb-2" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);">
-        <div class="max-w-lg mx-auto flex items-end gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0 mb-1">
-            LA
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-[19px] font-bold tracking-tight text-white">Admin Dashboard</h1>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">L.uz</span>
           </div>
-          <div class="flex-1 bg-[#16181c] border border-white/[0.1] focus-within:border-white/30 rounded-3xl px-3.5 py-2 flex items-end gap-2 transition">
-            <textarea
-              id="detailCommentInput"
-              rows="1"
-              oninput="autoGrow(this); toggleCommentBtn()"
-              placeholder="Izoh yozish..."
-              class="w-full bg-transparent text-[15px] text-white placeholder-[#71767b] focus:outline-none resize-none max-h-28 leading-snug"
-            ></textarea>
-            <button
-              id="detailCommentSubmit"
-              onclick="submitDetailComment()"
-              disabled
-              class="px-3.5 py-1 rounded-full bg-white text-black text-[13px] font-bold disabled:opacity-35 transition active:scale-95 shrink-0"
-            >
-              Yuborish
-            </button>
-          </div>
+          <p id="syncSubtitle" class="text-[11px] text-[#8e8e93]">UTC+5 real-vaqt statistikasi</p>
         </div>
       </div>
+
+      <button
+        id="refreshBtn"
+        onclick="loadDashboard(true)"
+        aria-label="Yangilash"
+        class="p-2.5 rounded-full bg-[#141415] border border-white/[0.08] text-white hover:bg-white/10 transition active:scale-90"
+      >
+        <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- XATOLIK HOLATI -->
+  <div id="errorBanner" class="hidden max-w-xl mx-auto px-4 pt-4">
+    <div class="p-4 rounded-[22px] bg-[#141415] border border-red-500/30 flex items-start gap-3">
+      <div class="w-9 h-9 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center shrink-0 mt-0.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="text-[14px] font-semibold text-white">Kirish yoki ulanish xatosi</h3>
+        <p id="errorMessage" class="text-[13px] text-[#8e8e93] mt-0.5 leading-snug"></p>
+        <button onclick="loadDashboard(true)" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-black text-[12px] font-bold active:scale-95 transition">
+          Qayta urinish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASOSIY KONTENT -->
+  <main id="dashboardContent" class="max-w-xl mx-auto px-4 pt-5 space-y-7">
+
+    <!-- 1. UMUMIY STATISTIKA (4 KARTA) -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Umumiy statistika</h2>
+        <span class="text-[12px] text-[#8e8e93]">Barcha vaqt</span>
+      </div>
+      <div id="gridOverall" class="grid grid-cols-2 gap-3"></div>
     </section>
-  </main>
 
-  <!-- MUALLAQ "POST" TUGMASI (Muallaq navigatsiya paneli ustida) -->
-  <button
-    id="floatingPostBtn"
-    onclick="openPostModal()"
-    aria-label="Post"
-    class="fixed right-4 z-30 h-12 px-5 rounded-full bg-white text-black font-bold text-[15px] shadow-[0_6px_24px_rgba(255,255,255,0.22)] hover:bg-zinc-200 active:scale-95 transition flex items-center gap-1.5"
-    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);"
-  >
-    <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
-    <span>Post</span>
-  </button>
+    <!-- 2. BUGUNGI STATISTIKA (3 KARTA) -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Bugungi statistika</h2>
+        <span class="text-[12px] text-[#8e8e93]">00:00 dan (UTC+5)</span>
+      </div>
+      <div id="gridToday" class="grid grid-cols-2 gap-3"></div>
+    </section>
 
-  <!-- MUALLAQ (FLOATING) SHAFFOF NAVIGATSIYA PANELI -->
-  <nav
-    class="fixed left-4 right-4 z-40 mx-auto max-w-[360px] rounded-full floating-nav px-2"
-    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);"
-  >
-    <div class="h-[60px] grid grid-cols-4 items-center gap-1">
-      <!-- Home -->
-      <button onclick="switchTab('home')" id="nav-home" class="flex items-center justify-center h-11 rounded-full bg-white/[0.14] text-white transition active:scale-95">
-        <svg class="w-[21px] h-[21px]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 2.1 1 12h3v9h7v-6h2v6h7v-9h3L12 2.1z"/>
-        </svg>
-      </button>
+    <!-- 3. HAFTALIK STATISTIKA (3 KARTA) -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Haftalik statistika</h2>
+        <span class="text-[12px] text-[#8e8e93]">Dushanba 00:00 dan</span>
+      </div>
+      <div id="gridWeekly" class="grid grid-cols-2 gap-3"></div>
+    </section>
 
-      <!-- Search -->
-      <button onclick="switchTab('search')" id="nav-search" class="flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
-        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path stroke-linecap="round" d="m21 21-4.35-4.35"></path>
-        </svg>
-      </button>
-
-      <!-- Notification -->
-      <button onclick="switchTab('notifications')" id="nav-notifications" class="relative flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
-        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-        </svg>
-        <span class="absolute top-2.5 right-6 w-1.5 h-1.5 rounded-full bg-[#1d9bf0]"></span>
-      </button>
-
-      <!-- Profil -->
-      <button onclick="switchTab('profile')" id="nav-profile" class="flex items-center justify-center h-11 rounded-full text-[#71767b] hover:text-white transition active:scale-95">
-        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-        </svg>
-      </button>
-    </div>
-  </nav>
-
-  <!-- YANGI POST YOZISH MODALI -->
-  <div id="postModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex flex-col">
-    <div class="w-full h-full bg-black flex flex-col animate-slide-up">
-      <div class="px-4 h-14 border-b border-[#2f3336]/70 flex items-center justify-between">
-        <button onclick="closePostModal()" class="text-[15px] text-white/80 hover:text-white">
-          Bekor qilish
-        </button>
-        <button id="publishPostBtn" onclick="createPost()" disabled class="px-4 py-1.5 rounded-full bg-white text-black text-[14px] font-bold disabled:opacity-35 transition">
-          Post
-        </button>
+    <!-- 4. FOYDALANUVCHILARNI QIDIRISH BO'LIMI -->
+    <section class="pt-1">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-[17px] font-bold text-white">Foydalanuvchilar</h2>
+        <span id="usersCountHint" class="text-[12px] text-[#8e8e93]">Barcha aʼzolar</span>
       </div>
 
-      <div class="p-4 flex gap-3 flex-1">
-        <div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-sm font-bold text-white shrink-0">
-          LA
+      <!-- Qidiruv maydoni -->
+      <div class="relative mb-3.5">
+        <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#8e8e93]">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path stroke-linecap="round" d="m21 21-4.35-4.35"></path>
+          </svg>
         </div>
-        <div class="flex-1 flex flex-col">
-          <div class="flex items-center gap-1.5 mb-2">
-            <span class="text-[15px] font-bold text-white">Lenta Admin</span>
-            <span class="text-[13px] text-[#71767b]">@admin</span>
-          </div>
-          <textarea
-            id="newPostText"
-            oninput="togglePublishBtn()"
-            placeholder="Nima yangiliklar?"
-            class="w-full flex-1 bg-transparent text-[17px] text-white placeholder-[#71767b] focus:outline-none resize-none leading-relaxed"
-          ></textarea>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- X (TWITTER) USLUBIDAGI IZOHGA JAVOB YOZISH MODALI -->
-  <div id="replyModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex flex-col">
-    <div class="w-full h-full bg-black flex flex-col animate-slide-up">
-      <div class="px-4 h-14 border-b border-[#2f3336]/70 flex items-center justify-between">
-        <button onclick="closeReplyModal()" class="text-[15px] text-white/80 hover:text-white">
-          Bekor qilish
-        </button>
-        <button id="submitReplyModalBtn" onclick="submitNestedReply()" disabled class="px-4 py-1.5 rounded-full bg-white text-black text-[14px] font-bold disabled:opacity-35 transition">
-          Javob
-        </button>
-      </div>
-
-      <div class="p-4 overflow-y-auto flex-1">
-        <div class="flex gap-3">
-          <div class="flex flex-col items-center shrink-0">
-            <div id="replyTargetAvatar" class="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
-              U
-            </div>
-            <div class="thread-connector"></div>
-          </div>
-
-          <div class="flex-1 pb-4 min-w-0">
-            <div class="flex items-center gap-1.5 text-[14px]">
-              <span id="replyTargetAuthor" class="font-bold text-white truncate">Foydalanuvchi</span>
-              <span id="replyTargetHandle" class="text-[#71767b] truncate">@user</span>
-              <span class="text-[#71767b]">·</span>
-              <span id="replyTargetTime" class="text-[#71767b]">1s</span>
-            </div>
-            <p id="replyTargetText" class="text-[15px] text-[#e7e9ea] mt-1 leading-normal break-words"></p>
-            <p class="text-[13px] text-[#71767b] mt-2.5">
-              <span id="replyTargetMention" class="text-[#1d9bf0]">@user</span> ga javob
-            </p>
-          </div>
-        </div>
-
-        <div class="flex gap-3">
-          <div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-xs font-bold text-white shrink-0">
-            LA
-          </div>
-          <div class="flex-1">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="text-[14px] font-bold text-white">Lenta Admin</span>
-              <span class="text-[13px] text-[#71767b]">@admin</span>
-            </div>
-            <textarea
-              id="replyModalInput"
-              rows="4"
-              oninput="toggleReplyModalBtn()"
-              placeholder="Javobingizni yozing..."
-              class="w-full bg-transparent text-[16px] text-white placeholder-[#71767b] focus:outline-none resize-none leading-relaxed"
-            ></textarea>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN PANEL MODALI -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-md bg-[#0a0a0c] border-t sm:border border-[#2f3336] rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
-      <div class="flex items-center justify-between pb-3 border-b border-[#2f3336]/70">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <h3 class="text-[17px] font-bold text-white">Lenta Admin Boshqaruvi</h3>
-        </div>
-        <button onclick="closeAdminModal()" class="p-1.5 rounded-full hover:bg-white/10 text-[#71767b] hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <input
+          id="userSearchInput"
+          type="text"
+          oninput="onSearchInput(this.value)"
+          placeholder="Ism, @username, Telegram ID yoki ID..."
+          class="w-full h-12 pl-10 pr-10 rounded-[18px] bg-[#141415] border border-white/[0.08] focus:border-white/30 text-[15px] text-white placeholder-[#8e8e93] focus:outline-none transition"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearUserSearch()"
+          aria-label="Tozalash"
+          class="hidden absolute inset-y-0 right-2.5 my-auto w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5 my-4 text-center">
-        <div class="py-3 px-2 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
-          <div id="statPosts" class="text-[19px] font-extrabold text-white">0</div>
-          <div class="text-[12px] text-[#71767b] mt-0.5">Postlar</div>
-        </div>
-        <div class="py-3 px-2 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
-          <div id="statComments" class="text-[19px] font-extrabold text-white">0</div>
-          <div class="text-[12px] text-[#71767b] mt-0.5">Izohlar</div>
-        </div>
-        <div class="py-3 px-2 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
-          <div id="statViews" class="text-[19px] font-extrabold text-white">0</div>
-          <div class="text-[12px] text-[#71767b] mt-0.5">Koʻrishlar</div>
-        </div>
-      </div>
+      <!-- Qidiruv natijalari ro'yxati -->
+      <div id="usersListContainer" class="space-y-2.5"></div>
 
-      <button onclick="closeAdminModal(); openPostModal();" class="w-full py-3 rounded-full bg-white text-black font-bold text-[14px] hover:bg-zinc-200 transition">
-        Yangi rasmiy post joylash
-      </button>
+      <!-- Sahifalash tugmasi -->
+      <div id="loadMoreWrapper" class="hidden pt-3">
+        <button
+          id="loadMoreUsersBtn"
+          onclick="loadMoreUsers()"
+          class="w-full py-3 rounded-[18px] bg-[#141415] border border-white/[0.08] hover:bg-white/[0.06] text-[14px] font-semibold text-white transition active:scale-[0.99]"
+        >
+          Yana yuklash
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. AUDIT TARIXI -->
+    <section class="pt-1">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-[17px] font-bold text-white">Audit tarixi</h2>
+        <span class="text-[12px] text-[#8e8e93]">Oxirgi 20 ta amal</span>
+      </div>
+      <div id="auditLogsContainer" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- FOYDALANUVCHI BATAFSIL PROFILI (BOTTOM SHEET) -->
+  <div id="userDetailModal" onclick="closeUserDetail()" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-md flex items-end justify-center">
+    <div
+      onclick="event.stopPropagation()"
+      class="w-full max-w-xl bg-[#141415] border-t border-x border-white/[0.12] rounded-t-[30px] p-5 animate-sheet-up"
+      style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);"
+    >
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+      <div id="userDetailBody"></div>
     </div>
   </div>
 
-  
-  <!-- BILDIRISHNOMA TOAST -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-white text-black text-[13px] font-semibold shadow-lg">
-    Havola nusxalandi
+  <!-- AMALNI TASDIQLASH OYNASI (CONFIRMATION DIALOG) -->
+  <div id="confirmModal" onclick="closeConfirmModal()" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-[#1c1c1e] border border-white/[0.12] rounded-[26px] p-5 text-center animate-pop-in">
+      <div id="confirmIcon" class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center"></div>
+      <h3 id="confirmTitle" class="text-[18px] font-bold text-white"></h3>
+      <p id="confirmDesc" class="text-[14px] text-[#8e8e93] mt-1.5 leading-relaxed"></p>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button
+          onclick="closeConfirmModal()"
+          class="py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-[14px] font-semibold text-white transition active:scale-95"
+        >
+          Bekor qilish
+        </button>
+        <button
+          id="confirmActionBtn"
+          onclick="executeVerificationChange()"
+          class="py-3 rounded-2xl text-[14px] font-bold transition active:scale-95"
+        >
+          Tasdiqlash
+        </button>
+      </div>
+    </div>
   </div>
 
+  <!-- TOAST BILDIRISHNOMA -->
+  <div id="toast" class="fixed top-[134px] left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-white text-black text-[13px] font-semibold shadow-xl"></div>
+
   <script>
-    let posts = [
-      {
-        id: 1,
-        author: "Lenta Admin",
-        handle: "@admin",
-        initials: "LA",
-        verified: true,
-        time: "2s",
-        text: "Lenta platformasining yangi, sof qora va tezkor talqiniga xush kelibsiz. Endi barcha fikrlar va muhokamalar bir joyda.",
-        views: 1240,
-        likes: 84,
-        liked: false,
-        saved: false,
-        comments: [
-          {
-            id: 101,
-            author: "Sardor Alimov",
-            handle: "@sardor_dev",
-            initials: "SA",
-            verified: false,
-            time: "1s",
-            text: "Dizayn juda toza va koʻzga yoqimli chiqibdi! Ayniqsa izohlar tizimi qulay.",
-            views: 312,
-            likes: 19,
-            liked: false,
-            saved: false,
-            replies: [
-              {
-                id: 1001,
-                author: "Lenta Admin",
-                handle: "@admin",
-                initials: "LA",
-                verified: true,
-                time: "45d",
-                text: "Rahmat! Foydalanuvchilar uchun eng qulay muhitni yaratishda davom etamiz.",
-                views: 145,
-                likes: 11,
-                liked: true,
-                saved: false
-              }
-            ]
-          },
-          {
-            id: 102,
-            author: "Madina Karimova",
-            handle: "@madina_k",
-            initials: "MK",
-            verified: false,
-            time: "32d",
-            text: "Tezligi ham juda yuqori ekan, mobil qurilmada silliq ishlayapti.",
-            views: 98,
-            likes: 7,
-            liked: false,
-            saved: false,
-            replies: []
-          }
-        ]
-      },
-      {
-        id: 2,
-        author: "Javlonbek",
-        handle: "@javlonbek",
-        initials: "JB",
-        verified: true,
-        time: "4s",
-        text: "Minimalizm — bu ortiqcha narsalarni olib tashlab, eng muhim mazmunni qoldirish sanʼatidir.",
-        views: 890,
-        likes: 63,
-        liked: true,
-        saved: true,
-        comments: []
-      }
-    ];
-
-    let currentTab = "home";
-    let activePostId = null;
-    let activeReplyTarget = null;
-    let profileSubTab = "posts";
-
-    function formatCount(num) {
-      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
-      return num;
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#000000');
+        tg.setBackgroundColor('#000000');
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => {
+          window.location.href = 'index.html';
+        });
+      } catch (e) {}
     }
 
-    function renderActionRow(item, type, postId, commentId = null, replyId = null) {
-      const replyCount = type === "post"
-        ? item.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0)
-        : type === "comment"
-          ? (item.replies ? item.replies.length : 0)
-          : 0;
+    function haptic(type = 'light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
+    }
 
-      const replyAction = type === "post"
-        ? `event.stopPropagation(); openDetailView(${postId})`
-        : `event.stopPropagation(); openReplyModal(${postId}, ${commentId})`;
+    // 10 ta statistik karta konfiguratsiyasi
+    const STAT_GROUPS = {
+      overall: [
+        {
+          key: 'totalUsers',
+          label: 'Jami foydalanuvchilar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />`,
+          accent: 'text-sky-400 bg-sky-500/12'
+        },
+        {
+          key: 'totalPosts',
+          label: 'Jami postlar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />`,
+          accent: 'text-indigo-400 bg-indigo-500/12'
+        },
+        {
+          key: 'totalComments',
+          label: 'Jami izohlar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />`,
+          accent: 'text-amber-400 bg-amber-500/12'
+        },
+        {
+          key: 'totalViews',
+          label: 'Jami koʻrishlar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />`,
+          accent: 'text-emerald-400 bg-emerald-500/12'
+        }
+      ],
+      today: [
+        {
+          key: 'todayUsers',
+          label: 'Bugungi foydalanuvchilar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />`,
+          accent: 'text-sky-400 bg-sky-500/12'
+        },
+        {
+          key: 'todayPosts',
+          label: 'Bugungi postlar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />`,
+          accent: 'text-violet-400 bg-violet-500/12'
+        },
+        {
+          key: 'todayComments',
+          label: 'Bugungi izohlar',
+          spanFull: true,
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />`,
+          accent: 'text-amber-400 bg-amber-500/12'
+        }
+      ],
+      weekly: [
+        {
+          key: 'weekUsers',
+          label: 'Haftalik foydalanuvchilar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />`,
+          accent: 'text-emerald-400 bg-emerald-500/12'
+        },
+        {
+          key: 'weekPosts',
+          label: 'Haftalik postlar',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />`,
+          accent: 'text-cyan-400 bg-cyan-500/12'
+        },
+        {
+          key: 'weekComments',
+          label: 'Haftalik izohlar',
+          spanFull: true,
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />`,
+          accent: 'text-rose-400 bg-rose-500/12'
+        }
+      ]
+    };
 
-      const likeAction = `event.stopPropagation(); toggleLike('${type}', ${postId}, ${commentId}, ${replyId})`;
-      const saveAction = `event.stopPropagation(); toggleSave('${type}', ${postId}, ${commentId}, ${replyId})`;
-      const shareAction = `event.stopPropagation(); shareItem()`;
+    const VERIFIED_BADGE_SVG = `
+      <svg class="w-4 h-4 text-[#1d9bf0] shrink-0 inline-block" viewBox="0 0 24 24" fill="currentColor" aria-label="Tasdiqlangan">
+        <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+      </svg>
+    `;
 
-      return `
-        <div class="flex items-center justify-between mt-3 text-[#71767b] max-w-md">
-          <!-- Reply -->
-          <button onclick="${replyAction}" class="group flex items-center gap-1.5 hover:text-[#1d9bf0] transition">
-            <div class="p-1.5 -ml-1.5 rounded-full group-hover:bg-[#1d9bf0]/10">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z" />
-              </svg>
+    let usersList = [];
+    let nextCursor = null;
+    let currentQuery = '';
+    let searchTimer = null;
+    let selectedUser = null;
+    let pendingVerifyState = null;
+
+    function apiHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'X-Telegram-Init-Data': tg?.initData || ''
+      };
+    }
+
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('uz-UZ');
+    }
+
+    function formatUzDate(ms) {
+      if (!ms) return 'Sana nomaʼlum';
+      const d = new Date(Number(ms) + 5 * 3600 * 1000);
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const yyyy = d.getUTCFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function formatUzDateTime(ms) {
+      if (!ms) return '';
+      const d = new Date(Number(ms) + 5 * 3600 * 1000);
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const min = String(d.getUTCMinutes()).padStart(2, '0');
+      return `${dd}.${mm}.${d.getUTCFullYear()} ${hh}:${min}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // Skeleton yuklanish holatlari
+    function renderStatsSkeleton() {
+      ['overall', 'today', 'weekly'].forEach(group => {
+        const container = document.getElementById(`grid${group.charAt(0).toUpperCase() + group.slice(1)}`);
+        container.innerHTML = STAT_GROUPS[group]
+          .map(
+            item => `
+            <div class="stat-card p-4 ${item.spanFull ? 'col-span-2' : ''}">
+              <div class="w-9 h-9 rounded-2xl skeleton mb-3.5"></div>
+              <div class="h-8 w-24 rounded-lg skeleton mb-2"></div>
+              <div class="h-3.5 w-32 rounded skeleton"></div>
             </div>
-            <span class="text-[12px]">${replyCount > 0 ? formatCount(replyCount) : ""}</span>
-          </button>
+          `
+          )
+          .join('');
+      });
+    }
 
-          <!-- Views -->
-          <div class="flex items-center gap-1.5">
-            <div class="p-1.5">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-              </svg>
+    function renderUsersSkeleton(count = 4) {
+      document.getElementById('usersListContainer').innerHTML = Array.from({ length: count })
+        .map(
+          () => `
+          <div class="stat-card p-3.5 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full skeleton shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-36 rounded skeleton"></div>
+              <div class="h-3 w-48 rounded skeleton"></div>
             </div>
-            <span class="text-[12px]">${formatCount(item.views)}</span>
           </div>
-
-          <!-- Save -->
-          <button onclick="${saveAction}" class="group flex items-center gap-1 ${item.saved ? "text-[#1d9bf0]" : "hover:text-[#1d9bf0]"} transition">
-            <div class="p-1.5 rounded-full group-hover:bg-[#1d9bf0]/10">
-              <svg class="w-[17px] h-[17px]" fill="${item.saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" />
-              </svg>
-            </div>
-          </button>
-
-          <!-- Like -->
-          <button onclick="${likeAction}" class="group flex items-center gap-1 ${item.liked ? "text-[#f91880]" : "hover:text-[#f91880]"} transition">
-            <div class="p-1.5 rounded-full group-hover:bg-[#f91880]/10">
-              <svg class="w-[17px] h-[17px]" fill="${item.liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-              </svg>
-            </div>
-            <span class="text-[12px]">${item.likes > 0 ? formatCount(item.likes) : ""}</span>
-          </button>
-
-          <!-- Share -->
-          <button onclick="${shareAction}" class="group flex items-center hover:text-[#1d9bf0] transition">
-            <div class="p-1.5 -mr-1.5 rounded-full group-hover:bg-[#1d9bf0]/10">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
-              </svg>
-            </div>
-          </button>
-        </div>
-      `;
-    }
-
-    function createPostHTML(post) {
-      return `
-        <article onclick="openDetailView(${post.id})" class="px-4 py-3.5 border-b border-[#2f3336]/70 hover:bg-white/[0.02] transition cursor-pointer">
-          <div class="flex gap-3">
-            <div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0">
-              ${post.initials}
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1 text-[14px]">
-                <span class="font-bold text-white truncate">${post.author}</span>
-                ${post.verified ? `
-                  <svg class="w-4 h-4 text-[#1d9bf0] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
-                  </svg>
-                ` : ""}
-                <span class="text-[#71767b] truncate">${post.handle}</span>
-                <span class="text-[#71767b]">·</span>
-                <span class="text-[#71767b] shrink-0">${post.time}</span>
-              </div>
-              <p class="text-[15px] text-[#e7e9ea] mt-1 leading-normal whitespace-pre-line break-words">${escapeHTML(post.text)}</p>
-              ${renderActionRow(post, "post", post.id)}
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderFeed() {
-      const container = document.getElementById("feedContainer");
-      container.innerHTML = posts.map(createPostHTML).join("");
-      updateAdminStats();
-    }
-
-    function openDetailView(postId) {
-      activePostId = postId;
-      const post = posts.find(p => p.id === postId);
-      if (!post) return;
-
-      post.views += 1;
-
-      document.getElementById("view-home").classList.add("hidden");
-      document.getElementById("view-search").classList.add("hidden");
-      document.getElementById("view-notifications").classList.add("hidden");
-      document.getElementById("view-profile").classList.add("hidden");
-      document.getElementById("view-detail").classList.remove("hidden");
-      document.getElementById("floatingPostBtn").classList.add("hidden");
-
-      renderDetailContent(post);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function closeDetailView() {
-      activePostId = null;
-      document.getElementById("view-detail").classList.add("hidden");
-      document.getElementById("floatingPostBtn").classList.remove("hidden");
-      switchTab(currentTab);
+        `
+        )
+        .join('');
     }
 
     
-    // Detail View ichki tarkibi (Gorizontal chiziqlarsiz)
-    function renderDetailContent(post) {
-      const detailPostEl = document.getElementById("detailPostContent");
-      detailPostEl.innerHTML = `
-        <div class="px-4 pt-3 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-sm font-bold text-white">
-              ${post.initials}
-            </div>
-            <div>
-              <div class="flex items-center gap-1">
-                <span class="text-[16px] font-bold text-white">${post.author}</span>
-                ${post.verified ? `
-                  <svg class="w-4 h-4 text-[#1d9bf0]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+    // 10 ta statistik kartani chizish
+    function renderStats(stats) {
+      ['overall', 'today', 'weekly'].forEach(group => {
+        const container = document.getElementById(`grid${group.charAt(0).toUpperCase() + group.slice(1)}`);
+        container.innerHTML = STAT_GROUPS[group]
+          .map(
+            item => `
+            <div class="stat-card p-4 flex flex-col justify-between ${item.spanFull ? 'col-span-2' : ''}">
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-9 h-9 rounded-2xl ${item.accent} flex items-center justify-center">
+                  <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    ${item.icon}
                   </svg>
-                ` : ""}
+                </div>
               </div>
-              <div class="text-[13px] text-[#71767b]">${post.handle} · ${post.time}</div>
+              <div>
+                <div class="text-[28px] font-bold tracking-tight text-white leading-none">
+                  ${formatNumber(stats[item.key])}
+                </div>
+                <div class="text-[13px] text-[#8e8e93] font-medium mt-1.5">
+                  ${escapeHTML(item.label)}
+                </div>
+              </div>
             </div>
+          `
+          )
+          .join('');
+      });
+    }
+
+    function renderAvatar(user, size = 'w-11 h-11 text-sm') {
+      if (user.photoUrl) {
+        return `<img src="${escapeHTML(user.photoUrl)}" alt="${escapeHTML(user.name)}" class="${size} rounded-full object-cover border border-white/15 shrink-0" />`;
+      }
+      const initials = (user.name || 'U').slice(0, 2).toUpperCase();
+      return `<div class="${size} rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center font-bold text-white shrink-0">${escapeHTML(initials)}</div>`;
+    }
+
+    // Qidiruv natijalarini chizish
+    function renderUsersList(append = false) {
+      const container = document.getElementById('usersListContainer');
+      const loadMoreWrap = document.getElementById('loadMoreWrapper');
+
+      if (!usersList.length) {
+        container.innerHTML = `
+          <div class="stat-card py-12 px-4 text-center">
+            <p class="text-[15px] font-semibold text-white">Foydalanuvchi topilmadi</p>
+            <p class="text-[13px] text-[#8e8e93] mt-1">Boshqa ism, @username yoki ID kiritib koʻring</p>
           </div>
+        `;
+        loadMoreWrap.classList.add('hidden');
+        return;
+      }
 
-          <p class="text-[17px] text-white mt-3.5 leading-relaxed whitespace-pre-line break-words">${escapeHTML(post.text)}</p>
+      const html = usersList
+        .map(
+          user => `
+          <button
+            onclick="openUserDetail('${escapeHTML(user.id)}')"
+            class="w-full text-left stat-card p-3.5 hover:bg-[#1b1b1d] transition active:scale-[0.99] flex items-center gap-3"
+          >
+            ${renderAvatar(user, 'w-11 h-11 text-sm')}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[15px] font-bold text-white truncate">${escapeHTML(user.name)}</span>
+                ${user.verified ? VERIFIED_BADGE_SVG : ''}
+              </div>
+              <div class="flex items-center gap-1.5 text-[12.5px] text-[#8e8e93] mt-0.5 truncate">
+                ${user.username ? `<span class="truncate">${escapeHTML(user.username)}</span><span>·</span>` : ''}
+                <span class="shrink-0">ID: ${escapeHTML(user.telegramId)}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11.5px] text-[#8e8e93] mt-1">
+                <span>Sana: ${formatUzDate(user.createdAt)}</span>
+                <span>·</span>
+                <span class="text-white/80 font-medium">${formatNumber(user.postsCount)} post</span>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-[#8e8e93] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        `
+        )
+        .join('');
 
-          <div class="mt-3 pt-1">
-            ${renderActionRow(post, "post", post.id)}
-          </div>
-        </div>
-      `;
+      container.innerHTML = html;
 
-      const commentsEl = document.getElementById("detailCommentsList");
-      if (!post.comments.length) {
-        commentsEl.innerHTML = `
-          <div class="py-12 text-center text-[14px] text-[#71767b]">
-            Hozircha izohlar yoʻq. Birinchi boʻlib fikr bildiring.
+      if (nextCursor) loadMoreWrap.classList.remove('hidden');
+      else loadMoreWrap.classList.add('hidden');
+    }
+
+    // Audit tarixini chizish
+    function renderAuditLogs(logs) {
+      const container = document.getElementById('auditLogsContainer');
+      if (!logs || !logs.length) {
+        container.innerHTML = `
+          <div class="stat-card py-8 px-4 text-center text-[13px] text-[#8e8e93]">
+            Hozircha tasdiqlash amallari qayd etilmagan
           </div>
         `;
         return;
       }
 
-      commentsEl.innerHTML = post.comments.map(comment => {
-        const hasReplies = comment.replies && comment.replies.length > 0;
-        return `
-          <div class="px-4 pt-3.5 pb-2">
-            <div class="flex gap-3">
-              <div class="flex flex-col items-center shrink-0">
-                <div class="w-9 h-9 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
-                  ${comment.initials}
+      container.innerHTML = logs
+        .map(log => {
+          const isGrant = log.action === 'VERIFY_GRANTED';
+          return `
+            <div class="stat-card p-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    isGrant ? 'bg-[#1d9bf0]/15 text-[#1d9bf0]' : 'bg-red-500/15 text-red-400'
+                  }">
+                    ${isGrant ? '✓ Berildi' : '✕ Olib tashlandi'}
+                  </span>
+                  <span class="text-[14px] font-semibold text-white truncate">${escapeHTML(log.targetUserName)}</span>
                 </div>
-                ${hasReplies ? `<div class="thread-connector"></div>` : ""}
+                <div class="text-[12px] text-[#8e8e93] mt-1 truncate">
+                  Admin: ${escapeHTML(log.adminId)} → User: ${escapeHTML(log.targetUserId)}
+                </div>
               </div>
-
-              <div class="flex-1 min-w-0 pb-2">
-                <div class="flex items-center gap-1 text-[14px]">
-                  <span class="font-bold text-white truncate">${comment.author}</span>
-                  <span class="text-[#71767b] truncate">${comment.handle}</span>
-                  <span class="text-[#71767b]">·</span>
-                  <span class="text-[#71767b] shrink-0">${comment.time}</span>
-                </div>
-                <p class="text-[15px] text-[#e7e9ea] mt-1 leading-normal whitespace-pre-line break-words">${escapeHTML(comment.text)}</p>
-                ${renderActionRow(comment, "comment", post.id, comment.id)}
+              <div class="text-[11px] text-[#8e8e93] shrink-0 text-right">
+                ${formatUzDateTime(log.timestampMs)}
               </div>
             </div>
-
-            ${hasReplies ? comment.replies.map((rep, idx) => {
-              const isLastReply = idx === comment.replies.length - 1;
-              return `
-                <div class="flex gap-3 mt-1">
-                  <div class="flex flex-col items-center shrink-0">
-                    <div class="w-9 h-9 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center text-xs font-bold text-white">
-                      ${rep.initials}
-                    </div>
-                    ${!isLastReply ? `<div class="thread-connector"></div>` : ""}
-                  </div>
-                  <div class="flex-1 min-w-0 pb-2">
-                    <div class="flex items-center gap-1 text-[14px]">
-                      <span class="font-bold text-white truncate">${rep.author}</span>
-                      ${rep.verified ? `
-                        <svg class="w-3.5 h-3.5 text-[#1d9bf0] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
-                        </svg>
-                      ` : ""}
-                      <span class="text-[#71767b] truncate">${rep.handle}</span>
-                      <span class="text-[#71767b]">·</span>
-                      <span class="text-[#71767b] shrink-0">${rep.time}</span>
-                    </div>
-                    <div class="text-[12px] text-[#71767b] mt-0.5">
-                      <span class="text-[#1d9bf0]">${comment.handle}</span> ga javob
-                    </div>
-                    <p class="text-[15px] text-[#e7e9ea] mt-1 leading-normal whitespace-pre-line break-words">${escapeHTML(rep.text)}</p>
-                    ${renderActionRow(rep, "reply", post.id, comment.id, rep.id)}
-                  </div>
-                </div>
-              `;
-            }).join("") : ""}
-          </div>
-        `;
-      }).join("");
+          `;
+        })
+        .join('');
     }
 
-    function submitDetailComment() {
-      const input = document.getElementById("detailCommentInput");
-      const text = input.value.trim();
-      if (!text || !activePostId) return;
+    // Asosiy ma'lumotlarni serverdan yuklash
+    async function loadDashboard(isManual = false) {
+      if (isManual) haptic('light');
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+      document.getElementById('errorBanner').classList.add('hidden');
+      renderStatsSkeleton();
+      renderUsersSkeleton();
 
-      const post = posts.find(p => p.id === activePostId);
-      if (!post) return;
+      try {
+        const res = await fetch('/api/admin?action=dashboard', { headers: apiHeaders() });
+        const data = await res.json();
 
-      post.comments.push({
-        id: Date.now(),
-        author: "Lenta Admin",
-        handle: "@admin",
-        initials: "LA",
-        verified: true,
-        time: "hozir",
-        text,
-        views: 1,
-        likes: 0,
-        liked: false,
-        saved: false,
-        replies: []
-      });
-
-      input.value = "";
-      input.style.height = "auto";
-      toggleCommentBtn();
-      renderDetailContent(post);
-      updateAdminStats();
-    }
-
-    function openReplyModal(postId, commentId) {
-      const post = posts.find(p => p.id === postId);
-      if (!post) return;
-      const comment = post.comments.find(c => c.id === commentId);
-      if (!comment) return;
-
-      activeReplyTarget = { postId, commentId };
-
-      document.getElementById("replyTargetAvatar").textContent = comment.initials;
-      document.getElementById("replyTargetAuthor").textContent = comment.author;
-      document.getElementById("replyTargetHandle").textContent = comment.handle;
-      document.getElementById("replyTargetTime").textContent = comment.time;
-      document.getElementById("replyTargetText").textContent = comment.text;
-      document.getElementById("replyTargetMention").textContent = comment.handle;
-
-      const input = document.getElementById("replyModalInput");
-      input.value = "";
-      toggleReplyModalBtn();
-
-      document.getElementById("replyModal").classList.remove("hidden");
-      setTimeout(() => input.focus(), 80);
-    }
-
-    function closeReplyModal() {
-      activeReplyTarget = null;
-      document.getElementById("replyModal").classList.add("hidden");
-    }
-
-    function submitNestedReply() {
-      if (!activeReplyTarget) return;
-      const input = document.getElementById("replyModalInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const post = posts.find(p => p.id === activeReplyTarget.postId);
-      if (!post) return;
-      const comment = post.comments.find(c => c.id === activeReplyTarget.commentId);
-      if (!comment) return;
-
-      if (!comment.replies) comment.replies = [];
-      comment.replies.push({
-        id: Date.now(),
-        author: "Lenta Admin",
-        handle: "@admin",
-        initials: "LA",
-        verified: true,
-        time: "hozir",
-        text,
-        views: 1,
-        likes: 0,
-        liked: false,
-        saved: false
-      });
-
-      closeReplyModal();
-      if (activePostId === post.id) {
-        renderDetailContent(post);
-      }
-      updateAdminStats();
-    }
-
-    function findTargetItem(type, postId, commentId, replyId) {
-      const post = posts.find(p => p.id === postId);
-      if (!post) return null;
-      if (type === "post") return post;
-      const comment = post.comments.find(c => c.id === commentId);
-      if (!comment) return null;
-      if (type === "comment") return comment;
-      return (comment.replies || []).find(r => r.id === replyId) || null;
-    }
-
-    function toggleLike(type, postId, commentId, replyId) {
-      const item = findTargetItem(type, postId, commentId, replyId);
-      if (!item) return;
-      item.liked = !item.liked;
-      item.likes += item.liked ? 1 : -1;
-      refreshCurrentView();
-    }
-
-    function toggleSave(type, postId, commentId, replyId) {
-      const item = findTargetItem(type, postId, commentId, replyId);
-      if (!item) return;
-      item.saved = !item.saved;
-      refreshCurrentView();
-    }
-
-    function shareItem() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(window.location.href).catch(() => {});
-      }
-      const toast = document.getElementById("toast");
-      toast.classList.remove("hidden");
-      setTimeout(() => toast.classList.add("hidden"), 1800);
-    }
-
-    function refreshCurrentView() {
-      if (activePostId) {
-        const post = posts.find(p => p.id === activePostId);
-        if (post) renderDetailContent(post);
-      } else if (currentTab === "home") {
-        renderFeed();
-      } else if (currentTab === "search") {
-        renderSearch();
-      } else if (currentTab === "profile") {
-        renderProfile();
-      }
-    }
-
-    function openPostModal() {
-      const input = document.getElementById("newPostText");
-      input.value = "";
-      togglePublishBtn();
-      document.getElementById("postModal").classList.remove("hidden");
-      setTimeout(() => input.focus(), 80);
-    }
-
-    function closePostModal() {
-      document.getElementById("postModal").classList.add("hidden");
-    }
-
-    function createPost() {
-      const input = document.getElementById("newPostText");
-      const text = input.value.trim();
-      if (!text) return;
-
-      posts.unshift({
-        id: Date.now(),
-        author: "Lenta Admin",
-        handle: "@admin",
-        initials: "LA",
-        verified: true,
-        time: "hozir",
-        text,
-        views: 1,
-        likes: 0,
-        liked: false,
-        saved: false,
-        comments: []
-      });
-
-      closePostModal();
-      if (activePostId) {
-        closeDetailView();
-      } else {
-        switchTab("home");
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      activePostId = null;
-
-      ["home", "search", "notifications", "profile", "detail"].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add("hidden");
-      });
-      document.getElementById(`view-${tab}`).classList.remove("hidden");
-      document.getElementById("floatingPostBtn").classList.remove("hidden");
-
-      ["home", "search", "notifications", "profile"].forEach(n => {
-        const btn = document.getElementById(`nav-${n}`);
-        if (n === tab) {
-          btn.classList.remove("text-[#71767b]");
-          btn.classList.add("bg-white/[0.14]", "text-white");
-        } else {
-          btn.classList.remove("bg-white/[0.14]", "text-white");
-          btn.classList.add("text-[#71767b]");
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Serverdan maʼlumot olishda xatolik');
         }
-      });
 
-      if (tab === "home") renderFeed();
-      if (tab === "search") renderSearch();
-      if (tab === "notifications") renderNotifications();
-      if (tab === "profile") renderProfile();
+        document.getElementById('dashboardContent').classList.remove('hidden');
+        renderStats(data.stats);
+        usersList = data.users || [];
+        nextCursor = data.nextCursor || null;
+        renderUsersList();
+        renderAuditLogs(data.logs || []);
+
+        const nowTime = formatUzDateTime(Date.now()).split(' ')[1];
+        document.getElementById('syncSubtitle').textContent = `Yangilandi: ${nowTime} (UTC+5)`;
+      } catch (err) {
+        document.getElementById('errorBanner').classList.remove('hidden');
+        document.getElementById('errorMessage').textContent = err.message;
+        document.getElementById('dashboardContent').classList.add('hidden');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
     }
 
-    function renderSearch() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = posts.filter(p =>
-        p.text.toLowerCase().includes(q) ||
-        p.author.toLowerCase().includes(q) ||
-        p.handle.toLowerCase().includes(q)
-      );
-      const container = document.getElementById("searchResults");
-      container.innerHTML = filtered.length
-        ? filtered.map(createPostHTML).join("")
-        : `<div class="py-14 text-center text-[14px] text-[#71767b]">Hech narsa topilmadi</div>`;
+    // Debounce bilan real-vaqt qidiruvi
+    function onSearchInput(val) {
+      currentQuery = val.trim();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (currentQuery.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        fetchUsers(false);
+      }, 350);
     }
 
-    function renderNotifications() {
-      const container = document.getElementById("notificationsContainer");
-      const items = [
-        { user: "Sardor Alimov", action: "postingizga izoh qoldirdi", time: "1s" },
-        { user: "Madina Karimova", action: "postingizni yoqtirdi", time: "32d" },
-        { user: "Javlonbek", action: "sizning javobingizni qoʻllab-quvvatladi", time: "2s" }
-      ];
-      container.innerHTML = items.map(n => `
-        <div class="px-4 py-3.5 border-b border-[#2f3336]/70 flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-white/[0.07] border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0">
-            ${n.user.slice(0, 2).toUpperCase()}
-          </div>
-          <div class="text-[14px] leading-snug">
-            <span class="font-bold text-white">${n.user}</span>
-            <span class="text-[#71767b]"> ${n.action} · ${n.time}</span>
+    function clearUserSearch() {
+      haptic('light');
+      const input = document.getElementById('userSearchInput');
+      input.value = '';
+      onSearchInput('');
+      input.focus();
+    }
+
+    async function fetchUsers(append = false) {
+      if (!append) renderUsersSkeleton(3);
+      const hint = document.getElementById('usersCountHint');
+      hint.textContent = currentQuery ? 'Qidirilmoqda...' : 'Barcha aʼzolar';
+
+      try {
+        const params = new URLSearchParams({
+          action: 'searchUsers',
+          q: currentQuery,
+          limit: '15'
+        });
+        if (append && nextCursor) params.set('cursor', nextCursor);
+
+        const res = await fetch(`/api/admin?${params.toString()}`, { headers: apiHeaders() });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Qidiruv xatosi');
+
+        if (append) {
+          usersList = [...usersList, ...(data.users || [])];
+        } else {
+          usersList = data.users || [];
+        }
+        nextCursor = data.nextCursor || null;
+        hint.textContent = currentQuery ? `${usersList.length} ta natija` : 'Barcha aʼzolar';
+        renderUsersList(append);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadMoreUsers() {
+      haptic('light');
+      const btn = document.getElementById('loadMoreUsersBtn');
+      btn.disabled = true;
+      btn.textContent = 'Yuklanmoqda...';
+      await fetchUsers(true);
+      btn.disabled = false;
+      btn.textContent = 'Yana yuklash';
+    }
+
+    // Foydalanuvchi batafsil profili
+    function openUserDetail(userId) {
+      haptic('light');
+      const user = usersList.find(u => u.id === userId);
+      if (!user) return;
+      selectedUser = user;
+
+      const body = document.getElementById('userDetailBody');
+      body.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          ${renderAvatar(user, 'w-16 h-16 text-lg')}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-[19px] font-bold text-white truncate">${escapeHTML(user.name)}</h3>
+              ${user.verified ? VERIFIED_BADGE_SVG : ''}
+            </div>
+            <p class="text-[14px] text-[#8e8e93] truncate">${escapeHTML(user.username || 'Username yoʻq')}</p>
+            <span class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+              user.verified ? 'bg-[#1d9bf0]/15 text-[#1d9bf0]' : 'bg-white/[0.07] text-[#8e8e93]'
+            }">
+              ${user.verified ? '✓ Tasdiqlangan akkaunt' : 'Tasdiqlanmagan'}
+            </span>
           </div>
         </div>
-      `).join("");
+
+        <div class="grid grid-cols-2 gap-2.5 my-5">
+          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
+            <div class="text-[11px] text-[#8e8e93]">Telegram ID</div>
+            <div class="text-[14px] font-semibold text-white mt-0.5 select-all">${escapeHTML(user.telegramId)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
+            <div class="text-[11px] text-[#8e8e93]">Ichki ID</div>
+            <div class="text-[14px] font-semibold text-white mt-0.5 truncate select-all">${escapeHTML(user.id)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
+            <div class="text-[11px] text-[#8e8e93]">Roʻyxatdan oʻtgan</div>
+            <div class="text-[14px] font-semibold text-white mt-0.5">${formatUzDate(user.createdAt)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
+            <div class="text-[11px] text-[#8e8e93]">Jami postlari</div>
+            <div class="text-[14px] font-semibold text-white mt-0.5">${formatNumber(user.postsCount)} ta</div>
+          </div>
+        </div>
+
+        ${
+          user.verified
+            ? `<button
+                onclick="openConfirmModal(false)"
+                class="w-full py-3.5 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-[15px] font-bold transition active:scale-[0.98]"
+              >
+                Tasdiqlash belgisini olib tashlash
+              </button>`
+            : `<button
+                onclick="openConfirmModal(true)"
+                class="w-full py-3.5 rounded-2xl bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white text-[15px] font-bold transition active:scale-[0.98]"
+              >
+                Tasdiqlash belgisini berish
+              </button>`
+        }
+      `;
+
+      document.getElementById('userDetailModal').classList.remove('hidden');
     }
 
-    function switchProfileSubTab(sub) {
-      profileSubTab = sub;
-      document.getElementById("profTabPosts").className = sub === "posts"
-        ? "py-3 text-white border-b-2 border-white transition"
-        : "py-3 text-[#71767b] border-b-2 border-transparent transition";
-      document.getElementById("profTabSaved").className = sub === "saved"
-        ? "py-3 text-white border-b-2 border-white transition"
-        : "py-3 text-[#71767b] border-b-2 border-transparent transition";
-      renderProfile();
+    function closeUserDetail() {
+      document.getElementById('userDetailModal').classList.add('hidden');
     }
 
-    function renderProfile() {
-      const myPosts = posts.filter(p => p.handle === "@admin");
-      const savedPosts = posts.filter(p => p.saved);
+    // Amalni tasdiqlash oynasi
+    function openConfirmModal(grant) {
+      if (!selectedUser) return;
+      haptic('medium');
+      pendingVerifyState = grant;
 
-      document.getElementById("profilePostCount").textContent = myPosts.length;
-      document.getElementById("profileSavedCount").textContent = savedPosts.length;
+      const iconEl = document.getElementById('confirmIcon');
+      const titleEl = document.getElementById('confirmTitle');
+      const descEl = document.getElementById('confirmDesc');
+      const actionBtn = document.getElementById('confirmActionBtn');
 
-      const list = profileSubTab === "posts" ? myPosts : savedPosts;
-      const container = document.getElementById("profileFeedContainer");
-      container.innerHTML = list.length
-        ? list.map(createPostHTML).join("")
-        : `<div class="py-14 text-center text-[14px] text-[#71767b]">Hozircha boʻsh</div>`;
+      if (grant) {
+        iconEl.className = 'w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-[#1d9bf0]/15 text-[#1d9bf0]';
+        iconEl.innerHTML = VERIFIED_BADGE_SVG.replace('w-4 h-4', 'w-7 h-7');
+        titleEl.textContent = 'Tasdiqlash belgisini berish';
+        descEl.textContent = `${selectedUser.name} (${selectedUser.username || selectedUser.telegramId}) profili va barcha postlarida ko‘k ✓ belgisi ko‘rinadi.`;
+        actionBtn.className = 'py-3 rounded-2xl text-[14px] font-bold bg-[#1d9bf0] text-white transition active:scale-95';
+        actionBtn.textContent = 'Ha, berish';
+      } else {
+        iconEl.className = 'w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-red-500/15 text-red-400';
+        iconEl.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>`;
+        titleEl.textContent = 'Belgisini olib tashlash';
+        descEl.textContent = `${selectedUser.name} profilidan va barcha postlaridan tasdiqlash belgisi olib tashlanadi.`;
+        actionBtn.className = 'py-3 rounded-2xl text-[14px] font-bold bg-red-500 text-white transition active:scale-95';
+        actionBtn.textContent = 'Olib tashlash';
+      }
+
+      document.getElementById('confirmModal').classList.remove('hidden');
     }
 
-    function openAdminModal() {
-      updateAdminStats();
-      document.getElementById("adminModal").classList.remove("hidden");
+    function closeConfirmModal() {
+      pendingVerifyState = null;
+      document.getElementById('confirmModal').classList.add('hidden');
     }
 
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
+    async function executeVerificationChange() {
+      if (!selectedUser || pendingVerifyState === null) return;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: apiHeaders(),
+          body: JSON.stringify({
+            action: 'setVerification',
+            targetUserId: selectedUser.id,
+            verified: pendingVerifyState
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Amalni bajarishda xatolik');
+        }
+
+        // Ro'yxat va profil oynasini yangilash
+        usersList = usersList.map(u => (u.id === data.user.id ? data.user : u));
+        selectedUser = data.user;
+        renderUsersList();
+        renderAuditLogs(data.logs || []);
+        closeConfirmModal();
+        openUserDetail(data.user.id);
+
+        haptic('medium');
+        showToast(data.user.verified ? '✓ Tasdiqlash belgisi berildi' : 'Tasdiqlash belgisi olib tashlandi');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    function updateAdminStats() {
-      const totalComments = posts.reduce((sum, p) => {
-        const nested = p.comments.reduce((s, c) => s + (c.replies ? c.replies.length : 0), 0);
-        return sum + p.comments.length + nested;
-      }, 0);
-      const totalViews = posts.reduce((sum, p) => sum + p.views, 0);
-
-      document.getElementById("statPosts").textContent = posts.length;
-      document.getElementById("statComments").textContent = totalComments;
-      document.getElementById("statViews").textContent = formatCount(totalViews);
-    }
-
-    function autoGrow(el) {
-      el.style.height = "auto";
-      el.style.height = el.scrollHeight + "px";
-    }
-
-    function togglePublishBtn() {
-      const val = document.getElementById("newPostText").value.trim();
-      document.getElementById("publishPostBtn").disabled = !val;
-    }
-
-    function toggleCommentBtn() {
-      const val = document.getElementById("detailCommentInput").value.trim();
-      document.getElementById("detailCommentSubmit").disabled = !val;
-    }
-
-    function toggleReplyModalBtn() {
-      const val = document.getElementById("replyModalInput").value.trim();
-      document.getElementById("submitReplyModalBtn").disabled = !val;
-    }
-
-    function escapeHTML(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    renderFeed();
+    loadDashboard();
   </script>
 </body>
 </html>
