@@ -1,787 +1,338 @@
 <!DOCTYPE html>
-<html lang="uz" class="dark">
+<html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>L.uz — Admin Dashboard</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root { color-scheme: dark; }
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #000000;
-      color: #ffffff;
-      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-    }
-    .glass-header {
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-    }
-    .stat-card {
-      background-color: #141415;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 22px;
-    }
-    .skeleton {
-      background: linear-gradient(90deg, #1a1a1c 25%, #262629 50%, #1a1a1c 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.3s infinite linear;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    @keyframes sheetUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    @keyframes popIn {
-      from { transform: scale(0.94); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .animate-sheet-up { animation: sheetUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-pop-in { animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    ::-webkit-scrollbar { width: 0; background: transparent; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Javlonbek — Профиль</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .profile-card {
+            width: 100%;
+            max-width: 480px;
+            background-color: #000000;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Banner */
+        .banner {
+            height: 185px;
+            background-color: #1a2436;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Matn va avatar aniq ko'rinishi uchun yengil qoraytirish */
+        .banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 60%, rgba(0, 0, 0, 0.25) 100%);
+            z-index: 5;
+        }
+
+        /* Yuqori boshqaruv tugmalari */
+        .top-controls {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 15;
+        }
+
+        .right-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            border: none;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Banner ichidagi avatar va Javlonbek bloki */
+        .banner-profile-info {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 20;
+        }
+
+        /* Banner ichidagi avatar doira */
+        .avatar-container {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background-color: #222222;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Javlonbek yozuvi va tasdiqlash belgisi */
+        .profile-name-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .user-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .verified-badge-icon {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Pastki qora panel */
+        .bottom-sheet {
+            background-color: #000000;
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            margin-top: -18px;
+            position: relative;
+            z-index: 10;
+            padding: 18px 20px 18px 20px;
+        }
+
+        /* 30 Obunachilar, 50 Obunalar qismi */
+        .stats-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .stat-item strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .stat-item span {
+            color: #71767b;
+        }
+
+        /* Bio matni */
+        .bio-text {
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: #e7e9ea;
+            margin-bottom: 18px;
+        }
+
+        /* Message va Follow tugmalari */
+        .action-buttons {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 10px;
+            background-color: #000000;
+        }
+
+        .btn-message {
+            flex: 1;
+            height: 46px;
+            border-radius: 9999px;
+            background-color: #000000;
+            border: 1.5px solid #333639;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-follow {
+            flex: 1;
+            height: 46px;
+            border-radius: 9999px;
+            background-color: #f2f2f2;
+            border: none;
+            color: #0f0f0f;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Pastki navigatsiya tablari */
+        .nav-tabs {
+            background-color: #000000;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-top: 4px;
+        }
+
+        .nav-tab {
+            padding: 14px 12px;
+            color: #71767b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            color: #ffffff;
+        }
+    </style>
 </head>
-<body class="bg-black text-white min-h-[100dvh] select-none pb-14">
+<body>
 
-  <!-- YUQORI HEADER -->
-  <header class="sticky top-0 z-30 glass-header pt-[70px] border-b border-white/[0.06]">
-    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="index.html" aria-label="Orqaga" class="p-2 -ml-2 rounded-full hover:bg-white/10 transition active:scale-90">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-          </svg>
-        </a>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-[19px] font-bold tracking-tight text-white">Admin Dashboard</h1>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">L.uz</span>
-          </div>
-          <p id="syncSubtitle" class="text-[11px] text-[#8e8e93]">UTC+5 real-vaqt statistikasi</p>
+<div class="profile-card">
+    <!-- Banner va uning ichidagi avatar hamda Javlonbek -->
+    <div class="banner">
+        <img class="banner-img" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80" alt="Banner foni">
+
+        <!-- Yuqori tugmalar -->
+        <div class="top-controls">
+            <button class="icon-btn" aria-label="Orqaga">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <div class="right-controls">
+                <button class="icon-btn" aria-label="Bildirishnomalar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" aria-label="Menyu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="5" r="2.2"/>
+                        <circle cx="12" cy="12" r="2.2"/>
+                        <circle cx="12" cy="19" r="2.2"/>
+                    </svg>
+                </button>
+            </div>
         </div>
-      </div>
 
-      <button
-        id="refreshBtn"
-        onclick="loadDashboard(true)"
-        aria-label="Yangilash"
-        class="p-2.5 rounded-full bg-[#141415] border border-white/[0.08] text-white hover:bg-white/10 transition active:scale-90"
-      >
-        <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-        </svg>
-      </button>
-    </div>
-  </header>
+        <!-- Banner ichidagi avatar doira va Javlonbek -->
+        <div class="banner-profile-info">
+            <div class="avatar-container">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Javlonbek">
+            </div>
 
-  <!-- XATOLIK HOLATI -->
-  <div id="errorBanner" class="hidden max-w-xl mx-auto px-4 pt-4">
-    <div class="p-4 rounded-[22px] bg-[#141415] border border-red-500/30 flex items-start gap-3">
-      <div class="w-9 h-9 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center shrink-0 mt-0.5">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-        </svg>
-      </div>
-      <div class="flex-1 min-w-0">
-        <h3 class="text-[14px] font-semibold text-white">Kirish yoki ulanish xatosi</h3>
-        <p id="errorMessage" class="text-[13px] text-[#8e8e93] mt-0.5 leading-snug"></p>
-        <button onclick="loadDashboard(true)" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-black text-[12px] font-bold active:scale-95 transition">
-          Qayta urinish
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ASOSIY KONTENT -->
-  <main id="dashboardContent" class="max-w-xl mx-auto px-4 pt-5 space-y-7">
-
-    <!-- 1. UMUMIY STATISTIKA (4 KARTA) -->
-    <section>
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Umumiy statistika</h2>
-        <span class="text-[12px] text-[#8e8e93]">Barcha vaqt</span>
-      </div>
-      <div id="gridOverall" class="grid grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- 2. BUGUNGI STATISTIKA (3 KARTA) -->
-    <section>
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Bugungi statistika</h2>
-        <span class="text-[12px] text-[#8e8e93]">00:00 dan (UTC+5)</span>
-      </div>
-      <div id="gridToday" class="grid grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- 3. HAFTALIK STATISTIKA (3 KARTA) -->
-    <section>
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#8e8e93]">Haftalik statistika</h2>
-        <span class="text-[12px] text-[#8e8e93]">Dushanba 00:00 dan</span>
-      </div>
-      <div id="gridWeekly" class="grid grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- 4. FOYDALANUVCHILARNI QIDIRISH BO'LIMI -->
-    <section class="pt-1">
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="text-[17px] font-bold text-white">Foydalanuvchilar</h2>
-        <span id="usersCountHint" class="text-[12px] text-[#8e8e93]">Barcha aʼzolar</span>
-      </div>
-
-      <!-- Qidiruv maydoni -->
-      <div class="relative mb-3.5">
-        <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#8e8e93]">
-          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path stroke-linecap="round" d="m21 21-4.35-4.35"></path>
-          </svg>
+            <div class="profile-name-row">
+                <h1 class="user-title">Javlonbek</h1>
+                <span class="verified-badge-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24">
+                        <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#ffffff" stroke="none"></path>
+                        <path d="m9 12 2 2 4-4" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </span>
+            </div>
         </div>
-        <input
-          id="userSearchInput"
-          type="text"
-          oninput="onSearchInput(this.value)"
-          placeholder="Ism, @username, Telegram ID yoki ID..."
-          class="w-full h-12 pl-10 pr-10 rounded-[18px] bg-[#141415] border border-white/[0.08] focus:border-white/30 text-[15px] text-white placeholder-[#8e8e93] focus:outline-none transition"
-        />
-        <button
-          id="clearSearchBtn"
-          onclick="clearUserSearch()"
-          aria-label="Tozalash"
-          class="hidden absolute inset-y-0 right-2.5 my-auto w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Qidiruv natijalari ro'yxati -->
-      <div id="usersListContainer" class="space-y-2.5"></div>
-
-      <!-- Sahifalash tugmasi -->
-      <div id="loadMoreWrapper" class="hidden pt-3">
-        <button
-          id="loadMoreUsersBtn"
-          onclick="loadMoreUsers()"
-          class="w-full py-3 rounded-[18px] bg-[#141415] border border-white/[0.08] hover:bg-white/[0.06] text-[14px] font-semibold text-white transition active:scale-[0.99]"
-        >
-          Yana yuklash
-        </button>
-      </div>
-    </section>
-
-    <!-- 5. AUDIT TARIXI -->
-    <section class="pt-1">
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="text-[17px] font-bold text-white">Audit tarixi</h2>
-        <span class="text-[12px] text-[#8e8e93]">Oxirgi 20 ta amal</span>
-      </div>
-      <div id="auditLogsContainer" class="space-y-2"></div>
-    </section>
-
-  </main>
-
-  <!-- FOYDALANUVCHI BATAFSIL PROFILI (BOTTOM SHEET) -->
-  <div id="userDetailModal" onclick="closeUserDetail()" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-md flex items-end justify-center">
-    <div
-      onclick="event.stopPropagation()"
-      class="w-full max-w-xl bg-[#141415] border-t border-x border-white/[0.12] rounded-t-[30px] p-5 animate-sheet-up"
-      style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);"
-    >
-      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
-      <div id="userDetailBody"></div>
     </div>
-  </div>
 
-  <!-- AMALNI TASDIQLASH OYNASI (CONFIRMATION DIALOG) -->
-  <div id="confirmModal" onclick="closeConfirmModal()" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-[#1c1c1e] border border-white/[0.12] rounded-[26px] p-5 text-center animate-pop-in">
-      <div id="confirmIcon" class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center"></div>
-      <h3 id="confirmTitle" class="text-[18px] font-bold text-white"></h3>
-      <p id="confirmDesc" class="text-[14px] text-[#8e8e93] mt-1.5 leading-relaxed"></p>
+    <!-- Pastki qora panel -->
+    <div class="bottom-sheet">
+        <!-- 30 Obunachilar, 50 Obunalar -->
+        <div class="stats-row">
+            <div class="stat-item"><strong>30</strong> <span>Obunachilar</span></div>
+            <div class="stat-item"><strong>50</strong> <span>Obunalar</span></div>
+        </div>
 
-      <div class="grid grid-cols-2 gap-2.5 mt-5">
-        <button
-          onclick="closeConfirmModal()"
-          class="py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-[14px] font-semibold text-white transition active:scale-95"
-        >
-          Bekor qilish
-        </button>
-        <button
-          id="confirmActionBtn"
-          onclick="executeVerificationChange()"
-          class="py-3 rounded-2xl text-[14px] font-bold transition active:scale-95"
-        >
-          Tasdiqlash
-        </button>
-      </div>
+        <!-- Bio matni -->
+        <p class="bio-text">Kutmagan odamlarimdan kutilmagan zarbalar oldim</p>
+
+        <!-- Message va Follow tugmalari -->
+        <div class="action-buttons">
+            <button class="btn-message">Message</button>
+            <button class="btn-follow">Follow</button>
+        </div>
     </div>
-  </div>
 
-  <!-- TOAST BILDIRISHNOMA -->
-  <div id="toast" class="fixed top-[134px] left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-white text-black text-[13px] font-semibold shadow-xl"></div>
-
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      try {
-        tg.setHeaderColor('#000000');
-        tg.setBackgroundColor('#000000');
-        tg.BackButton.show();
-        tg.BackButton.onClick(() => {
-          window.location.href = 'index.html';
-        });
-      } catch (e) {}
-    }
-
-    function haptic(type = 'light') {
-      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
-    }
-
-    // 10 ta statistik karta konfiguratsiyasi
-    const STAT_GROUPS = {
-      overall: [
-        {
-          key: 'totalUsers',
-          label: 'Jami foydalanuvchilar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />`,
-          accent: 'text-sky-400 bg-sky-500/12'
-        },
-        {
-          key: 'totalPosts',
-          label: 'Jami postlar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />`,
-          accent: 'text-indigo-400 bg-indigo-500/12'
-        },
-        {
-          key: 'totalComments',
-          label: 'Jami izohlar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />`,
-          accent: 'text-amber-400 bg-amber-500/12'
-        },
-        {
-          key: 'totalViews',
-          label: 'Jami koʻrishlar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />`,
-          accent: 'text-emerald-400 bg-emerald-500/12'
-        }
-      ],
-      today: [
-        {
-          key: 'todayUsers',
-          label: 'Bugungi foydalanuvchilar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />`,
-          accent: 'text-sky-400 bg-sky-500/12'
-        },
-        {
-          key: 'todayPosts',
-          label: 'Bugungi postlar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />`,
-          accent: 'text-violet-400 bg-violet-500/12'
-        },
-        {
-          key: 'todayComments',
-          label: 'Bugungi izohlar',
-          spanFull: true,
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />`,
-          accent: 'text-amber-400 bg-amber-500/12'
-        }
-      ],
-      weekly: [
-        {
-          key: 'weekUsers',
-          label: 'Haftalik foydalanuvchilar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />`,
-          accent: 'text-emerald-400 bg-emerald-500/12'
-        },
-        {
-          key: 'weekPosts',
-          label: 'Haftalik postlar',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />`,
-          accent: 'text-cyan-400 bg-cyan-500/12'
-        },
-        {
-          key: 'weekComments',
-          label: 'Haftalik izohlar',
-          spanFull: true,
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />`,
-          accent: 'text-rose-400 bg-rose-500/12'
-        }
-      ]
-    };
-
-    const VERIFIED_BADGE_SVG = `
-      <svg class="w-4 h-4 text-[#1d9bf0] shrink-0 inline-block" viewBox="0 0 24 24" fill="currentColor" aria-label="Tasdiqlangan">
-        <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
-      </svg>
-    `;
-
-    let usersList = [];
-    let nextCursor = null;
-    let currentQuery = '';
-    let searchTimer = null;
-    let selectedUser = null;
-    let pendingVerifyState = null;
-
-    function apiHeaders() {
-      return {
-        'Content-Type': 'application/json',
-        'X-Telegram-Init-Data': tg?.initData || ''
-      };
-    }
-
-    function formatNumber(n) {
-      return Number(n || 0).toLocaleString('uz-UZ');
-    }
-
-    function formatUzDate(ms) {
-      if (!ms) return 'Sana nomaʼlum';
-      const d = new Date(Number(ms) + 5 * 3600 * 1000);
-      const dd = String(d.getUTCDate()).padStart(2, '0');
-      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      const yyyy = d.getUTCFullYear();
-      return `${dd}.${mm}.${yyyy}`;
-    }
-
-    function formatUzDateTime(ms) {
-      if (!ms) return '';
-      const d = new Date(Number(ms) + 5 * 3600 * 1000);
-      const dd = String(d.getUTCDate()).padStart(2, '0');
-      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      const hh = String(d.getUTCHours()).padStart(2, '0');
-      const min = String(d.getUTCMinutes()).padStart(2, '0');
-      return `${dd}.${mm}.${d.getUTCFullYear()} ${hh}:${min}`;
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    // Skeleton yuklanish holatlari
-    function renderStatsSkeleton() {
-      ['overall', 'today', 'weekly'].forEach(group => {
-        const container = document.getElementById(`grid${group.charAt(0).toUpperCase() + group.slice(1)}`);
-        container.innerHTML = STAT_GROUPS[group]
-          .map(
-            item => `
-            <div class="stat-card p-4 ${item.spanFull ? 'col-span-2' : ''}">
-              <div class="w-9 h-9 rounded-2xl skeleton mb-3.5"></div>
-              <div class="h-8 w-24 rounded-lg skeleton mb-2"></div>
-              <div class="h-3.5 w-32 rounded skeleton"></div>
-            </div>
-          `
-          )
-          .join('');
-      });
-    }
-
-    function renderUsersSkeleton(count = 4) {
-      document.getElementById('usersListContainer').innerHTML = Array.from({ length: count })
-        .map(
-          () => `
-          <div class="stat-card p-3.5 flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full skeleton shrink-0"></div>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-36 rounded skeleton"></div>
-              <div class="h-3 w-48 rounded skeleton"></div>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    
-    // 10 ta statistik kartani chizish
-    function renderStats(stats) {
-      ['overall', 'today', 'weekly'].forEach(group => {
-        const container = document.getElementById(`grid${group.charAt(0).toUpperCase() + group.slice(1)}`);
-        container.innerHTML = STAT_GROUPS[group]
-          .map(
-            item => `
-            <div class="stat-card p-4 flex flex-col justify-between ${item.spanFull ? 'col-span-2' : ''}">
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-9 h-9 rounded-2xl ${item.accent} flex items-center justify-center">
-                  <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    ${item.icon}
-                  </svg>
-                </div>
-              </div>
-              <div>
-                <div class="text-[28px] font-bold tracking-tight text-white leading-none">
-                  ${formatNumber(stats[item.key])}
-                </div>
-                <div class="text-[13px] text-[#8e8e93] font-medium mt-1.5">
-                  ${escapeHTML(item.label)}
-                </div>
-              </div>
-            </div>
-          `
-          )
-          .join('');
-      });
-    }
-
-    function renderAvatar(user, size = 'w-11 h-11 text-sm') {
-      if (user.photoUrl) {
-        return `<img src="${escapeHTML(user.photoUrl)}" alt="${escapeHTML(user.name)}" class="${size} rounded-full object-cover border border-white/15 shrink-0" />`;
-      }
-      const initials = (user.name || 'U').slice(0, 2).toUpperCase();
-      return `<div class="${size} rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center font-bold text-white shrink-0">${escapeHTML(initials)}</div>`;
-    }
-
-    // Qidiruv natijalarini chizish
-    function renderUsersList(append = false) {
-      const container = document.getElementById('usersListContainer');
-      const loadMoreWrap = document.getElementById('loadMoreWrapper');
-
-      if (!usersList.length) {
-        container.innerHTML = `
-          <div class="stat-card py-12 px-4 text-center">
-            <p class="text-[15px] font-semibold text-white">Foydalanuvchi topilmadi</p>
-            <p class="text-[13px] text-[#8e8e93] mt-1">Boshqa ism, @username yoki ID kiritib koʻring</p>
-          </div>
-        `;
-        loadMoreWrap.classList.add('hidden');
-        return;
-      }
-
-      const html = usersList
-        .map(
-          user => `
-          <button
-            onclick="openUserDetail('${escapeHTML(user.id)}')"
-            class="w-full text-left stat-card p-3.5 hover:bg-[#1b1b1d] transition active:scale-[0.99] flex items-center gap-3"
-          >
-            ${renderAvatar(user, 'w-11 h-11 text-sm')}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[15px] font-bold text-white truncate">${escapeHTML(user.name)}</span>
-                ${user.verified ? VERIFIED_BADGE_SVG : ''}
-              </div>
-              <div class="flex items-center gap-1.5 text-[12.5px] text-[#8e8e93] mt-0.5 truncate">
-                ${user.username ? `<span class="truncate">${escapeHTML(user.username)}</span><span>·</span>` : ''}
-                <span class="shrink-0">ID: ${escapeHTML(user.telegramId)}</span>
-              </div>
-              <div class="flex items-center gap-2 text-[11.5px] text-[#8e8e93] mt-1">
-                <span>Sana: ${formatUzDate(user.createdAt)}</span>
-                <span>·</span>
-                <span class="text-white/80 font-medium">${formatNumber(user.postsCount)} post</span>
-              </div>
-            </div>
-            <svg class="w-4 h-4 text-[#8e8e93] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    <!-- Pastki navigatsiya tablari -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" aria-label="Posts">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="3.5"/>
+                <line x1="8" y1="9.5" x2="15" y2="9.5"/>
+                <line x1="8" y1="14" x2="12" y2="14"/>
             </svg>
-          </button>
-        `
-        )
-        .join('');
-
-      container.innerHTML = html;
-
-      if (nextCursor) loadMoreWrap.classList.remove('hidden');
-      else loadMoreWrap.classList.add('hidden');
-    }
-
-    // Audit tarixini chizish
-    function renderAuditLogs(logs) {
-      const container = document.getElementById('auditLogsContainer');
-      if (!logs || !logs.length) {
-        container.innerHTML = `
-          <div class="stat-card py-8 px-4 text-center text-[13px] text-[#8e8e93]">
-            Hozircha tasdiqlash amallari qayd etilmagan
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = logs
-        .map(log => {
-          const isGrant = log.action === 'VERIFY_GRANTED';
-          return `
-            <div class="stat-card p-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                    isGrant ? 'bg-[#1d9bf0]/15 text-[#1d9bf0]' : 'bg-red-500/15 text-red-400'
-                  }">
-                    ${isGrant ? '✓ Berildi' : '✕ Olib tashlandi'}
-                  </span>
-                  <span class="text-[14px] font-semibold text-white truncate">${escapeHTML(log.targetUserName)}</span>
-                </div>
-                <div class="text-[12px] text-[#8e8e93] mt-1 truncate">
-                  Admin: ${escapeHTML(log.adminId)} → User: ${escapeHTML(log.targetUserId)}
-                </div>
-              </div>
-              <div class="text-[11px] text-[#8e8e93] shrink-0 text-right">
-                ${formatUzDateTime(log.timestampMs)}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    // Asosiy ma'lumotlarni serverdan yuklash
-    async function loadDashboard(isManual = false) {
-      if (isManual) haptic('light');
-      const icon = document.getElementById('refreshIcon');
-      icon.classList.add('animate-spin');
-      document.getElementById('errorBanner').classList.add('hidden');
-      renderStatsSkeleton();
-      renderUsersSkeleton();
-
-      try {
-        const res = await fetch('/api/admin?action=dashboard', { headers: apiHeaders() });
-        const data = await res.json();
-
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Serverdan maʼlumot olishda xatolik');
-        }
-
-        document.getElementById('dashboardContent').classList.remove('hidden');
-        renderStats(data.stats);
-        usersList = data.users || [];
-        nextCursor = data.nextCursor || null;
-        renderUsersList();
-        renderAuditLogs(data.logs || []);
-
-        const nowTime = formatUzDateTime(Date.now()).split(' ')[1];
-        document.getElementById('syncSubtitle').textContent = `Yangilandi: ${nowTime} (UTC+5)`;
-      } catch (err) {
-        document.getElementById('errorBanner').classList.remove('hidden');
-        document.getElementById('errorMessage').textContent = err.message;
-        document.getElementById('dashboardContent').classList.add('hidden');
-      } finally {
-        icon.classList.remove('animate-spin');
-      }
-    }
-
-    // Debounce bilan real-vaqt qidiruvi
-    function onSearchInput(val) {
-      currentQuery = val.trim();
-      const clearBtn = document.getElementById('clearSearchBtn');
-      if (currentQuery.length > 0) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
-
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        fetchUsers(false);
-      }, 350);
-    }
-
-    function clearUserSearch() {
-      haptic('light');
-      const input = document.getElementById('userSearchInput');
-      input.value = '';
-      onSearchInput('');
-      input.focus();
-    }
-
-    async function fetchUsers(append = false) {
-      if (!append) renderUsersSkeleton(3);
-      const hint = document.getElementById('usersCountHint');
-      hint.textContent = currentQuery ? 'Qidirilmoqda...' : 'Barcha aʼzolar';
-
-      try {
-        const params = new URLSearchParams({
-          action: 'searchUsers',
-          q: currentQuery,
-          limit: '15'
-        });
-        if (append && nextCursor) params.set('cursor', nextCursor);
-
-        const res = await fetch(`/api/admin?${params.toString()}`, { headers: apiHeaders() });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Qidiruv xatosi');
-
-        if (append) {
-          usersList = [...usersList, ...(data.users || [])];
-        } else {
-          usersList = data.users || [];
-        }
-        nextCursor = data.nextCursor || null;
-        hint.textContent = currentQuery ? `${usersList.length} ta natija` : 'Barcha aʼzolar';
-        renderUsersList(append);
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function loadMoreUsers() {
-      haptic('light');
-      const btn = document.getElementById('loadMoreUsersBtn');
-      btn.disabled = true;
-      btn.textContent = 'Yuklanmoqda...';
-      await fetchUsers(true);
-      btn.disabled = false;
-      btn.textContent = 'Yana yuklash';
-    }
-
-    // Foydalanuvchi batafsil profili
-    function openUserDetail(userId) {
-      haptic('light');
-      const user = usersList.find(u => u.id === userId);
-      if (!user) return;
-      selectedUser = user;
-
-      const body = document.getElementById('userDetailBody');
-      body.innerHTML = `
-        <div class="flex items-center gap-3.5">
-          ${renderAvatar(user, 'w-16 h-16 text-lg')}
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <h3 class="text-[19px] font-bold text-white truncate">${escapeHTML(user.name)}</h3>
-              ${user.verified ? VERIFIED_BADGE_SVG : ''}
-            </div>
-            <p class="text-[14px] text-[#8e8e93] truncate">${escapeHTML(user.username || 'Username yoʻq')}</p>
-            <span class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-              user.verified ? 'bg-[#1d9bf0]/15 text-[#1d9bf0]' : 'bg-white/[0.07] text-[#8e8e93]'
-            }">
-              ${user.verified ? '✓ Tasdiqlangan akkaunt' : 'Tasdiqlanmagan'}
-            </span>
-          </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 my-5">
-          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
-            <div class="text-[11px] text-[#8e8e93]">Telegram ID</div>
-            <div class="text-[14px] font-semibold text-white mt-0.5 select-all">${escapeHTML(user.telegramId)}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
-            <div class="text-[11px] text-[#8e8e93]">Ichki ID</div>
-            <div class="text-[14px] font-semibold text-white mt-0.5 truncate select-all">${escapeHTML(user.id)}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
-            <div class="text-[11px] text-[#8e8e93]">Roʻyxatdan oʻtgan</div>
-            <div class="text-[14px] font-semibold text-white mt-0.5">${formatUzDate(user.createdAt)}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/50 border border-white/[0.06]">
-            <div class="text-[11px] text-[#8e8e93]">Jami postlari</div>
-            <div class="text-[14px] font-semibold text-white mt-0.5">${formatNumber(user.postsCount)} ta</div>
-          </div>
+        <div class="nav-tab" aria-label="Replies">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
         </div>
 
-        ${
-          user.verified
-            ? `<button
-                onclick="openConfirmModal(false)"
-                class="w-full py-3.5 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-[15px] font-bold transition active:scale-[0.98]"
-              >
-                Tasdiqlash belgisini olib tashlash
-              </button>`
-            : `<button
-                onclick="openConfirmModal(true)"
-                class="w-full py-3.5 rounded-2xl bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white text-[15px] font-bold transition active:scale-[0.98]"
-              >
-                Tasdiqlash belgisini berish
-              </button>`
-        }
-      `;
+        <div class="nav-tab" aria-label="Reposts">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+        </div>
 
-      document.getElementById('userDetailModal').classList.remove('hidden');
-    }
+        <div class="nav-tab" aria-label="Media">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="6" width="18" height="14" rx="3"/>
+                <line x1="6" y1="3" x2="18" y2="3"/>
+                <polygon points="10.5 10 15.5 13 10.5 16 10.5 10" fill="currentColor" stroke="none"/>
+            </svg>
+        </div>
+    </div>
+</div>
 
-    function closeUserDetail() {
-      document.getElementById('userDetailModal').classList.add('hidden');
-    }
-
-    // Amalni tasdiqlash oynasi
-    function openConfirmModal(grant) {
-      if (!selectedUser) return;
-      haptic('medium');
-      pendingVerifyState = grant;
-
-      const iconEl = document.getElementById('confirmIcon');
-      const titleEl = document.getElementById('confirmTitle');
-      const descEl = document.getElementById('confirmDesc');
-      const actionBtn = document.getElementById('confirmActionBtn');
-
-      if (grant) {
-        iconEl.className = 'w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-[#1d9bf0]/15 text-[#1d9bf0]';
-        iconEl.innerHTML = VERIFIED_BADGE_SVG.replace('w-4 h-4', 'w-7 h-7');
-        titleEl.textContent = 'Tasdiqlash belgisini berish';
-        descEl.textContent = `${selectedUser.name} (${selectedUser.username || selectedUser.telegramId}) profili va barcha postlarida ko‘k ✓ belgisi ko‘rinadi.`;
-        actionBtn.className = 'py-3 rounded-2xl text-[14px] font-bold bg-[#1d9bf0] text-white transition active:scale-95';
-        actionBtn.textContent = 'Ha, berish';
-      } else {
-        iconEl.className = 'w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-red-500/15 text-red-400';
-        iconEl.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>`;
-        titleEl.textContent = 'Belgisini olib tashlash';
-        descEl.textContent = `${selectedUser.name} profilidan va barcha postlaridan tasdiqlash belgisi olib tashlanadi.`;
-        actionBtn.className = 'py-3 rounded-2xl text-[14px] font-bold bg-red-500 text-white transition active:scale-95';
-        actionBtn.textContent = 'Olib tashlash';
-      }
-
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      pendingVerifyState = null;
-      document.getElementById('confirmModal').classList.add('hidden');
-    }
-
-    async function executeVerificationChange() {
-      if (!selectedUser || pendingVerifyState === null) return;
-      const btn = document.getElementById('confirmActionBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saqlanmoqda...';
-
-      try {
-        const res = await fetch('/api/admin', {
-          method: 'POST',
-          headers: apiHeaders(),
-          body: JSON.stringify({
-            action: 'setVerification',
-            targetUserId: selectedUser.id,
-            verified: pendingVerifyState
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Amalni bajarishda xatolik');
-        }
-
-        // Ro'yxat va profil oynasini yangilash
-        usersList = usersList.map(u => (u.id === data.user.id ? data.user : u));
-        selectedUser = data.user;
-        renderUsersList();
-        renderAuditLogs(data.logs || []);
-        closeConfirmModal();
-        openUserDetail(data.user.id);
-
-        haptic('medium');
-        showToast(data.user.verified ? '✓ Tasdiqlash belgisi berildi' : 'Tasdiqlash belgisi olib tashlandi');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    loadDashboard();
-  </script>
 </body>
 </html>
