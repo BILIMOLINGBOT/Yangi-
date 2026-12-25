@@ -5,288 +5,317 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Step by Step</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0B0E17;--card:#171B2A;--card2:#1E2438;--text:#fff;--muted:#9AA3B8;
-  --line:rgba(255,255,255,.08);--violet:#6C5CE7;--blue:#00B8FF;
-  --green:#22C55E;--orange:#FF8A00;--pink:#FF3D77;
+  --bg:#070812;--text:#fff;--muted:#9B9FB8;--line:rgba(255,255,255,.1);
+  --violet:#7C5CFF;--cyan:#00D4FF;--pink:#FF4ECD;--green:#22E58A;--red:#FF5C6C;--orange:#FF9F2E;
 }
-body{font-family:'Plus Jakarta Sans',sans-serif;background:#05070D;color:var(--text);display:flex;justify-content:center}
-.app{width:100%;max-width:430px;min-height:100dvh;padding:20px 18px 110px;background:radial-gradient(600px 320px at 85% -60px,rgba(108,92,231,.38),transparent 60%),radial-gradient(400px 260px at -80px 320px,rgba(0,184,255,.14),transparent 60%),var(--bg)}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#03040A;color:var(--text);display:flex;justify-content:center;overflow-x:hidden}
+.app{width:100%;max-width:430px;min-height:100dvh;padding:20px 18px 112px;position:relative;background:var(--bg);overflow:hidden}
+
+/* BACKGROUND ORBS */
+.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+.orb-1{width:300px;height:300px;background:rgba(124,92,255,.5);top:-130px;right:-90px}
+.orb-2{width:250px;height:250px;background:rgba(0,212,255,.28);top:340px;left:-140px}
+.orb-3{width:220px;height:220px;background:rgba(255,78,205,.22);bottom:-70px;right:-80px}
+.content{position:relative;z-index:1}
 
 /* HEADER */
 .header{display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--blue));display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:0 12px 26px rgba(108,92,231,.45)}
-.header h1{font-size:19px;line-height:1.1}
-.header p{font-size:12.5px;color:var(--muted);margin-top:3px}
-.spacer{flex:1}
-.icon-btn{width:44px;height:44px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:19px;position:relative}
-.icon-btn::after{content:"";position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--pink);border:2px solid var(--card)}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink));display:grid;place-items:center;font-weight:800;font-size:17px}
+.glass-btn{width:46px;height:46px;flex:0 0 46px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);backdrop-filter:blur(16px);display:grid;place-items:center;font-size:19px;color:#fff;cursor:pointer}
+.header-title{flex:1;text-align:center}
+.header-title h1{font-family:'Sora',sans-serif;font-size:16.5px}
+.header-title p{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+.streak{display:flex;align-items:center;gap:6px;background:rgba(255,159,46,.14);border:1px solid rgba(255,159,46,.3);color:#FFB35C;padding:11px 14px;border-radius:999px;font-weight:800;font-size:14px}
 
-.greeting{margin:26px 2px 18px}
-.greeting h2{font-size:26px;line-height:1.25}
-.greeting p{color:var(--muted);font-size:14.5px;margin-top:6px}
-.greeting b{color:#fff}
+/* PROGRESS */
+.progress-wrap{margin-top:24px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:11px}
+.progress-head b{color:#fff}
+.progress-head .xp{color:#FFD166}
+.segments{display:flex;gap:6px}
+.segments i{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.1)}
+.segments i.done{background:linear-gradient(90deg,var(--violet),var(--cyan))}
+.segments i.current{background:#fff;box-shadow:0 0 14px rgba(255,255,255,.8)}
 
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px 12px;text-align:center}
-.stat .icon{font-size:21px}
-.stat b{display:block;font-size:17px;margin-top:6px}
-.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+/* TITLE */
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:26px 2px 20px}
+.title-row h2{font-family:'Sora',sans-serif;font-size:27px;line-height:1.15;letter-spacing:-.5px}
+.title-row p{color:var(--muted);font-size:13.5px;margin-top:6px;font-weight:600}
+.xp-pill{flex:0 0 auto;background:rgba(255,209,102,.13);border:1px solid rgba(255,209,102,.3);color:#FFD166;border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:800}
 
-/* HERO */
-.hero{position:relative;overflow:hidden;border-radius:30px;padding:23px;background:linear-gradient(135deg,#6C5CE7,#8E6BFF 48%,#00B8FF);box-shadow:0 20px 38px rgba(108,92,231,.35)}
-.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
-.hero::before{width:200px;height:200px;right:-75px;top:-100px}
-.hero::after{width:110px;height:110px;right:55px;bottom:-75px}
-.hero>*{position:relative;z-index:1}
-.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800}
-.hero h2{font-size:26px;line-height:1.22;margin:15px 0 7px}
-.hero p{font-size:14px;opacity:.92;line-height:1.5}
-.progress{height:10px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden;margin:19px 0 9px}
-.progress i{display:block;height:100%;width:64%;background:#fff;border-radius:999px}
-.hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hero-row span{font-size:13px;font-weight:800}
-.btn-white{background:#fff;color:#5B4BD6;border:none;border-radius:15px;padding:13px 18px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 20px rgba(0,0,0,.16)}
-.btn-white:active{transform:scale(.97)}
+/* FLASHCARD STACK */
+.card-stack{position:relative;margin-top:6px}
+.behind{position:absolute;inset:0;border-radius:36px;border:1px solid var(--line)}
+.behind-1{background:rgba(124,92,255,.16);transform:rotate(-3.5deg) translateY(12px) scale(.97)}
+.behind-2{background:rgba(0,212,255,.1);transform:rotate(3deg) translateY(8px) scale(.98)}
 
-/* SEARCH */
-.search{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px;color:var(--muted);font-size:15px}
-.search .filter{margin-left:auto;width:34px;height:34px;border-radius:11px;background:rgba(108,92,231,.2);display:grid;place-items:center;font-size:16px}
+.flashcard{position:relative;z-index:2;height:535px;perspective:1400px;cursor:pointer}
+.flashcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.85,.25,1)}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
 
-/* CHIPS */
-.chips{display:flex;gap:9px;overflow-x:auto;padding:18px 2px 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:11px 17px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:700}
-.chip.active{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;border:none}
+.face{
+  position:absolute;inset:0;overflow:hidden;border-radius:36px;padding:24px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);
+  display:flex;flex-direction:column;
+}
+.face.front{background:linear-gradient(165deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(124,92,255,.16)),#15172B}
+.face.back{background:linear-gradient(165deg,#7C5CFF,#5B4BD6 42%,#0099FF);transform:rotateY(180deg)}
+.face::after{
+  content:"";position:absolute;top:-60%;left:-30%;width:55%;height:220%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);
+  transform:rotate(22deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes shine{0%,55%{left:-45%}85%,100%{left:125%}}
 
-/* SECTIONS */
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 14px}
-.section-head h3{font-size:18.5px}
-.section-head span{font-size:13.5px;font-weight:700;color:var(--blue)}
+.card-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:800}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.mini-btn{width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);backdrop-filter:blur(12px);display:grid;place-items:center;font-size:17px;cursor:pointer;color:#fff}
 
-/* CATEGORIES */
-.categories{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:17px}
-.cat-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;margin-bottom:13px}
-.cat h4{font-size:16px}
-.cat p{font-size:12.5px;color:var(--muted);margin:5px 0 13px}
-.mini-progress{height:6px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden}
-.mini-progress i{display:block;height:100%;border-radius:999px}
-.cat small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:700}
+/* FRONT */
+.front-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:2}
+.illustration{position:relative;width:118px;height:118px;margin-bottom:24px}
+.illustration::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.illustration-inner{width:100%;height:100%;border-radius:38px;background:linear-gradient(140deg,var(--violet),var(--pink) 55%,var(--orange));display:grid;place-items:center;font-size:56px;box-shadow:0 22px 42px rgba(255,78,205,.35);transform:rotate(-4deg)}
+.word-type{font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#BDB2FF}
+.word{font-family:'Sora',sans-serif;font-size:52px;line-height:1.05;letter-spacing:-1.5px;margin:9px 0 15px}
+.phonetic{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);padding:9px 10px 9px 16px;border-radius:999px;color:#D8DBEC;font-size:15px;font-weight:700}
+.phonetic button{width:34px;height:34px;border:none;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));color:#fff;font-size:15px;cursor:pointer}
+.meta{display:flex;gap:8px;margin-top:18px}
+.meta span{font-size:12px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:8px 11px;border-radius:999px}
+.meta b{color:#FFD166}
 
-/* WORD OF DAY */
-.word-day{background:linear-gradient(160deg,#202742,#141927);border:1px solid var(--line);border-radius:28px;padding:22px}
-.word-top{display:flex;align-items:center;justify-content:space-between}
-.tag{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#B7AFFF;background:rgba(108,92,231,.2);padding:7px 11px;border-radius:999px}
-.speaker{width:48px;height:48px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--blue));font-size:20px;cursor:pointer;box-shadow:0 12px 24px rgba(108,92,231,.4)}
-.word-day h2{font-size:34px;margin:16px 0 4px}
-.phonetic{color:var(--muted);font-size:14.5px}
-.translation{font-size:18px;font-weight:800;margin-top:14px}
-.example{color:var(--muted);font-size:14px;line-height:1.6;margin-top:7px}
-.word-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:19px}
-.btn{border:none;border-radius:16px;padding:15px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
-.btn-outline{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff}
-.btn-main{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff}
+.card-bottom{position:relative;z-index:2}
+.swipe-row{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:14px}
+.swipe-row .no{color:#FF8A96}
+.swipe-row .yes{color:#5CF0AE}
+.tap-hint{text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 
-/* PATH */
-.path{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:8px 18px}
-.step{display:flex;align-items:center;gap:14px;padding:16px 0;position:relative}
-.step:not(:last-child)::before{content:"";position:absolute;left:22px;top:64px;bottom:-10px;width:2px;background:rgba(255,255,255,.1)}
-.node{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#262D45;color:var(--muted);z-index:1;font-size:15px}
-.node.done{background:var(--green);color:#fff}
-.node.current{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;box-shadow:0 0 0 7px rgba(108,92,231,.2)}
-.step h4{font-size:15.5px}
-.step p{font-size:13px;color:var(--muted);margin-top:3px}
-.xp{margin-left:auto;font-size:12.5px;font-weight:800;color:#FFB35C;background:rgba(255,138,0,.13);padding:7px 10px;border-radius:999px;white-space:nowrap}
+/* BACK */
+.back-label{font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.75);text-align:center;margin-top:24px}
+.back-word{font-family:'Sora',sans-serif;font-size:44px;text-align:center;letter-spacing:-1px;margin:9px 0 6px}
+.back-sub{text-align:center;color:rgba(255,255,255,.82);font-size:14.5px;font-weight:600}
+.divider{width:54px;height:4px;border-radius:999px;background:rgba(255,255,255,.85);margin:22px auto}
+.example-box{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);border-radius:22px;padding:17px}
+.example-box p:first-child{font-size:16.5px;font-weight:800;line-height:1.45}
+.example-box p:last-child{font-size:14px;color:rgba(255,255,255,.82);line-height:1.5;margin-top:6px}
+.synonyms{margin-top:18px}
+.synonyms p{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:800}
+.tip{display:flex;gap:11px;align-items:flex-start;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:15px;margin-top:16px;font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.92)}
+.back .tap-hint{color:rgba(255,255,255,.78);margin-top:auto;padding-top:16px}
 
-/* COLLECTIONS */
-.collection{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:11px}
-.collection-icon{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;font-size:24px}
-.collection h4{font-size:16px}
-.collection p{font-size:13px;color:var(--muted);margin-top:3px}
-.arrow{margin-left:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--muted);font-size:20px}
+/* CONTROLS */
+.controls{display:flex;align-items:flex-start;justify-content:center;gap:22px;margin-top:34px}
+.control{text-align:center}
+.control button{border:none;cursor:pointer;display:grid;place-items:center;color:#fff;transition:.18s}
+.control button:active{transform:scale(.92)}
+.control p{font-size:12px;color:var(--muted);font-weight:700;margin-top:9px}
+.btn-no,.btn-yes{width:68px;height:68px;border-radius:24px;font-size:27px}
+.btn-no{background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.35)!important;color:#FF8A96!important}
+.btn-yes{background:linear-gradient(140deg,#22E58A,#00B8FF);box-shadow:0 18px 34px rgba(34,229,138,.32)}
+.btn-small{width:54px;height:54px;border-radius:19px;background:rgba(255,255,255,.07);border:1px solid var(--line)!important;font-size:20px;margin-top:7px}
+
+/* NEXT WORDS */
+.next-head{display:flex;justify-content:space-between;align-items:center;margin:30px 2px 13px}
+.next-head h3{font-family:'Sora',sans-serif;font-size:17px}
+.next-head span{font-size:13px;color:var(--cyan);font-weight:800}
+.next-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.next-card{background:rgba(255,255,255,.055);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:21px;padding:15px 13px;text-align:center}
+.next-card .emoji{font-size:25px}
+.next-card h4{font-size:14.5px;margin-top:9px}
+.next-card p{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:600}
 
 /* BOTTOM NAV */
-.bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:406px;background:rgba(23,27,42,.95);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:9px;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 20px 42px rgba(0,0,0,.5);z-index:50}
-.nav-item{text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;padding:8px 2px;border-radius:18px}
+.bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:406px;background:rgba(18,19,36,.82);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:28px;padding:9px;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 22px 44px rgba(0,0,0,.55);z-index:50}
+.nav-item{text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;padding:8px 2px;border-radius:20px}
 .nav-item span{display:block;font-size:21px;margin-bottom:3px}
-.nav-item.active{background:rgba(108,92,231,.22);color:#C4BBFF}
+.nav-item.active{background:linear-gradient(135deg,rgba(124,92,255,.4),rgba(0,212,255,.25));color:#fff;border:1px solid rgba(255,255,255,.12)}
+
+@media(max-height:760px){
+  .flashcard{height:485px}
+  .word{font-size:45px}
+  .illustration{width:96px;height:96px;margin-bottom:17px}
+  .illustration-inner{font-size:46px;border-radius:31px}
+}
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-  <header class="header">
-    <div class="logo">S</div>
-    <div>
-      <h1>Step by Step</h1>
-      <p>English Words</p>
+  <div class="content">
+
+    <header class="header">
+      <button class="glass-btn">‹</button>
+      <div class="header-title">
+        <h1>Step 2. Fe'llar</h1>
+        <p>A2 Elementary</p>
+      </div>
+      <div class="streak">🔥 12</div>
+    </header>
+
+    <section class="progress-wrap">
+      <div class="progress-head">
+        <span><b>12</b> / 50 so'z</span>
+        <span class="xp">⭐ +120 XP</span>
+      </div>
+      <div class="segments">
+        <i class="done"></i><i class="done"></i><i class="done"></i>
+        <i class="current"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </section>
+
+    <section class="title-row">
+      <div>
+        <h2>Bugungi<br>kartalar</h2>
+        <p>Yana 12 ta qoldi • Taxminan 3 daqiqa</p>
+      </div>
+      <div class="xp-pill">🎁 +10 XP / so'z</div>
+    </section>
+
+    <!-- MODERN FLASHCARD -->
+    <section class="card-stack">
+      <div class="behind behind-1"></div>
+      <div class="behind behind-2"></div>
+
+      <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="flashcard-inner">
+
+          <!-- FRONT -->
+          <article class="face front">
+            <div class="card-top">
+              <span class="pill"><span class="dot"></span> A2 • Verb</span>
+              <button class="mini-btn" onclick="event.stopPropagation()">🔖</button>
+            </div>
+
+            <div class="front-center">
+              <div class="illustration">
+                <div class="illustration-inner">🎯</div>
+              </div>
+              <div class="word-type">Verb</div>
+              <h2 class="word">achieve</h2>
+              <div class="phonetic">
+                /əˈtʃiːv/
+                <button onclick="event.stopPropagation()">🔊</button>
+              </div>
+              <div class="meta">
+                <span>⭐ <b>Top 500</b></span>
+                <span>●●○ O'rta</span>
+                <span>🎓 IELTS</span>
+              </div>
+            </div>
+
+            <div class="card-bottom">
+              <div class="swipe-row">
+                <span class="no">← Bilmayman</span>
+                <span class="yes">Bilaman →</span>
+              </div>
+              <p class="tap-hint">Tarjimani ko'rish uchun kartani bos 👆</p>
+            </div>
+          </article>
+
+          <!-- BACK -->
+          <article class="face back">
+            <div class="card-top">
+              <span class="pill">✅ Tarjimasi</span>
+              <button class="mini-btn" onclick="event.stopPropagation()">🔊</button>
+            </div>
+
+            <p class="back-label">Achieve</p>
+            <h2 class="back-word">erishmoq</h2>
+            <p class="back-sub">maqsadga yetmoq, muvaffaqiyat qozonmoq</p>
+            <div class="divider"></div>
+
+            <div class="example-box">
+              <p>“You can achieve your goals step by step.”</p>
+              <p>Sen maqsadlaringga bosqichma-bosqich erishishing mumkin.</p>
+            </div>
+
+            <div class="synonyms">
+              <p>Sinonimlar</p>
+              <div class="chips">
+                <span>reach</span>
+                <span>accomplish</span>
+                <span>attain</span>
+              </div>
+            </div>
+
+            <div class="tip">
+              <span>💡</span>
+              <span><b>Esda saqlash:</b> maqsadga <b>achieve</b> qilgan odam chief, ya'ni boshliq bo'ladi.</span>
+            </div>
+
+            <p class="tap-hint">Orqaga qaytish uchun kartani bos 👆</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="controls">
+      <div class="control">
+        <button class="btn-no">✕</button>
+        <p>Bilmayman</p>
+      </div>
+      <div class="control">
+        <button class="btn-small">🔊</button>
+        <p>Tinglash</p>
+      </div>
+      <div class="control">
+        <button class="btn-small">🔖</button>
+        <p>Saqlash</p>
+      </div>
+      <div class="control">
+        <button class="btn-yes">✓</button>
+        <p>Bilaman</p>
+      </div>
+    </section>
+
+    <!-- NEXT WORDS -->
+    <div class="next-head">
+      <h3>Keyingi so'zlar</h3>
+      <span>Barchasi ›</span>
     </div>
-    <div class="spacer"></div>
-    <div class="icon-btn">🔔</div>
-    <div class="avatar">J</div>
-  </header>
+    <section class="next-list">
+      <div class="next-card">
+        <div class="emoji">📈</div>
+        <h4>improve</h4>
+        <p>yaxshilamoq</p>
+      </div>
+      <div class="next-card">
+        <div class="emoji">🧭</div>
+        <h4>journey</h4>
+        <p>sayohat</p>
+      </div>
+      <div class="next-card">
+        <div class="emoji">🤔</div>
+        <h4>curious</h4>
+        <p>qiziquvchan</p>
+      </div>
+    </section>
 
-  <section class="greeting">
-    <h2>Salom, Jasur 👋</h2>
-    <p>Bugun <b>20 ta yangi so'z</b> o'rganishga tayyormisan?</p>
-  </section>
-
-  <section class="stats">
-    <div class="stat"><div class="icon">🔥</div><b>12 kun</b><span>Streak</span></div>
-    <div class="stat"><div class="icon">⭐</div><b>1 450</b><span>Jami XP</span></div>
-    <div class="stat"><div class="icon">📚</div><b>248</b><span>So'zlar</span></div>
-  </section>
-
-  <section class="hero">
-    <span class="badge">🪜 STEP 2 • A2 DARAJA</span>
-    <h2>Eng kerakli<br>fe'llarni o'rgan</h2>
-    <p>achieve, improve, decide va yana 47 ta muhim fe'l</p>
-    <div class="progress"><i></i></div>
-    <div class="hero-row">
-      <span>32 / 50 so'z • 64%</span>
-      <button class="btn-white">Davom etish →</button>
-    </div>
-  </section>
-
-  <div class="search">
-    <span>🔍</span>
-    <span>So'z qidirish...</span>
-    <div class="filter">⚙️</div>
   </div>
-
-  <div class="chips">
-    <div class="chip active">Barchasi</div>
-    <div class="chip">🌱 A1</div>
-    <div class="chip">🚀 A2</div>
-    <div class="chip">🎯 B1</div>
-    <div class="chip">💎 B2</div>
-    <div class="chip">🏆 IELTS</div>
-  </div>
-
-  <div class="section-head">
-    <h3>Darajalar</h3>
-    <span>Barchasi ›</span>
-  </div>
-
-  <section class="categories">
-    <div class="cat">
-      <div class="cat-icon" style="background:rgba(34,197,94,.16)">🌱</div>
-      <h4>A1 Beginner</h4>
-      <p>450 ta so'z</p>
-      <div class="mini-progress"><i style="width:82%;background:#22C55E"></i></div>
-      <small>82% tugallandi</small>
-    </div>
-    <div class="cat">
-      <div class="cat-icon" style="background:rgba(0,184,255,.16)">🚀</div>
-      <h4>A2 Elementary</h4>
-      <p>600 ta so'z</p>
-      <div class="mini-progress"><i style="width:45%;background:#00B8FF"></i></div>
-      <small>45% tugallandi</small>
-    </div>
-    <div class="cat">
-      <div class="cat-icon" style="background:rgba(108,92,231,.22)">🎯</div>
-      <h4>B1 Intermediate</h4>
-      <p>800 ta so'z</p>
-      <div class="mini-progress"><i style="width:12%;background:#8E6BFF"></i></div>
-      <small>12% tugallandi</small>
-    </div>
-    <div class="cat">
-      <div class="cat-icon" style="background:rgba(255,138,0,.16)">🏆</div>
-      <h4>IELTS 7.0+</h4>
-      <p>1 200 ta so'z</p>
-      <div class="mini-progress"><i style="width:3%;background:#FF8A00"></i></div>
-      <small>Yangi to'plam</small>
-    </div>
-  </section>
-
-  <div class="section-head">
-    <h3>⭐ Kun so'zi</h3>
-    <span>Saqlanganlar ›</span>
-  </div>
-
-  <section class="word-day">
-    <div class="word-top">
-      <span class="tag">Noun • B2</span>
-      <button class="speaker">🔊</button>
-    </div>
-    <h2>serendipity</h2>
-    <div class="phonetic">/ˌser.ənˈdɪp.ə.ti/</div>
-    <div class="translation">kutilmagan omad, tasodifiy topilma</div>
-    <p class="example">
-      Finding this book was pure serendipity.<br>
-      Bu kitobni topishim sof tasodifiy omad edi.
-    </p>
-    <div class="word-actions">
-      <button class="btn btn-outline">🔖 Saqlash</button>
-      <button class="btn btn-main">✅ O'rgandim</button>
-    </div>
-  </section>
-
-  <div class="section-head">
-    <h3>🪜 O'rganish yo'li</h3>
-    <span>2 / 10 step</span>
-  </div>
-
-  <section class="path">
-    <div class="step">
-      <div class="node done">✓</div>
-      <div><h4>Step 1. Kundalik so'zlar</h4><p>50 / 50 so'z tugallandi</p></div>
-      <span class="xp">+250 XP</span>
-    </div>
-    <div class="step">
-      <div class="node current">2</div>
-      <div><h4>Step 2. Eng kerakli fe'llar</h4><p>32 / 50 so'z • Davom etmoqda</p></div>
-      <span class="xp">+250 XP</span>
-    </div>
-    <div class="step">
-      <div class="node">🔒</div>
-      <div><h4>Step 3. Sifatlar</h4><p>Oldingi stepni tugat</p></div>
-      <span class="xp">+300 XP</span>
-    </div>
-    <div class="step">
-      <div class="node">🔒</div>
-      <div><h4>Step 4. Phrasal Verbs</h4><p>50 ta ibora</p></div>
-      <span class="xp">+400 XP</span>
-    </div>
-  </section>
-
-  <div class="section-head">
-    <h3>Mashhur to'plamlar</h3>
-    <span>Barchasi ›</span>
-  </div>
-
-  <section>
-    <div class="collection">
-      <div class="collection-icon" style="background:rgba(0,184,255,.16)">✈️</div>
-      <div><h4>Travel English</h4><p>Sayohat uchun 200 so'z</p></div>
-      <div class="arrow">›</div>
-    </div>
-    <div class="collection">
-      <div class="collection-icon" style="background:rgba(108,92,231,.22)">💻</div>
-      <div><h4>IT English</h4><p>Dasturchilar uchun 300 so'z</p></div>
-      <div class="arrow">›</div>
-    </div>
-    <div class="collection">
-      <div class="collection-icon" style="background:rgba(255,61,119,.16)">💼</div>
-      <div><h4>Business English</h4><p>Ish va biznes uchun 250 so'z</p></div>
-      <div class="arrow">›</div>
-    </div>
-  </section>
 
   <nav class="bottom-nav">
-    <div class="nav-item active"><span>🏠</span>Asosiy</div>
-    <div class="nav-item"><span>📖</span>O'rganish</div>
+    <div class="nav-item"><span>🏠</span>Asosiy</div>
+    <div class="nav-item active"><span>🃏</span>Kartalar</div>
     <div class="nav-item"><span>🎯</span>Test</div>
     <div class="nav-item"><span>👤</span>Profil</div>
   </nav>
-
 </div>
+
 <script>
   const tg = window.Telegram?.WebApp;
   tg?.ready();
