@@ -1,226 +1,296 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Darslar yo'li</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Step by Step</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0B0E17;--card:#171B2A;--card2:#1E2438;--text:#fff;--muted:#9AA3B8;
+  --line:rgba(255,255,255,.08);--violet:#6C5CE7;--blue:#00B8FF;
+  --green:#22C55E;--orange:#FF8A00;--pink:#FF3D77;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#05070D;color:var(--text);display:flex;justify-content:center}
+.app{width:100%;max-width:430px;min-height:100dvh;padding:20px 18px 110px;background:radial-gradient(600px 320px at 85% -60px,rgba(108,92,231,.38),transparent 60%),radial-gradient(400px 260px at -80px 320px,rgba(0,184,255,.14),transparent 60%),var(--bg)}
 
-  body {
-    background: #000;
-    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-    overflow-x: hidden;
-  }
+/* HEADER */
+.header{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--blue));display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:0 12px 26px rgba(108,92,231,.45)}
+.header h1{font-size:19px;line-height:1.1}
+.header p{font-size:12.5px;color:var(--muted);margin-top:3px}
+.spacer{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:19px;position:relative}
+.icon-btn::after{content:"";position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--pink);border:2px solid var(--card)}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink));display:grid;place-items:center;font-weight:800;font-size:17px}
 
-  .path {
-    position: relative;
-    width: min(100%, 480px);
-    height: 100dvh;
-    min-height: 640px;
-    margin: 0 auto;
-    overflow: hidden;
-    background:
-      radial-gradient(560px 380px at 60% 68%, rgba(124, 77, 255, .16), transparent 62%),
-      radial-gradient(420px 320px at 25% 88%, rgba(74, 222, 128, .10), transparent 60%),
-      #040506;
-  }
+.greeting{margin:26px 2px 18px}
+.greeting h2{font-size:26px;line-height:1.25}
+.greeting p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.greeting b{color:#fff}
 
-  @media (min-width: 520px) {
-    .path { border-left: 1px solid #141414; border-right: 1px solid #141414; }
-  }
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px 12px;text-align:center}
+.stat .icon{font-size:21px}
+.stat b{display:block;font-size:17px;margin-top:6px}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
 
-  /* ===== Kub holatlari ===== */
-  .done {
-    --top: #b9f8d5; --top2: #8ff0bd;
-    --left: #7fe8b5; --right: #57d198;
-    --icon: #078a4b; --glow: rgba(74, 222, 128, .38);
-  }
-  .current {
-    --top: #c9b8ff; --top2: #a78bfa;
-    --left: #9d7bff; --right: #7c4dff;
-    --icon: #ffffff; --glow: rgba(139, 92, 246, .65);
-  }
-  .locked, .star {
-    --top: #f3eee5; --top2: #ddd5c7;
-    --left: #d9d2c5; --right: #c6bda9;
-    --icon: #5b5b5b; --glow: rgba(255, 255, 255, .14);
-  }
-  .star { --glow: rgba(255, 244, 214, .45); }
+/* HERO */
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:23px;background:linear-gradient(135deg,#6C5CE7,#8E6BFF 48%,#00B8FF);box-shadow:0 20px 38px rgba(108,92,231,.35)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero::before{width:200px;height:200px;right:-75px;top:-100px}
+.hero::after{width:110px;height:110px;right:55px;bottom:-75px}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.hero h2{font-size:26px;line-height:1.22;margin:15px 0 7px}
+.hero p{font-size:14px;opacity:.92;line-height:1.5}
+.progress{height:10px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden;margin:19px 0 9px}
+.progress i{display:block;height:100%;width:64%;background:#fff;border-radius:999px}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero-row span{font-size:13px;font-weight:800}
+.btn-white{background:#fff;color:#5B4BD6;border:none;border-radius:15px;padding:13px 18px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 20px rgba(0,0,0,.16)}
+.btn-white:active{transform:scale(.97)}
 
-  .level {
-    position: absolute;
-    width: clamp(118px, 34vw, 152px);
-    transform: translateX(-50%);
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .level:focus-visible {
-    outline: 2px solid #a78bfa;
-    outline-offset: 4px;
-    border-radius: 24px;
-  }
-  .level svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    filter: drop-shadow(0 20px 24px var(--glow));
-    transition: transform .18s ease;
-  }
-  .level:hover svg  { transform: translateY(-4px); }
-  .level:active svg { transform: translateY(5px) scale(.98); }
+/* SEARCH */
+.search{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px;color:var(--muted);font-size:15px}
+.search .filter{margin-left:auto;width:34px;height:34px;border-radius:11px;background:rgba(108,92,231,.2);display:grid;place-items:center;font-size:16px}
 
-  .current svg { animation: pulseGlow 1.8s ease-in-out infinite alternate; }
-  @keyframes pulseGlow {
-    from { filter: drop-shadow(0 16px 20px rgba(139, 92, 246, .45)); }
-    to   { filter: drop-shadow(0 22px 34px rgba(139, 92, 246, .80)); }
-  }
+/* CHIPS */
+.chips{display:flex;gap:9px;overflow-x:auto;padding:18px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:11px 17px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:700}
+.chip.active{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;border:none}
 
-  /* ===== BOSHLASH yozuvi ===== */
-  .tooltip {
-    position: absolute;
-    left: 50%;
-    bottom: 63%;
-    z-index: 2;
-    padding: 11px 24px 12px;
-    border-radius: 999px;
-    background: #363e47;
-    color: #fff;
-    font-size: clamp(17px, 5vw, 21px);
-    font-weight: 800;
-    letter-spacing: .4px;
-    white-space: nowrap;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, .55);
-    animation: bounce 1.5s ease-in-out infinite alternate;
-  }
-  .tooltip::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -7px;
-    width: 18px;
-    height: 18px;
-    background: #363e47;
-    border-radius: 0 0 4px 0;
-    transform: translateX(-50%) rotate(45deg);
-    z-index: -1;
-  }
-  @keyframes bounce {
-    from { transform: translate(-50%, 0); }
-    to   { transform: translate(-50%, -7px); }
-  }
+/* SECTIONS */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 14px}
+.section-head h3{font-size:18.5px}
+.section-head span{font-size:13.5px;font-weight:700;color:var(--blue)}
 
-  /* Qulflangan kub bosilsa silkinadi */
-  .shake { animation: shake .45s ease; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(-50%); }
-    25% { transform: translateX(calc(-50% - 5px)) rotate(-1.5deg); }
-    55% { transform: translateX(calc(-50% + 5px)) rotate(1.5deg); }
-    80% { transform: translateX(calc(-50% - 3px)); }
-  }
+/* CATEGORIES */
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:17px}
+.cat-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;margin-bottom:13px}
+.cat h4{font-size:16px}
+.cat p{font-size:12.5px;color:var(--muted);margin:5px 0 13px}
+.mini-progress{height:6px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden}
+.mini-progress i{display:block;height:100%;border-radius:999px}
+.cat small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* WORD OF DAY */
+.word-day{background:linear-gradient(160deg,#202742,#141927);border:1px solid var(--line);border-radius:28px;padding:22px}
+.word-top{display:flex;align-items:center;justify-content:space-between}
+.tag{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#B7AFFF;background:rgba(108,92,231,.2);padding:7px 11px;border-radius:999px}
+.speaker{width:48px;height:48px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--blue));font-size:20px;cursor:pointer;box-shadow:0 12px 24px rgba(108,92,231,.4)}
+.word-day h2{font-size:34px;margin:16px 0 4px}
+.phonetic{color:var(--muted);font-size:14.5px}
+.translation{font-size:18px;font-weight:800;margin-top:14px}
+.example{color:var(--muted);font-size:14px;line-height:1.6;margin-top:7px}
+.word-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:19px}
+.btn{border:none;border-radius:16px;padding:15px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.btn-outline{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff}
+.btn-main{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff}
+
+/* PATH */
+.path{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:8px 18px}
+.step{display:flex;align-items:center;gap:14px;padding:16px 0;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;left:22px;top:64px;bottom:-10px;width:2px;background:rgba(255,255,255,.1)}
+.node{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#262D45;color:var(--muted);z-index:1;font-size:15px}
+.node.done{background:var(--green);color:#fff}
+.node.current{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;box-shadow:0 0 0 7px rgba(108,92,231,.2)}
+.step h4{font-size:15.5px}
+.step p{font-size:13px;color:var(--muted);margin-top:3px}
+.xp{margin-left:auto;font-size:12.5px;font-weight:800;color:#FFB35C;background:rgba(255,138,0,.13);padding:7px 10px;border-radius:999px;white-space:nowrap}
+
+/* COLLECTIONS */
+.collection{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:11px}
+.collection-icon{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;font-size:24px}
+.collection h4{font-size:16px}
+.collection p{font-size:13px;color:var(--muted);margin-top:3px}
+.arrow{margin-left:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--muted);font-size:20px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:406px;background:rgba(23,27,42,.95);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:9px;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 20px 42px rgba(0,0,0,.5);z-index:50}
+.nav-item{text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;padding:8px 2px;border-radius:18px}
+.nav-item span{display:block;font-size:21px;margin-bottom:3px}
+.nav-item.active{background:rgba(108,92,231,.22);color:#C4BBFF}
 </style>
 </head>
 <body>
+<div class="app">
 
-<div class="path" id="path"></div>
+  <header class="header">
+    <div class="logo">S</div>
+    <div>
+      <h1>Step by Step</h1>
+      <p>English Words</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="icon-btn">🔔</div>
+    <div class="avatar">J</div>
+  </header>
 
+  <section class="greeting">
+    <h2>Salom, Jasur 👋</h2>
+    <p>Bugun <b>20 ta yangi so'z</b> o'rganishga tayyormisan?</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="icon">🔥</div><b>12 kun</b><span>Streak</span></div>
+    <div class="stat"><div class="icon">⭐</div><b>1 450</b><span>Jami XP</span></div>
+    <div class="stat"><div class="icon">📚</div><b>248</b><span>So'zlar</span></div>
+  </section>
+
+  <section class="hero">
+    <span class="badge">🪜 STEP 2 • A2 DARAJA</span>
+    <h2>Eng kerakli<br>fe'llarni o'rgan</h2>
+    <p>achieve, improve, decide va yana 47 ta muhim fe'l</p>
+    <div class="progress"><i></i></div>
+    <div class="hero-row">
+      <span>32 / 50 so'z • 64%</span>
+      <button class="btn-white">Davom etish →</button>
+    </div>
+  </section>
+
+  <div class="search">
+    <span>🔍</span>
+    <span>So'z qidirish...</span>
+    <div class="filter">⚙️</div>
+  </div>
+
+  <div class="chips">
+    <div class="chip active">Barchasi</div>
+    <div class="chip">🌱 A1</div>
+    <div class="chip">🚀 A2</div>
+    <div class="chip">🎯 B1</div>
+    <div class="chip">💎 B2</div>
+    <div class="chip">🏆 IELTS</div>
+  </div>
+
+  <div class="section-head">
+    <h3>Darajalar</h3>
+    <span>Barchasi ›</span>
+  </div>
+
+  <section class="categories">
+    <div class="cat">
+      <div class="cat-icon" style="background:rgba(34,197,94,.16)">🌱</div>
+      <h4>A1 Beginner</h4>
+      <p>450 ta so'z</p>
+      <div class="mini-progress"><i style="width:82%;background:#22C55E"></i></div>
+      <small>82% tugallandi</small>
+    </div>
+    <div class="cat">
+      <div class="cat-icon" style="background:rgba(0,184,255,.16)">🚀</div>
+      <h4>A2 Elementary</h4>
+      <p>600 ta so'z</p>
+      <div class="mini-progress"><i style="width:45%;background:#00B8FF"></i></div>
+      <small>45% tugallandi</small>
+    </div>
+    <div class="cat">
+      <div class="cat-icon" style="background:rgba(108,92,231,.22)">🎯</div>
+      <h4>B1 Intermediate</h4>
+      <p>800 ta so'z</p>
+      <div class="mini-progress"><i style="width:12%;background:#8E6BFF"></i></div>
+      <small>12% tugallandi</small>
+    </div>
+    <div class="cat">
+      <div class="cat-icon" style="background:rgba(255,138,0,.16)">🏆</div>
+      <h4>IELTS 7.0+</h4>
+      <p>1 200 ta so'z</p>
+      <div class="mini-progress"><i style="width:3%;background:#FF8A00"></i></div>
+      <small>Yangi to'plam</small>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h3>⭐ Kun so'zi</h3>
+    <span>Saqlanganlar ›</span>
+  </div>
+
+  <section class="word-day">
+    <div class="word-top">
+      <span class="tag">Noun • B2</span>
+      <button class="speaker">🔊</button>
+    </div>
+    <h2>serendipity</h2>
+    <div class="phonetic">/ˌser.ənˈdɪp.ə.ti/</div>
+    <div class="translation">kutilmagan omad, tasodifiy topilma</div>
+    <p class="example">
+      Finding this book was pure serendipity.<br>
+      Bu kitobni topishim sof tasodifiy omad edi.
+    </p>
+    <div class="word-actions">
+      <button class="btn btn-outline">🔖 Saqlash</button>
+      <button class="btn btn-main">✅ O'rgandim</button>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h3>🪜 O'rganish yo'li</h3>
+    <span>2 / 10 step</span>
+  </div>
+
+  <section class="path">
+    <div class="step">
+      <div class="node done">✓</div>
+      <div><h4>Step 1. Kundalik so'zlar</h4><p>50 / 50 so'z tugallandi</p></div>
+      <span class="xp">+250 XP</span>
+    </div>
+    <div class="step">
+      <div class="node current">2</div>
+      <div><h4>Step 2. Eng kerakli fe'llar</h4><p>32 / 50 so'z • Davom etmoqda</p></div>
+      <span class="xp">+250 XP</span>
+    </div>
+    <div class="step">
+      <div class="node">🔒</div>
+      <div><h4>Step 3. Sifatlar</h4><p>Oldingi stepni tugat</p></div>
+      <span class="xp">+300 XP</span>
+    </div>
+    <div class="step">
+      <div class="node">🔒</div>
+      <div><h4>Step 4. Phrasal Verbs</h4><p>50 ta ibora</p></div>
+      <span class="xp">+400 XP</span>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h3>Mashhur to'plamlar</h3>
+    <span>Barchasi ›</span>
+  </div>
+
+  <section>
+    <div class="collection">
+      <div class="collection-icon" style="background:rgba(0,184,255,.16)">✈️</div>
+      <div><h4>Travel English</h4><p>Sayohat uchun 200 so'z</p></div>
+      <div class="arrow">›</div>
+    </div>
+    <div class="collection">
+      <div class="collection-icon" style="background:rgba(108,92,231,.22)">💻</div>
+      <div><h4>IT English</h4><p>Dasturchilar uchun 300 so'z</p></div>
+      <div class="arrow">›</div>
+    </div>
+    <div class="collection">
+      <div class="collection-icon" style="background:rgba(255,61,119,.16)">💼</div>
+      <div><h4>Business English</h4><p>Ish va biznes uchun 250 so'z</p></div>
+      <div class="arrow">›</div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active"><span>🏠</span>Asosiy</div>
+    <div class="nav-item"><span>📖</span>O'rganish</div>
+    <div class="nav-item"><span>🎯</span>Test</div>
+    <div class="nav-item"><span>👤</span>Profil</div>
+  </nav>
+
+</div>
 <script>
-  // Pastdan yuqoriga: holat, chapdan %, pastdan %
-  const levels = [
-    { type: 'done',    x: 19,   y: 2,    label: '1-dars tugallangan' },
-    { type: 'done',    x: 39.5, y: 13.5, label: '2-dars tugallangan' },
-    { type: 'current', x: 60,   y: 25,   label: '3-darsni boshlash' },
-    { type: 'locked',  x: 80.5, y: 36.5, label: '4-dars qulflangan' },
-    { type: 'locked',  x: 60,   y: 48,   label: '5-dars qulflangan' },
-    { type: 'locked',  x: 39.5, y: 59.5, label: '6-dars qulflangan' },
-    { type: 'star',    x: 19,   y: 71,   label: 'Yakuniy bosqich' }
-  ];
-
-  function cubeSVG(type, i) {
-    const check = `
-      <g transform="translate(80 41) matrix(0.7 0.35 -0.7 0.35 0 0)">
-        <path d="M-14 1 L-5 11 L15 -13" fill="none" stroke="var(--icon)"
-              stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>`;
-
-    const lock = `
-      <g transform="translate(80 41) matrix(0.7 0.35 -0.7 0.35 0 0)">
-        <path d="M-8 -1 V-8 a8 8 0 0 1 16 0 V-1" fill="none"
-              stroke="var(--icon)" stroke-width="5" stroke-linecap="round"/>
-        <rect x="-13" y="-2" width="26" height="21" rx="5" fill="var(--icon)"/>
-        <circle cx="0" cy="7" r="3.2" fill="#e8e2d6"/>
-        <rect x="-1.5" y="7" width="3" height="6" rx="1.5" fill="#e8e2d6"/>
-      </g>`;
-
-    const icon = type === 'done' ? check : type === 'locked' ? lock : '';
-
-    const topInner = type === 'star'
-      ? `<polygon points="80,16 128,41 80,66 32,41" fill="url(#hole-${i})"
-                  stroke="rgba(0,0,0,.08)" stroke-width="2" stroke-linejoin="round"/>
-         <ellipse cx="80" cy="41" rx="34" ry="16" fill="#fff" opacity=".55"
-                  filter="url(#blur-${i})"/>`
-      : `<polygon points="80,15 132,41 80,67 28,41" fill="rgba(255,255,255,.20)"
-                  stroke="rgba(0,0,0,.06)" stroke-width="2" stroke-linejoin="round"/>`;
-
-    const starPoints = '80,-16 88,1 106,2 92,14 97,32 80,22 63,32 68,14 54,2 72,1';
-    const star = type === 'star'
-      ? `<polygon points="${starPoints}" transform="translate(0 6)" fill="#cbbfa9"
-                  stroke-linejoin="round"/>
-         <polygon points="${starPoints}" fill="#fffaf0"
-                  stroke="rgba(0,0,0,.05)" stroke-linejoin="round"/>`
-      : '[STRIPPED 1654 bytes]ng tomon -->
-      <path d="M85.4 73.3 L137.5 47.3 Q150 41 150 51 L150 115 Q150 125 141.1 129.5
-               L88.9 155.5 Q80 160 80 150 L80 82 Q80 76 85.4 73.3 Z"
-            fill="url(#right-${i})"/>
-
-      <!-- yon panellar -->
-      <polygon points="23,59 69,82 69,132 23,109" fill="rgba(255,255,255,.10)"
-               stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linejoin="round"/>
-      <polygon points="91,82 137,59 137,109 91,132" fill="rgba(255,255,255,.08)"
-               stroke="rgba(255,255,255,.15)" stroke-width="2" stroke-linejoin="round"/>
-
-      <!-- ustki tomon -->
-      <path d="M67.5 12.3 Q80 6 92.5 12.3 L137.5 34.7 Q150 41 137.5 47.3
-               L85.4 73.3 Q80 76 74.6 73.3 L22.5 47.3 Q10 41 22.5 34.7 Z"
-            fill="url(#top-${i})"/>
-
-      ${topInner}
-      ${icon}
-      ${star}
-    </svg>`;
-  }
-
-  const path = document.getElementById('path');
-
-  levels.forEach((level, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'level ' + level.type;
-    btn.style.left = level.x + '%';
-    btn.style.bottom = level.y + '%';
-    btn.style.zIndex = 10 - i;
-    btn.setAttribute('aria-label', level.label);
-    btn.innerHTML =
-      (level.type === 'current' ? '<span class="tooltip">BOSHLASH</span>' : '') +
-      cubeSVG(level.type, i);
-
-    btn.addEventListener('click', () => {
-      if (level.type === 'locked') {
-        btn.classList.remove('shake');
-        void btn.offsetWidth;
-        btn.classList.add('shake');
-      }
-      if (level.type === 'current') {
-        console.log('BOSHLASH bosildi');
-        // Bu yerga dars sahifasiga o'tishni yozing
-      }
-    });
-
-    path.appendChild(btn);
-  });
+  const tg = window.Telegram?.WebApp;
+  tg?.ready();
+  tg?.expand();
 </script>
 </body>
 </html>
