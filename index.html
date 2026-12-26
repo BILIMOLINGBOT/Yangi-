@@ -1,244 +1,230 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat Ilovasi</title>
-    <!-- Tailwind CSS ulash -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Social Media Feed</title>
+    
+    <!-- Telegram Web App SDK qo'shildi -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #000000;
-            color: #ffffff;
-            margin: 0;
-            overflow: hidden; /* Sahifa umuman skroll bo'lmasligi uchun */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--tg-theme-bg-color, #000000); /* Telegram mavzusiga moslashuvchanlik */
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
         }
-        /* Scrollbar dizayni */
         ::-webkit-scrollbar {
-            width: 5px;
+            width: 4px;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
             background: #3f3f46;
-            border-radius: 10px;
+            border-radius: 4px;
         }
-        /* Xabar pufakchalari animatsiyasi */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* iOS safe area support */
+        .safe-top {
+            padding-top: env(safe-area-inset-top);
         }
-        .message-anim {
-            animation: fadeIn 0.2s ease-out forwards;
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        /* Smooth iOS-like tap feedback */
+        .nav-btn {
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .nav-btn:active {
+            transform: scale(0.85);
+            opacity: 0.7;
+        }
+        /* Hide scrollbar for a cleaner mobile look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
         }
     </style>
 </head>
-<body class="flex h-screen w-full bg-zinc-950">
+<body class="text-white antialiased flex justify-center min-h-screen selection:bg-zinc-800">
 
-    <!-- CHAP TOMON: Sidebar (Logotip, Qidiruv, Chatlar) -->
-    <div class="w-full max-w-[350px] border-r border-zinc-800 bg-black flex flex-col h-full flex-shrink-0">
+    <!-- Increased pb-28 to ensure the last post is not hidden behind the floating nav -->
+    <div class="w-full max-w-lg border-x border-zinc-900 min-h-screen flex flex-col relative bg-black pb-28 no-scrollbar">
         
-        <!-- Logotip "L" -->
-        <div class="px-6 py-5 border-b border-zinc-900">
-            <h1 class="font-serif font-black text-4xl italic tracking-tighter cursor-pointer">L</h1>
-        </div>
-
-        <!-- Qidiruv (Input) -->
-        <div class="p-4">
-            <div class="relative">
-                <svg class="absolute left-3 top-2.5 w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        <!-- Header with iOS safe area top -->
+        <header class="sticky top-0 z-50 bg-black/80 backdrop-blur-xl border-b border-zinc-900 flex justify-between items-center px-4 py-3 safe-top">
+            <div class="text-white font-serif font-black text-3xl italic tracking-tighter cursor-pointer select-none">L</div>
+            <button class="text-zinc-100 hover:text-white transition-colors p-2 rounded-full hover:bg-zinc-900 active:scale-95">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" placeholder="Qidiruv..." class="w-full bg-zinc-900 text-white text-sm rounded-full pl-10 pr-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-zinc-700 transition-shadow">
-            </div>
-        </div>
-
-        <!-- Chatlar bo'limi nomi -->
-        <div class="px-5 pb-2 text-zinc-400 font-semibold text-sm">
-            Xabar
-        </div>
-
-        <!-- 3 ta Chat ro'yxati -->
-        <div class="flex-1 overflow-y-auto" id="chat-list">
-            <!-- Chat 1 -->
-            <div class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-zinc-900 transition-colors bg-zinc-900" onclick="openChat(1, this)">
-                <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&auto=format&fit=crop&q=80" alt="Ali" class="w-12 h-12 rounded-full object-cover">
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <h3 class="font-semibold text-[15px] truncate">Ali Valiyev</h3>
-                        <span class="text-xs text-zinc-500">10:42</span>
-                    </div>
-                    <p class="text-sm text-zinc-400 truncate" id="last-msg-1">Qachon ko'rishamiz?</p>
-                </div>
-            </div>
-
-            <!-- Chat 2 -->
-            <div class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-zinc-900 transition-colors" onclick="openChat(2, this)">
-                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80" alt="Malika" class="w-12 h-12 rounded-full object-cover">
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <h3 class="font-semibold text-[15px] truncate">Malika</h3>
-                        <span class="text-xs text-zinc-500">Kecha</span>
-                    </div>
-                    <p class="text-sm text-zinc-400 truncate" id="last-msg-2">Yangi dizaynni yubordim</p>
-                </div>
-            </div>
-
-            <!-- Chat 3 -->
-            <div class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-zinc-900 transition-colors" onclick="openChat(3, this)">
-                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80" alt="Sardor" class="w-12 h-12 rounded-full object-cover">
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <h3 class="font-semibold text-[15px] truncate">Sardor Aka</h3>
-                        <span class="text-xs text-zinc-500">Du</span>
-                    </div>
-                    <p class="text-sm text-zinc-400 truncate" id="last-msg-3">Loyiha zo'r chiqibdi, rahmat!</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- O'NG TOMON: Chat Oynasi -->
-    <div class="flex-1 flex flex-col h-full bg-zinc-950 relative">
-        
-        <!-- Chat Header -->
-        <div class="px-6 py-4 border-b border-zinc-900 bg-black/80 backdrop-blur flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <img id="active-chat-img" src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
-                <div>
-                    <h2 id="active-chat-name" class="font-semibold text-base">Ali Valiyev</h2>
-                    <p class="text-xs text-green-500">Onlayn</p>
-                </div>
-            </div>
-            <button class="text-zinc-400 hover:text-white">
-                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
             </button>
-        </div>
+        </header>
 
-        <!-- Chat Xabarlari chiqadigan joy -->
-        <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-4" id="messages-container">
-            <!-- Xabarlar JS orqali shu yerga qo'shiladi -->
-        </div>
-
-        <!-- Xabar yozish (Input) -->
-        <div class="p-4 bg-black border-t border-zinc-900">
-            <form id="message-form" class="flex gap-2 items-end max-w-4xl mx-auto">
-                <button type="button" class="p-3 text-zinc-400 hover:text-white transition-colors">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        <!-- Post 1: zzz -->
+        <article class="flex flex-col border-b border-zinc-900 pb-3">
+            <div class="flex items-center justify-between px-4 py-3">
+                <div class="flex items-center gap-3 group">
+                    <a href="profil.html" class="shrink-0 block">
+                        <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=150&auto=format&fit=crop&q=80" alt="zzz" class="w-9 h-9 rounded-full object-cover border border-zinc-800 hover:opacity-80 transition-opacity">
+                    </a>
+                    <div class="flex items-center gap-2 cursor-pointer">
+                        <a href="profil.html" class="font-semibold text-[15px] hover:underline">zzz</a>
+                        <span class="text-zinc-500 text-[14px]">Aug 10</span>
+                    </div>
+                </div>
+                <button class="text-zinc-500 hover:text-zinc-300 transition-colors p-1.5 rounded-full hover:bg-zinc-900 active:scale-95">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <circle cx="19" cy="12" r="1"></circle>
+                        <circle cx="5" cy="12" r="1"></circle>
+                    </svg>
                 </button>
-                <div class="flex-1 bg-zinc-900 rounded-2xl flex items-center pr-2">
-                    <input type="text" id="message-input" autocomplete="off" placeholder="Xabar yozing..." class="w-full bg-transparent text-white px-4 py-3 focus:outline-none">
-                    <button type="button" class="p-2 text-zinc-400 hover:text-white transition-colors">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 21a2.5 2.5 0 0 0 5-5V5a2 2 0 0 0-4 0v11"></path><path d="M10 21a2.5 2.5 0 0 0 5-5V5a2 2 0 0 0-4 0v11"></path></svg>
+            </div>
+
+            <div class="w-full bg-zinc-950 relative">
+                <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000&auto=format&fit=crop&q=80" alt="Phones" class="w-full h-auto max-h-[600px] object-cover">
+            </div>
+
+            <div class="flex justify-between items-center px-4 pt-4 pb-2">
+                <div class="flex items-center gap-5 text-white">
+                    <button class="hover:text-zinc-400 transition-colors group active:scale-90">
+                        <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                    <button class="hover:text-zinc-400 transition-colors group active:scale-90">
+                        <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="-scale-x-100">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                    </button>
+                    <button class="hover:text-zinc-400 transition-colors group active:scale-90 pl-0.5">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                    <button class="hover:text-zinc-400 transition-colors group active:scale-90 pl-0.5">
+                        <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="17 1 21 5 17 9"></polyline>
+                            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                            <polyline points="7 23 3 19 7 15"></polyline>
+                            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                        </svg>
                     </button>
                 </div>
-                <button type="submit" class="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors">
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <button class="text-white hover:text-zinc-400 transition-colors group active:scale-90">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
                 </button>
-            </form>
-        </div>
-        
+            </div>
+
+            <div class="px-4 pb-2">
+                <span class="font-semibold text-[15px] cursor-pointer hover:underline">8,932 likes</span>
+            </div>
+        </article>
+
+        <!-- Qolgan postlar (Alex M, Mia K) shu yerda qoladi... Men uzun bo'lmasligi uchun birinchisini qoldirdim, o'zingiznikini qo'shib olishingiz mumkin -->
+        <!-- Post 2: Alex M -->
+        <article class="flex flex-col border-b border-zinc-900 pb-3">
+            <div class="flex items-center justify-between px-4 py-3">
+                <div class="flex items-center gap-3 group">
+                    <a href="profil.html" class="shrink-0 block">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Alex" class="w-9 h-9 rounded-full object-cover border border-zinc-800 hover:opacity-80 transition-opacity">
+                    </a>
+                    <div class="flex items-center gap-2 cursor-pointer">
+                        <a href="profil.html" class="font-semibold text-[15px] hover:underline">Alex M</a>
+                        <span class="text-zinc-500 text-[14px]">Sep 02</span>
+                    </div>
+                </div>
+                <button class="text-zinc-500 hover:text-zinc-300 transition-colors p-1.5 rounded-full hover:bg-zinc-900 active:scale-95">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <circle cx="19" cy="12" r="1"></circle>
+                        <circle cx="5" cy="12" r="1"></circle>
+                    </svg>
+                </button>
+            </div>
+            <div class="w-full bg-zinc-950 relative">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000&auto=format&fit=crop&q=80" alt="Forest" class="w-full h-auto max-h-[600px] object-cover">
+            </div>
+        </article>
+
     </div>
 
-    <!-- JAVASCRIPT: Xabarlarni boshqarish -->
+    <!-- Floating "Island" Bottom Navigation -->
+    <nav class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-zinc-900/90 backdrop-blur-xl border border-zinc-700/50 rounded-[2rem] z-50 shadow-[0_10px_40px_rgba(0,0,0,0.8)] pb-safe">
+        <div class="flex justify-around items-center px-2 py-3">
+            
+            <button class="nav-btn flex flex-col items-center gap-1 text-white px-3 sm:px-4">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span class="text-[10px] font-semibold tracking-wide">Uy</span>
+            </button>
+
+            <button class="nav-btn flex flex-col items-center gap-1 text-zinc-400 hover:text-white px-3 sm:px-4">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <line x1="2" y1="8" x2="22" y2="8"></line>
+                    <line x1="2" y1="16" x2="22" y2="16"></line>
+                    <line x1="8" y1="2" x2="8" y2="8"></line>
+                    <line x1="16" y1="2" x2="16" y2="8"></line>
+                    <polygon points="10 12 15 14.5 10 17 10 12" fill="currentColor"></polygon>
+                </svg>
+                <span class="text-[10px] font-medium tracking-wide">Reels</span>
+            </button>
+
+            <button class="nav-btn flex flex-col items-center gap-1 text-zinc-400 hover:text-white px-3 sm:px-4 relative">
+                <div class="relative">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="-scale-x-100">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                    <span class="absolute -top-1.5 -right-2 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] flex items-center justify-center font-bold ring-2 ring-zinc-900">3</span>
+                </div>
+                <span class="text-[10px] font-medium tracking-wide">Xabar</span>
+            </button>
+
+            <a href="profil.html" class="nav-btn flex flex-col items-center gap-1 px-3 sm:px-4 text-zinc-400 hover:text-white">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80" alt="Profile" class="w-6 h-6 rounded-full object-cover ring-2 ring-transparent">
+                <span class="text-[10px] font-medium tracking-wide">Profil</span>
+            </a>
+            
+        </div>
+    </nav>
+
+    <!-- TELEGRAM MINI APP FULLSCREEN SCRIPT -->
     <script>
-        // Chatlar ma'lumotlar bazasi (Sobiq xabarlar bilan)
-        const chatsData = {
-            1: {
-                name: "Ali Valiyev",
-                img: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&auto=format&fit=crop&q=80",
-                messages: [
-                    { type: 'received', text: 'Salom!', time: '10:40' },
-                    { type: 'received', text: 'Qachon ko\'rishamiz?', time: '10:42' }
-                ]
-            },
-            2: {
-                name: "Malika",
-                img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80",
-                messages: [
-                    { type: 'received', text: 'Yangi dizaynni yubordim', time: 'Kecha' }
-                ]
-            },
-            3: {
-                name: "Sardor Aka",
-                img: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80",
-                messages: [
-                    { type: 'received', text: 'Loyiha zo\'r chiqibdi, rahmat!', time: 'Dushanba' }
-                ]
-            }
-        };
-
-        let currentChatId = 1; // Boshlang'ich ochilgan chat
-        const messagesContainer = document.getElementById('messages-container');
-        const messageForm = document.getElementById('message-form');
-        const messageInput = document.getElementById('message-input');
-
-        // Vaqtni olish uchun yordamchi funksiya
-        function getCurrentTime() {
-            const now = new Date();
-            return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-        }
-
-        // Xabarni ekranga chizuvchi funksiya
-        function renderMessage(msg) {
-            const div = document.createElement('div');
-            div.className = `max-w-[70%] rounded-2xl px-4 py-2 message-anim ${msg.type === 'sent' ? 'bg-blue-600 text-white self-end rounded-br-sm' : 'bg-zinc-800 text-zinc-100 self-start rounded-bl-sm'}`;
-            div.innerHTML = `
-                <p class="text-[15px] leading-relaxed">${msg.text}</p>
-                <span class="text-[10px] ${msg.type === 'sent' ? 'text-blue-200' : 'text-zinc-500'} block text-right mt-1">${msg.time}</span>
-            `;
-            messagesContainer.appendChild(div);
-            // Skrollni doim eng pastga tushirish
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        }
-
-        // Chatni ochish funksiyasi
-        function openChat(id, element) {
-            currentChatId = id;
-            
-            // Chap paneldagi aktiv fonni almashtirish
-            document.querySelectorAll('#chat-list > div').forEach(el => el.classList.remove('bg-zinc-900'));
-            if(element) element.classList.add('bg-zinc-900');
-
-            // Header ma'lumotlarini o'zgartirish
-            document.getElementById('active-chat-name').innerText = chatsData[id].name;
-            document.getElementById('active-chat-img').src = chatsData[id].img;
-
-            // Xabarlar oynasini tozalash va yangi xabarlarni yuklash
-            messagesContainer.innerHTML = '';
-            chatsData[id].messages.forEach(msg => renderMessage(msg));
-            
-            messageInput.focus();
-        }
-
-        // Yangi xabar yuborish
-        messageForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const text = messageInput.value.trim();
-            
-            if(text) {
-                const newMsg = { type: 'sent', text: text, time: getCurrentTime() };
+        document.addEventListener("DOMContentLoaded", function() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
                 
-                // Ma'lumotlar bazasiga saqlash
-                chatsData[currentChatId].messages.push(newMsg);
+                // Telegramga ilova yuklanganligini xabar berish
+                tg.ready();
                 
-                // Ekranga chiqarish
-                renderMessage(newMsg);
+                // Ilovani balandlik bo'yicha to'liq ekranga yoyish
+                tg.expand();
                 
-                // Chap paneldagi oxirgi xabar matnini yangilash
-                document.getElementById(`last-msg-${currentChatId}`).innerText = text;
-                document.getElementById(`last-msg-${currentChatId}`).classList.add('text-white');
+                // Yangi API versiyalarida to'liq ekran (Fullscreen) rejimi (header va qirralarni ham yopib tashlaydi)
+                if (tg.requestFullscreen) {
+                    tg.requestFullscreen();
+                }
 
-                // Inputni tozalash
-                messageInput.value = '';
+                // Telegram boshqaruv paneli rangini sizning dizayningizga moslashtirish
+                tg.setHeaderColor('#000000');
+                tg.setBackgroundColor('#000000');
             }
         });
-
-        // Ilova ishga tushganda 1-chatni yuklash
-        openChat(1, document.querySelector('#chat-list > div'));
-
     </script>
 </body>
 </html>
