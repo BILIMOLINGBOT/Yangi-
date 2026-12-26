@@ -7,40 +7,53 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>U</title>
 
-    <!-- Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --app-bg: #000000;
+            --app-surface: #0a0a0a;
+            --app-border: #1f1f23;
+            --app-text: #f4f4f5;
+            --app-muted: #71717a;
+            --app-accent: #ffffff;
+            --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
+            --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+        }
+
+        html {
+            background-color: var(--app-bg);
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--tg-theme-bg-color, #000000);
+            background-color: var(--app-bg);
+            color: var(--app-text);
             -webkit-font-smoothing: antialiased;
             -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
         }
-        ::-webkit-scrollbar {
-            width: 4px;
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #3f3f46;
-            border-radius: 4px;
-        }
+
         .safe-top {
-            padding-top: max(0.75rem, env(safe-area-inset-top));
+            padding-top: calc(0.75rem + var(--safe-top));
         }
+
         .safe-bottom {
-            padding-bottom: env(safe-area-inset-bottom);
+            padding-bottom: calc(0.75rem + var(--safe-bottom));
         }
-        .nav-btn {
-            transition: transform 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+
+        .nav-bar-pos {
+            bottom: calc(12px + var(--safe-bottom));
         }
-        .nav-btn:active {
-            transform: scale(0.88);
-            opacity: 0.75;
+
+        .fab-pos {
+            bottom: calc(82px + var(--safe-bottom));
         }
+
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -49,577 +62,2250 @@
             scrollbar-width: none;
         }
 
-        /* Bottom Sheet silliq animatsiyasi */
-        #sheetBackdrop {
-            transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+        .tap {
+            transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
         }
-        #sheetPanel {
-            transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+        .tap:active {
+            transform: scale(0.92);
+            opacity: 0.78;
+        }
+
+        /* Bottom Sheet animatsiyalari */
+        .sheet-backdrop {
+            transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .sheet-panel {
+            transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
             will-change: transform;
         }
 
-        /* Yangi post lentaga chiqish animatsiyasi */
-        @keyframes postFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Skeleton loading */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
         }
-        .post-enter {
-            animation: postFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .skeleton {
+            background: linear-gradient(90deg, #121215 25%, #1c1c21 50%, #121215 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.35s ease-in-out infinite;
         }
 
-        /* Bo'sh matn bilan yuborishga urinilganda silkinish */
+        /* Yangi post chiqishi va validatsiya silkinishi */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-slide {
+            animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-5px); }
-            40%, 80% { transform: translateX(5px); }
+            25%, 75% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
         }
         .shake {
-            animation: shake 0.3s ease;
+            animation: shake 0.28s ease;
+        }
+
+        @keyframes highlightPulse {
+            0% { background-color: rgba(255, 255, 255, 0.12); }
+            100% { background-color: transparent; }
+        }
+        .comment-highlight {
+            animation: highlightPulse 2s ease forwards;
+        }
+
+        /* Reply bog'lovchi chiziq */
+        .thread-children {
+            margin-left: 1.125rem;
+            padding-left: 0.9rem;
+            border-left: 1.5px solid #27272a;
         }
     </style>
 </head>
-<body class="text-white antialiased flex justify-center min-h-screen selection:bg-zinc-800">
+<body class="bg-black text-zinc-100 flex justify-center min-h-screen selection:bg-zinc-800">
 
-    <!-- Asosiy konteyner -->
-    <div class="w-full max-w-lg border-x border-zinc-900 min-h-screen flex flex-col relative bg-black pb-36 no-scrollbar">
+    <!-- Asosiy mobil konteyner -->
+    <div class="w-full max-w-lg min-h-screen border-x border-zinc-900 bg-black flex flex-col relative">
 
-        <!-- Sarlavha: U -->
-        <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-zinc-900 flex justify-between items-center px-4 pb-3 safe-top">
-            <h1 class="text-white font-serif font-black text-3xl italic tracking-tighter cursor-pointer select-none">U</h1>
+        <!-- Avtorizatsiya holati qatlami -->
+        <div id="authOverlay" class="hidden fixed inset-0 z-[70] bg-black flex items-center justify-center px-6">
+            <div class="w-full max-w-xs text-center flex flex-col items-center gap-4">
+                <div class="font-serif font-black text-5xl italic tracking-tighter text-white select-none">U</div>
+                <div id="authSpinner" class="w-6 h-6 border-2 border-zinc-700 border-t-white rounded-full animate-spin"></div>
+                <p id="authMessage" class="text-sm text-zinc-400">Telegram orqali tekshirilmoqda...</p>
+                <button id="authRetryBtn" type="button" class="hidden px-5 py-2.5 rounded-full bg-white text-black text-sm font-semibold tap">
+                    Qayta urinish
+                </button>
+            </div>
+        </div>
+
+        <!-- Asosiy Header (Home / Search) -->
+        <header id="mainHeader" class="sticky top-0 z-30 bg-black/75 backdrop-blur-xl border-b border-zinc-900 px-4 pb-3 safe-top flex items-center justify-between">
+            <h1 id="headerBrand" class="font-serif font-black text-3xl italic tracking-tighter text-white select-none cursor-pointer">U</h1>
+            <span id="connectionDot" title="Server holati" class="w-2 h-2 rounded-full bg-zinc-700 transition-colors"></span>
         </header>
 
-        <!-- Postlar lentasi -->
-        <main id="feed" class="flex-1 flex flex-col">
-            <!-- Bo'sh holat (postlar yo'q bo'lganda ko'rinadi) -->
-            <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center px-6 py-24 text-zinc-500">
-                <div class="w-14 h-14 rounded-full bg-zinc-900/80 border border-zinc-800 flex items-center justify-center mb-4">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400">
-                        <path d="M12 20h9"></path>
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                    </svg>
-                </div>
-                <p class="text-zinc-300 font-medium text-[15px] mb-1">Hozircha postlar yo‘q</p>
-                <p class="text-zinc-500 text-sm">Yangi post yozish uchun pastdagi “+” tugmasini bosing</p>
+        <!-- Post Detail Header -->
+        <header id="detailHeader" class="hidden sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-zinc-900 px-3 pb-3 safe-top flex items-center gap-3">
+            <button id="detailBackBtn" type="button" aria-label="Orqaga" class="p-2 rounded-full hover:bg-zinc-900 text-zinc-100 tap">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+            <h2 class="text-[17px] font-semibold text-white">Post</h2>
+        </header>
+
+        <!-- 1. HOME VIEW (Lenta) -->
+        <main id="homeView" class="flex-1 flex flex-col pb-36">
+            <!-- Yangi postlar bildirishnoma tugmasi (scroll buzilmasligi uchun) -->
+            <div id="newPostsBannerWrap" class="hidden sticky z-20 flex justify-center pt-2 pointer-events-none" style="top: calc(60px + var(--safe-top));">
+                <button id="newPostsBanner" type="button" class="pointer-events-auto px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold shadow-lg tap flex items-center gap-1.5">
+                    <span>↑</span>
+                    <span id="newPostsText">Yangi postlar</span>
+                </button>
             </div>
+
+            <!-- Skeleton loader -->
+            <div id="feedSkeleton" class="flex flex-col divide-y divide-zinc-900">
+                <div class="px-4 py-4 flex gap-3"><div class="w-10 h-10 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2.5"><div class="h-3.5 w-36 rounded skeleton"></div><div class="h-3.5 w-full rounded skeleton"></div><div class="h-3.5 w-4/5 rounded skeleton"></div><div class="h-3 w-44 rounded skeleton mt-2"></div></div></div>
+                <div class="px-4 py-4 flex gap-3"><div class="w-10 h-10 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2.5"><div class="h-3.5 w-28 rounded skeleton"></div><div class="h-3.5 w-full rounded skeleton"></div><div class="h-3.5 w-2/3 rounded skeleton"></div><div class="h-3 w-40 rounded skeleton mt-2"></div></div></div>
+                <div class="px-4 py-4 flex gap-3"><div class="w-10 h-10 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2.5"><div class="h-3.5 w-32 rounded skeleton"></div><div class="h-3.5 w-11/12 rounded skeleton"></div><div class="h-3.5 w-1/2 rounded skeleton"></div><div class="h-3 w-48 rounded skeleton mt-2"></div></div></div>
+            </div>
+
+            <!-- Postlar ro'yxati -->
+            <div id="feedList" class="flex flex-col divide-y divide-zinc-900"></div>
+
+            <!-- Bo'sh holat -->
+            <div id="feedEmpty" class="hidden flex-1 flex flex-col items-center justify-center text-center px-6 py-24">
+                <p class="text-zinc-200 font-medium text-[15px] mb-1">Hozircha postlar yo‘q</p>
+                <p class="text-zinc-500 text-sm">Birinchi postni yozish uchun “Post” tugmasini bosing.</p>
+            </div>
+
+            <!-- Xatolik holati -->
+            <div id="feedError" class="hidden px-6 py-12 text-center flex flex-col items-center gap-3">
+                <p id="feedErrorText" class="text-sm text-zinc-400">Lentani yuklab bo‘lmadi.</p>
+                <button id="feedRetryBtn" type="button" class="px-4 py-2 rounded-full bg-zinc-900 border border-zinc-800 text-sm text-white hover:bg-zinc-800 tap">
+                    Qayta yuklash
+                </button>
+            </div>
+
+            <!-- Infinite Scroll sentinel -->
+            <div id="feedMoreLoader" class="hidden py-5 flex justify-center">
+                <div class="w-5 h-5 border-2 border-zinc-700 border-t-white rounded-full animate-spin"></div>
+            </div>
+            <div id="feedSentinel" class="h-4"></div>
         </main>
+
+        <!-- 2. SEARCH VIEW -->
+        <section id="searchView" class="hidden flex-1 flex flex-col pb-32">
+            <div class="sticky z-20 bg-black/85 backdrop-blur-xl px-4 pt-3 pb-0 border-b border-zinc-900" style="top: calc(56px + var(--safe-top));">
+                <div class="relative flex items-center">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="absolute left-3.5 text-zinc-500 pointer-events-none">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="Foydalanuvchi yoki post qidiring"
+                        autocomplete="off"
+                        class="w-full bg-zinc-900/90 border border-zinc-800 rounded-full pl-10 pr-10 py-2.5 text-[15px] text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600"
+                    >
+                    <button id="searchClearBtn" type="button" aria-label="Tozalash" class="hidden absolute right-3 text-zinc-500 hover:text-white p-1 tap">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex mt-3 text-sm font-medium">
+                    <button type="button" data-search-tab="posts" class="flex-1 pb-2.5 border-b-2 border-white text-white transition-colors">Postlar</button>
+                    <button type="button" data-search-tab="users" class="flex-1 pb-2.5 border-b-2 border-transparent text-zinc-500 hover:text-zinc-300 transition-colors">Foydalanuvchilar</button>
+                </div>
+            </div>
+
+            <div id="searchSkeleton" class="hidden px-4 py-4 space-y-4">
+                <div class="flex gap-3"><div class="w-10 h-10 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3.5 w-32 rounded skeleton"></div><div class="h-3.5 w-3/4 rounded skeleton"></div></div></div>
+                <div class="flex gap-3"><div class="w-10 h-10 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3.5 w-28 rounded skeleton"></div><div class="h-3.5 w-2/3 rounded skeleton"></div></div></div>
+            </div>
+
+            <div id="searchResults" class="flex flex-col divide-y divide-zinc-900"></div>
+            <div id="searchStatus" class="px-6 py-16 text-center text-sm text-zinc-500">
+                Qidirish uchun kalit so‘z kiriting.
+            </div>
+        </section>
+
+        <!-- 3. POST DETAIL VIEW -->
+        <section id="detailView" class="hidden flex-1 flex flex-col pb-40">
+            <div id="detailPostContainer" class="border-b border-zinc-900"></div>
+
+            <!-- Izohlar bo'limi -->
+            <div class="px-4 py-2.5 border-b border-zinc-900 flex items-center justify-between">
+                <span class="text-xs font-medium uppercase tracking-wider text-zinc-500">Izohlar</span>
+                <span id="detailCommentsCount" class="text-xs text-zinc-500 tabular-nums"></span>
+            </div>
+
+            <div id="commentsSkeleton" class="hidden px-4 py-4 space-y-4">
+                <div class="flex gap-3"><div class="w-8 h-8 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-28 rounded skeleton"></div><div class="h-3 w-4/5 rounded skeleton"></div></div></div>
+                <div class="flex gap-3"><div class="w-8 h-8 rounded-full skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-24 rounded skeleton"></div><div class="h-3 w-3/5 rounded skeleton"></div></div></div>
+            </div>
+
+            <div id="commentsList" class="flex flex-col divide-y divide-zinc-900"></div>
+
+            <div id="commentsEmpty" class="hidden px-6 py-12 text-center text-sm text-zinc-500">
+                Hozircha izohlar yo‘q. Birinchi bo‘lib fikr qoldiring.
+            </div>
+
+            <div id="commentsError" class="hidden px-6 py-8 text-center flex flex-col items-center gap-2">
+                <p id="commentsErrorText" class="text-sm text-zinc-400">Izohlarni yuklab bo‘lmadi.</p>
+                <button id="commentsRetryBtn" type="button" class="text-xs text-white underline tap">Qayta urinish</button>
+            </div>
+
+            <div id="commentsMoreWrap" class="hidden py-4 flex justify-center">
+                <button id="commentsMoreBtn" type="button" class="px-4 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 hover:bg-zinc-800 tap">
+                    Ko‘proq izoh yuklash
+                </button>
+            </div>
+
+            <!-- Izoh / Reply yuborish paneli -->
+            <form id="commentForm" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-black/95 backdrop-blur-xl border-t border-zinc-900 px-4 pt-2.5 safe-bottom">
+                <div id="replyIndicator" class="hidden mb-2 flex items-center justify-between text-xs text-zinc-400 bg-zinc-900/70 px-3 py-1.5 rounded-lg">
+                    <span id="replyToLabel" class="truncate"></span>
+                    <button id="cancelReplyBtn" type="button" class="ml-2 text-zinc-300 hover:text-white font-medium shrink-0">Bekor</button>
+                </div>
+                <div class="flex items-end gap-2">
+                    <textarea
+                        id="commentInput"
+                        rows="1"
+                        maxlength="500"
+                        placeholder="Izoh yozing..."
+                        class="flex-1 max-h-28 resize-none bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-2.5 text-[15px] text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600 no-scrollbar"
+                    ></textarea>
+                    <button
+                        id="commentSubmitBtn"
+                        type="submit"
+                        disabled
+                        class="h-10 px-4 rounded-full bg-white text-black font-semibold text-sm shrink-0 disabled:opacity-35 disabled:cursor-not-allowed tap flex items-center justify-center gap-1.5"
+                    >
+                        <svg id="commentSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                        </svg>
+                        <span>Yuborish</span>
+                    </button>
+                </div>
+                <p id="commentError" class="hidden text-xs text-red-400 mt-1.5"></p>
+            </form>
+        </section>
     </div>
 
-    <!-- Navigatsiya panelining ozroq yuqorisidagi "+" tugmasi -->
-    <div
-        class="fixed left-1/2 -translate-x-1/2 w-full max-w-lg px-4 flex justify-end pointer-events-none z-40"
-        style="bottom: calc(96px + env(safe-area-inset-bottom));"
-    >
+    <!-- Post tugmasi (navigatsiya panelining yuqori o'ng burchagida) -->
+    <div id="postFabWrap" class="fixed left-1/2 -translate-x-1/2 w-full max-w-lg px-4 flex justify-end pointer-events-none z-40 fab-pos">
         <button
-            id="openSheetBtn"
+            id="createPostBtn"
             type="button"
-            aria-label="Yangi post yaratish"
-            class="pointer-events-auto w-14 h-14 rounded-full bg-white text-black shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex items-center justify-center transition-transform duration-150 hover:bg-zinc-200 active:scale-90 focus:outline-none focus:ring-2 focus:ring-white/40"
+            aria-label="Post yaratish"
+            class="pointer-events-auto h-12 px-4 rounded-full bg-white text-black font-semibold text-[14px] shadow-[0_8px_28px_rgba(0,0,0,0.65)] flex items-center gap-1.5 hover:bg-zinc-200 tap"
         >
-            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
+            <span>Post</span>
         </button>
     </div>
 
-    <!-- Pastki navigatsiya paneli (Floating Island) -->
-    <nav
-        class="fixed left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-zinc-900/90 backdrop-blur-xl border border-zinc-700/50 rounded-[2rem] z-40 shadow-[0_10px_40px_rgba(0,0,0,0.8)]"
-        style="bottom: calc(16px + env(safe-area-inset-bottom));"
-    >
-        <div class="flex justify-around items-center px-2 py-3">
-
-            <button type="button" data-tab="home" class="nav-btn flex-1 flex flex-col items-center gap-1 text-white px-2">
-                <svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    
+    <!-- Doimiy pastki navigatsiya paneli -->
+    <nav id="bottomNav" class="fixed left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-[2rem] z-40 shadow-[0_10px_40px_rgba(0,0,0,0.8)] nav-bar-pos">
+        <div class="flex justify-around items-center px-2 py-2.5">
+            <button type="button" data-nav="home" class="tap flex-1 flex flex-col items-center gap-1 text-white">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
-                <span class="text-[10px] font-semibold tracking-wide">Uy</span>
+                <span class="text-[10px] font-semibold">Home</span>
             </button>
 
-            <button type="button" data-tab="search" class="nav-btn flex-1 flex flex-col items-center gap-1 text-zinc-400 hover:text-white px-2">
-                <svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" data-nav="search" class="tap flex-1 flex flex-col items-center gap-1 text-zinc-400 hover:text-white">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <span class="text-[10px] font-medium tracking-wide">Search</span>
+                <span class="text-[10px] font-medium">Search</span>
             </button>
 
-            <button type="button" data-tab="notification" class="nav-btn flex-1 flex flex-col items-center gap-1 text-zinc-400 hover:text-white px-2 relative">
+            <a href="notification.html" class="tap flex-1 flex flex-col items-center gap-1 text-zinc-400 hover:text-white relative">
                 <div class="relative">
-                    <svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                         <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                     </svg>
-                    <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-zinc-900"></span>
+                    <span id="navNotifBadge" class="hidden absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-zinc-900 tabular-nums">0</span>
                 </div>
-                <span class="text-[10px] font-medium tracking-wide">Notification</span>
-            </button>
+                <span class="text-[10px] font-medium">Notification</span>
+            </a>
 
-            <a href="profil.html" class="nav-btn flex-1 flex flex-col items-center gap-1 px-2 text-zinc-400 hover:text-white">
-                <div id="navProfileAvatar" class="w-6 h-6 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center overflow-hidden">
-                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <a href="profil.html" class="tap flex-1 flex flex-col items-center gap-1 text-zinc-400 hover:text-white">
+                <div id="navProfileAvatar" class="w-[22px] h-[22px] rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center overflow-hidden">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
                 </div>
-                <span class="text-[10px] font-medium tracking-wide">Profil</span>
+                <span class="text-[10px] font-medium">Profile</span>
             </a>
-
         </div>
     </nav>
 
-    <!-- Bottom Sheet (Post yaratish oynasi) -->
+    <!-- Bottom Sheet: Post yaratish / tahrirlash -->
     <div id="sheetOverlay" aria-hidden="true" class="fixed inset-0 z-50 flex justify-center items-end pointer-events-none">
-        <!-- Qoraygan fon -->
-        <div id="sheetBackdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
-
-        <!-- Yarim ekranli ko'tariladigan oyna -->
-        <div
-            id="sheetPanel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sheetTitle"
-            class="relative w-full max-w-lg h-[50dvh] min-h-[340px] max-h-[85dvh] bg-zinc-950 border-t border-x border-zinc-800 rounded-t-[1.75rem] flex flex-col transform translate-y-full shadow-[0_-10px_50px_rgba(0,0,0,0.85)]"
-        >
-            <!-- Tortish tutqichi -->
+        <div id="sheetBackdrop" class="sheet-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
+        <div id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" class="sheet-panel relative w-full max-w-lg h-[54dvh] min-h-[340px] max-h-[85dvh] bg-zinc-950 border-t border-x border-zinc-800 rounded-t-[1.75rem] flex flex-col transform translate-y-full shadow-[0_-10px_50px_rgba(0,0,0,0.85)]">
             <div id="sheetHandle" class="pt-3 pb-2 flex justify-center cursor-grab active:cursor-grabbing touch-none">
                 <div class="w-10 h-1 rounded-full bg-zinc-700"></div>
             </div>
-
-            <!-- Oyna sarlavhasi -->
             <div class="px-5 pb-3 border-b border-zinc-900 flex items-center justify-between">
                 <h2 id="sheetTitle" class="text-[16px] font-semibold text-white">Yangi post</h2>
-                <span id="charCount" class="text-xs text-zinc-500 tabular-nums">0</span>
+                <span id="sheetCharCount" class="text-xs text-zinc-500 tabular-nums">0 / 500</span>
             </div>
-
-            <!-- Matn yozish uchun katta maydon -->
             <div class="flex-1 px-5 py-4 flex flex-col min-h-0">
                 <textarea
-                    id="postInput"
+                    id="sheetTextarea"
+                    maxlength="500"
                     placeholder="Nima haqida yozmoqchisiz?"
                     class="w-full flex-1 resize-none bg-transparent text-white placeholder-zinc-500 text-[16px] leading-relaxed focus:outline-none no-scrollbar"
                 ></textarea>
-                <p id="validationMsg" class="text-xs text-red-400 mt-2 hidden">Post matnini kiriting.</p>
+                <p id="sheetError" class="hidden text-xs text-red-400 mt-2"></p>
             </div>
-
-            <!-- Tugmalar: Bekor qilish va Post yaratish -->
-            <div class="px-5 pt-3 border-t border-zinc-900 flex items-center gap-3 safe-bottom pb-4">
-                <button
-                    id="cancelPostBtn"
-                    type="button"
-                    class="flex-1 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-medium text-[15px] transition-all active:scale-[0.98] disabled:opacity-50"
-                >
+            <div class="px-5 pt-3 border-t border-zinc-900 flex items-center gap-3 safe-bottom">
+                <button id="sheetCancelBtn" type="button" class="flex-1 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 font-medium text-[15px] hover:bg-zinc-800 tap disabled:opacity-50">
                     Bekor qilish
                 </button>
-                <button
-                    id="submitPostBtn"
-                    type="button"
-                    disabled
-                    class="flex-1 py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                    <svg id="submitSpinner" class="hidden animate-spin w-4 h-4 text-black" viewBox="0 0 24 24" fill="none">
+                <button id="sheetSubmitBtn" type="button" disabled class="flex-1 py-3 rounded-xl bg-white text-black font-semibold text-[15px] flex items-center justify-center gap-2 hover:bg-zinc-200 tap disabled:opacity-35 disabled:cursor-not-allowed">
+                    <svg id="sheetSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
                     </svg>
-                    <span id="submitBtnText">Post yaratish</span>
+                    <span id="sheetSubmitText">Post yaratish</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    <!-- Post menyusi (Edit / Delete) -->
+    <div id="menuOverlay" aria-hidden="true" class="fixed inset-0 z-[55] flex justify-center items-end pointer-events-none">
+        <div id="menuBackdrop" class="sheet-backdrop fixed inset-0 bg-black/65 opacity-0"></div>
+        <div id="menuPanel" class="sheet-panel relative w-full max-w-lg bg-zinc-950 border-t border-x border-zinc-800 rounded-t-3xl p-4 safe-bottom transform translate-y-full flex flex-col gap-2">
+            <button id="menuEditBtn" type="button" class="w-full py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-[15px] tap">
+                Tahrirlash
+            </button>
+            <button id="menuDeleteBtn" type="button" class="w-full py-3.5 rounded-xl bg-zinc-900 hover:bg-red-950/60 text-red-400 font-medium text-[15px] tap">
+                O‘chirish
+            </button>
+            <button id="menuCancelBtn" type="button" class="w-full py-3.5 rounded-xl text-zinc-400 hover:text-white font-medium text-[15px] tap">
+                Bekor qilish
+            </button>
+        </div>
+    </div>
 
-            // Telegram Mini App sozlamalari
-            if (tg) {
-                try {
-                    tg.ready();
-                    tg.expand();
-                    if (typeof tg.requestFullscreen === "function") {
-                        tg.requestFullscreen();
-                    }
-                    if (typeof tg.setHeaderColor === "function") {
-                        tg.setHeaderColor("#000000");
-                    }
-                    if (typeof tg.setBackgroundColor === "function") {
-                        tg.setBackgroundColor("#000000");
-                    }
-                } catch (err) {
-                    console.warn("Telegram WebApp sozlanmadi:", err);
-                }
-            }
-
-            // Telegram foydalanuvchi ma'lumotlari (agar mavjud bo'lsa)
-            const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-            const currentUserName = tgUser
-                ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Foydalanuvchi"
-                : "Foydalanuvchi";
-            const currentUserPhoto = (tgUser && typeof tgUser.photo_url === "string" && /^https?:\/\//i.test(tgUser.photo_url))
-                ? tgUser.photo_url
-                : null;
-
-            // Navigatsiyadagi profil rasmini Telegram avatariga moslashtirish
-            if (currentUserPhoto) {
-                const navAvatarContainer = document.getElementById("navProfileAvatar");
-                const img = document.createElement("img");
-                img.src = currentUserPhoto;
-                img.alt = currentUserName;
-                img.className = "w-full h-full object-cover";
-                navAvatarContainer.replaceChildren(img);
-            }
-
-            // Elementlar
-            const feed = document.getElementById("feed");
-            const emptyState = document.getElementById("emptyState");
-            const openSheetBtn = document.getElementById("openSheetBtn");
-            const sheetOverlay = document.getElementById("sheetOverlay");
-            const sheetBackdrop = document.getElementById("sheetBackdrop");
-            const sheetPanel = document.getElementById("sheetPanel");
-            const sheetHandle = document.getElementById("sheetHandle");
-            const postInput = document.getElementById("postInput");
-            const charCount = document.getElementById("charCount");
-            const validationMsg = document.getElementById("validationMsg");
-            const cancelPostBtn = document.getElementById("cancelPostBtn");
-            const submitPostBtn = document.getElementById("submitPostBtn");
-            const submitSpinner = document.getElementById("submitSpinner");
-            const submitBtnText = document.getElementById("submitBtnText");
-
-            let isSheetOpen = false;
-            let isSubmitting = false;
-            let closeTimer = null;
-
-            function haptic(type, style) {
-                if (!tg || !tg.HapticFeedback) return;
-                try {
-                    if (type === "impact") tg.HapticFeedback.impactOccurred(style || "light");
-                    if (type === "notification") tg.HapticFeedback.notificationOccurred(style || "success");
-                } catch (_) {}
-            }
-
-            function updateSubmitState() {
-                const len = postInput.value.length;
-                const hasText = postInput.value.trim().length > 0;
-                charCount.textContent = String(len);
-                submitPostBtn.disabled = !hasText || isSubmitting;
-                if (hasText) {
-                    validationMsg.classList.add("hidden");
-                }
-            }
-
-            function openSheet() {
-                if (isSheetOpen || isSubmitting) return;
-                clearTimeout(closeTimer);
-                isSheetOpen = true;
-                haptic("impact", "light");
-
-                sheetOverlay.classList.remove("pointer-events-none");
-                sheetOverlay.setAttribute("aria-hidden", "false");
-                document.body.classList.add("overflow-hidden");
-
-                updateSubmitState();
-
-                requestAnimationFrame(() => {
-                    sheetBackdrop.classList.remove("opacity-0");
-                    sheetBackdrop.classList.add("opacity-100");
-                    sheetPanel.classList.remove("translate-y-full");
-                    sheetPanel.classList.add("translate-y-0");
-                });
-
-                setTimeout(() => {
-                    if (isSheetOpen) postInput.focus();
-                }, 260);
-            }
-
-            function closeSheet(force = false) {
-                if (!isSheetOpen) return;
-                if (isSubmitting && !force) return;
-
-                isSheetOpen = false;
-                postInput.blur();
-                validationMsg.classList.add("hidden");
-
-                sheetBackdrop.classList.remove("opacity-100");
-                sheetBackdrop.classList.add("opacity-0");
-                sheetPanel.style.transform = "";
-                sheetPanel.classList.remove("translate-y-0");
-                sheetPanel.classList.add("translate-y-full");
-                document.body.classList.remove("overflow-hidden");
-
-                clearTimeout(closeTimer);
-                closeTimer = setTimeout(() => {
-                    if (!isSheetOpen) {
-                        sheetOverlay.classList.add("pointer-events-none");
-                        sheetOverlay.setAttribute("aria-hidden", "true");
-                        openSheetBtn.focus({ preventScroll: true });
-                    }
-                }, 360);
-            }
-
-            function setSubmittingUI(active) {
-                isSubmitting = active;
-                postInput.disabled = active;
-                cancelPostBtn.disabled = active;
-                submitPostBtn.disabled = active || postInput.value.trim().length === 0;
-
-                if (active) {
-                    submitSpinner.classList.remove("hidden");
-                    submitBtnText.textContent = "Yuborilmoqda...";
-                } else {
-                    submitSpinner.classList.add("hidden");
-                    submitBtnText.textContent = "Post yaratish";
-                }
-            }
-
-            function createPostElement(text) {
-                const article = document.createElement("article");
-                article.className = "flex flex-col border-b border-zinc-900 pb-3 post-enter";
-
-                // Post sarlavhasi (avatar + ism + vaqt)
-                const header = document.createElement("div");
-                header.className = "flex items-center justify-between px-4 py-3";
-
-                const authorWrap = document.createElement("div");
-                authorWrap.className = "flex items-center gap-3";
-
-                const avatarLink = document.createElement("a");
-                avatarLink.href = "profil.html";
-                avatarLink.className = "shrink-0 w-9 h-9 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center overflow-hidden text-zinc-200 font-semibold text-sm";
-
-                if (currentUserPhoto) {
-                    const img = document.createElement("img");
-                    img.src = currentUserPhoto;
-                    img.alt = currentUserName;
-                    img.className = "w-full h-full object-cover";
-                    avatarLink.appendChild(img);
-                } else {
-                    avatarLink.textContent = currentUserName.charAt(0).toUpperCase() || "U";
-                }
-
-                const meta = document.createElement("div");
-                meta.className = "flex items-center gap-2";
-
-                const nameLink = document.createElement("a");
-                nameLink.href = "profil.html";
-                nameLink.className = "font-semibold text-[15px] text-white hover:underline";
-                nameLink.textContent = currentUserName;
-
-                const timeSpan = document.createElement("span");
-                timeSpan.className = "text-zinc-500 text-[13px]";
-                timeSpan.textContent = "Hozirgina";
-
-                meta.append(nameLink, timeSpan);
-                authorWrap.append(avatarLink, meta);
-                header.appendChild(authorWrap);
-
-                // Post matni (XSS xavfsizligi uchun textContent ishlatiladi)
-                const body = document.createElement("div");
-                body.className = "px-4 pb-3";
-
-                const content = document.createElement("p");
-                content.className = "text-[15px] leading-relaxed text-zinc-100 whitespace-pre-wrap break-words";
-                content.textContent = text;
-                body.appendChild(content);
-
-                // Harakat tugmalari (like va boshqalar)
-                const actions = document.createElement("div");
-                actions.className = "flex justify-between items-center px-4 pt-1 pb-2";
-
-                const leftActions = document.createElement("div");
-                leftActions.className = "flex items-center gap-5 text-white";
-                leftActions.innerHTML = `
-                    <button type="button" class="like-btn hover:text-zinc-400 transition-colors active:scale-90" aria-label="Like">
-                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                        </svg>
-                    </button>
-                    <button type="button" class="hover:text-zinc-400 transition-colors active:scale-90" aria-label="Izoh">
-                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="-scale-x-100">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                        </svg>
-                    </button>
-                    <button type="button" class="hover:text-zinc-400 transition-colors active:scale-90" aria-label="Ulashish">
-                        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
-                    </button>
-                `;
-
-                const bookmarkBtn = document.createElement("button");
-                bookmarkBtn.type = "button";
-                bookmarkBtn.className = "text-white hover:text-zinc-400 transition-colors active:scale-90";
-                bookmarkBtn.setAttribute("aria-label", "Saqlash");
-                bookmarkBtn.innerHTML = `
-                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+    <!-- O'chirishni tasdiqlash oynasi -->
+    <div id="confirmOverlay" aria-hidden="true" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center px-6">
+        <div role="alertdialog" aria-modal="true" class="w-full max-w-sm bg-zinc-950 border border-zinc-800 rounded-2xl p-5 flex flex-col gap-4">
+            <div>
+                <h3 class="text-[17px] font-semibold text-white mb-1">Postni o‘chirish</h3>
+                <p class="text-sm text-zinc-400">Ushbu postni o‘chirishni xohlaysizmi? Bu amalni ortga qaytarib bo‘lmaydi.</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 font-medium text-sm tap disabled:opacity-50">
+                    Bekor qilish
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm flex items-center justify-center gap-2 tap disabled:opacity-50">
+                    <svg id="confirmSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
                     </svg>
-                `;
+                    <span id="confirmDeleteText">O‘chirish</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
-                actions.append(leftActions, bookmarkBtn);
+    <!-- Xabar / xatolik toast -->
+    <div id="toast" role="status" aria-live="polite" class="hidden fixed left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full text-sm font-medium shadow-2xl border max-w-[90vw] text-center truncate" style="top: calc(16px + var(--safe-top));"></div>
 
-                const likesRow = document.createElement("div");
-                likesRow.className = "px-4 pb-1";
-                const likesCount = document.createElement("span");
-                likesCount.className = "likes-count font-semibold text-[14px] text-zinc-300";
-                likesCount.dataset.count = "0";
-                likesCount.textContent = "0 likes";
-                likesRow.appendChild(likesCount);
+    <script>
+        (() => {
+            "use strict";
 
-                article.append(header, body, actions, likesRow);
-                return article;
-            }
+            // Server sozlamalari (hosting muhitida window.U_CONFIG bilan ustiga yozish mumkin)
+            const APP_CONFIG = Object.assign({
+                apiBaseUrl: "/api",
+                botUsername: "YOUR_BOT_USERNAME",
+                miniAppShortName: "app",
+                pageSize: 15,
+                commentsPageSize: 20,
+                maxPostLength: 500,
+                pollIntervalMs: 25000,
+                viewFlushMs: 1200,
+                viewDwellMs: 800
+            }, window.U_CONFIG || {});
 
-            async function handleSubmit() {
-                // Takroriy bosishning oldini olish
-                if (isSubmitting) return;
+            // Ilova holati (server — yagona ishonchli manba)
+            const state = {
+                token: null,
+                currentUser: null,
+                activeView: "home", // home | search | detail
+                savedScrollY: 0,
 
-                const text = postInput.value.trim();
-                if (!text) {
-                    validationMsg.classList.remove("hidden");
-                    postInput.classList.remove("shake");
-                    void postInput.offsetWidth;
-                    postInput.classList.add("shake");
-                    postInput.focus();
-                    return;
+                // Feed
+                postsById: new Map(),
+                feedOrder: [],
+                feedCursor: null,
+                feedHasMore: true,
+                feedLoading: false,
+                pendingNewPosts: [],
+
+                // Views kuzatish (sessiya ichida takroriy yuborishni kamaytirish)
+                seenPostIds: new Set(),
+                pendingViewIds: new Set(),
+                viewTimers: new Map(),
+                viewFlushTimer: null,
+
+                // Optimistic amallar qulfi
+                inFlightLikes: new Set(),
+                inFlightSaves: new Set(),
+                inFlightFollows: new Set(),
+
+                // Post Detail & izohlar
+                detailPostId: null,
+                commentsById: new Map(),
+                commentsCursor: null,
+                commentsHasMore: false,
+                commentsLoading: false,
+                highlightCommentId: null,
+                replyTo: null, // { id, username }
+                submittingComment: false,
+
+                // Search
+                searchTab: "posts",
+                searchQuery: "",
+                searchDebounce: null,
+                searchAbort: null,
+
+                // Bottom Sheet (create / edit)
+                sheetOpen: false,
+                sheetMode: "create", // create | edit
+                editingPostId: null,
+                sheetSubmitting: false,
+                sheetCloseTimer: null,
+
+                // Menu & Delete
+                menuPostId: null,
+                deletePostId: null,
+                deleting: false,
+
+                // Notifications real-time
+                unreadCount: 0,
+                streamAbort: null,
+                pollTimer: null
+            };
+
+            
+            // Telegram Mini App ko'prik moduli
+            const TelegramBridge = {
+                tg: (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null,
+                backHandler: null,
+
+                init() {
+                    if (!this.tg) return;
+                    try {
+                        this.tg.ready();
+                        this.tg.expand();
+                        if (typeof this.tg.requestFullscreen === "function") {
+                            this.tg.requestFullscreen();
+                        }
+                        if (typeof this.tg.setHeaderColor === "function") {
+                            this.tg.setHeaderColor("#000000");
+                        }
+                        if (typeof this.tg.setBackgroundColor === "function") {
+                            this.tg.setBackgroundColor("#000000");
+                        }
+                    } catch (err) {
+                        console.warn("Telegram WebApp init xatosi:", err);
+                    }
+                },
+
+                getInitData() {
+                    return (this.tg && typeof this.tg.initData === "string") ? this.tg.initData : "";
+                },
+
+                haptic(kind = "impact", style = "light") {
+                    if (!this.tg || !this.tg.HapticFeedback) return;
+                    try {
+                        if (kind === "impact") this.tg.HapticFeedback.impactOccurred(style);
+                        else if (kind === "notification") this.tg.HapticFeedback.notificationOccurred(style);
+                        else if (kind === "selection") this.tg.HapticFeedback.selectionChanged();
+                    } catch (err) {
+                        console.warn("HapticFeedback ishlamadi:", err);
+                    }
+                },
+
+                setBackButton(visible, handler) {
+                    if (!this.tg || !this.tg.BackButton) return;
+                    try {
+                        if (this.backHandler) {
+                            this.tg.BackButton.offClick(this.backHandler);
+                            this.backHandler = null;
+                        }
+                        if (visible && handler) {
+                            this.backHandler = handler;
+                            this.tg.BackButton.onClick(handler);
+                            this.tg.BackButton.show();
+                        } else {
+                            this.tg.BackButton.hide();
+                        }
+                    } catch (err) {
+                        console.warn("BackButton sozlashda xato:", err);
+                    }
+                },
+
+                sharePost(post) {
+                    const miniAppLink = APP_CONFIG.botUsername && APP_CONFIG.botUsername !== "YOUR_BOT_USERNAME"
+                        ? `https://t.me/${encodeURIComponent(APP_CONFIG.botUsername)}/${encodeURIComponent(APP_CONFIG.miniAppShortName)}?startapp=post_${encodeURIComponent(post.id)}`
+                        : `${window.location.origin}${window.location.pathname}?post=${encodeURIComponent(post.id)}`;
+                    const snippet = post.text.length > 100 ? `${post.text.slice(0, 100)}…` : post.text;
+                    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(miniAppLink)}&text=${encodeURIComponent(snippet)}`;
+
+                    if (this.tg && typeof this.tg.openTelegramLink === "function") {
+                        try {
+                            this.tg.openTelegramLink(shareUrl);
+                            return;
+                        } catch (err) {
+                            console.warn("openTelegramLink ishlamadi:", err);
+                        }
+                    }
+
+                    if (navigator.share) {
+                        navigator.share({ title: "U", text: snippet, url: miniAppLink }).catch((err) => {
+                            if (err && err.name !== "AbortError") {
+                                console.warn("Ulashish bekor qilindi/xato:", err);
+                            }
+                        });
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(miniAppLink)
+                            .then(() => UI.toast("Havola nusxalandi", "ok"))
+                            .catch((err) => {
+                                console.warn("Clipboard xatosi:", err);
+                                UI.toast("Havolani nusxalab bo‘lmadi", "error");
+                            });
+                    }
                 }
+            };
 
-                setSubmittingUI(true);
+            // Yordamchi funksiyalar
+            const Utils = {
+                safeUrl(url) {
+                    if (typeof url !== "string") return null;
+                    const trimmed = url.trim();
+                    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+                    return null;
+                },
+
+                parseDate(value) {
+                    if (!value) return null;
+                    if (typeof value === "object" && (value.seconds != null || value._seconds != null)) {
+                        const sec = Number(value.seconds ?? value._seconds);
+                        return Number.isFinite(sec) ? new Date(sec * 1000) : null;
+                    }
+                    if (typeof value === "number") {
+                        return new Date(value < 1e12 ? value * 1000 : value);
+                    }
+                    const d = new Date(value);
+                    return Number.isNaN(d.getTime()) ? null : d;
+                },
+
+                relativeTime(value) {
+                    const date = this.parseDate(value);
+                    if (!date) return "";
+                    const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+                    if (diffSec < 60) return "hozir";
+                    const min = Math.floor(diffSec / 60);
+                    if (min < 60) return `${min}d`;
+                    const hr = Math.floor(min / 60);
+                    if (hr < 24) return `${hr}s`;
+                    const day = Math.floor(hr / 24);
+                    if (day < 7) return `${day}k`;
+                    return date.toLocaleDateString("uz-UZ", { day: "numeric", month: "short" });
+                },
+
+                formatCount(n) {
+                    const num = Number(n || 0);
+                    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+                    if (num >= 1_000) return `${(num / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+                    return String(num);
+                },
+
+                createAvatar(user, sizeClass = "w-10 h-10") {
+                    const wrap = document.createElement("div");
+                    wrap.className = `${sizeClass} rounded-full bg-zinc-800 border border-zinc-700/70 shrink-0 overflow-hidden flex items-center justify-center text-zinc-200 font-semibold text-sm select-none`;
+                    const url = user ? this.safeUrl(user.photoUrl || user.avatarUrl) : null;
+                    if (url) {
+                        const img = document.createElement("img");
+                        img.src = url;
+                        img.alt = user.displayName || user.username || "User";
+                        img.loading = "lazy";
+                        img.className = "w-full h-full object-cover";
+                        img.addEventListener("error", () => {
+                            img.remove();
+                            wrap.textContent = (user.displayName || user.username || "U").charAt(0).toUpperCase();
+                        });
+                        wrap.appendChild(img);
+                    } else {
+                        wrap.textContent = ((user && (user.displayName || user.username)) || "U").charAt(0).toUpperCase();
+                    }
+                    return wrap;
+                },
+
+                verifiedBadge() {
+                    const span = document.createElement("span");
+                    span.className = "inline-flex items-center shrink-0 text-sky-400";
+                    span.setAttribute("aria-label", "Tasdiqlangan");
+                    span.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>`;
+                    return span;
+                },
+
+                isPostEdited(post) {
+                    const c = this.parseDate(post.createdAt);
+                    const u = this.parseDate(post.updatedAt);
+                    return Boolean(c && u && u.getTime() - c.getTime() > 5000);
+                }
+            };
+
+            // Markaziy API mijozi (barcha amallar server orqali autentifikatsiyadan o'tadi)
+            const ApiClient = {
+                async request(path, options = {}) {
+                    const headers = Object.assign({ "Accept": "application/json" }, options.headers || {});
+                    if (options.body !== undefined) {
+                        headers["Content-Type"] = "application/json";
+                    }
+                    if (state.token) {
+                        headers["Authorization"] = `Bearer ${state.token}`;
+                    }
+                    const initData = TelegramBridge.getInitData();
+                    if (initData) {
+                        headers["X-Telegram-Init-Data"] = initData;
+                    }
+
+                    const res = await fetch(`${APP_CONFIG.apiBaseUrl}${path}`, {
+                        method: options.method || "GET",
+                        headers,
+                        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+                        signal: options.signal
+                    });
+
+                    let payload = null;
+                    const ct = res.headers.get("content-type") || "";
+                    if (ct.includes("application/json")) {
+                        payload = await res.json();
+                    }
+
+                    if (!res.ok) {
+                        const err = new Error((payload && (payload.error || payload.message)) || `Server xatosi (${res.status})`);
+                        err.status = res.status;
+                        err.payload = payload;
+                        throw err;
+                    }
+                    return payload;
+                }
+            };
+
+            
+            // DOM havolalar
+            const dom = {
+                authOverlay: document.getElementById("authOverlay"),
+                authSpinner: document.getElementById("authSpinner"),
+                authMessage: document.getElementById("authMessage"),
+                authRetryBtn: document.getElementById("authRetryBtn"),
+                mainHeader: document.getElementById("mainHeader"),
+                headerBrand: document.getElementById("headerBrand"),
+                connectionDot: document.getElementById("connectionDot"),
+                detailHeader: document.getElementById("detailHeader"),
+                detailBackBtn: document.getElementById("detailBackBtn"),
+
+                homeView: document.getElementById("homeView"),
+                newPostsBannerWrap: document.getElementById("newPostsBannerWrap"),
+                newPostsBanner: document.getElementById("newPostsBanner"),
+                newPostsText: document.getElementById("newPostsText"),
+                feedSkeleton: document.getElementById("feedSkeleton"),
+                feedList: document.getElementById("feedList"),
+                feedEmpty: document.getElementById("feedEmpty"),
+                feedError: document.getElementById("feedError"),
+                feedErrorText: document.getElementById("feedErrorText"),
+                feedRetryBtn: document.getElementById("feedRetryBtn"),
+                feedMoreLoader: document.getElementById("feedMoreLoader"),
+                feedSentinel: document.getElementById("feedSentinel"),
+
+                searchView: document.getElementById("searchView"),
+                searchInput: document.getElementById("searchInput"),
+                searchClearBtn: document.getElementById("searchClearBtn"),
+                searchSkeleton: document.getElementById("searchSkeleton"),
+                searchResults: document.getElementById("searchResults"),
+                searchStatus: document.getElementById("searchStatus"),
+
+                detailView: document.getElementById("detailView"),
+                detailPostContainer: document.getElementById("detailPostContainer"),
+                detailCommentsCount: document.getElementById("detailCommentsCount"),
+                commentsSkeleton: document.getElementById("commentsSkeleton"),
+                commentsList: document.getElementById("commentsList"),
+                commentsEmpty: document.getElementById("commentsEmpty"),
+                commentsError: document.getElementById("commentsError"),
+                commentsErrorText: document.getElementById("commentsErrorText"),
+                commentsRetryBtn: document.getElementById("commentsRetryBtn"),
+                commentsMoreWrap: document.getElementById("commentsMoreWrap"),
+                commentsMoreBtn: document.getElementById("commentsMoreBtn"),
+                commentForm: document.getElementById("commentForm"),
+                replyIndicator: document.getElementById("replyIndicator"),
+                replyToLabel: document.getElementById("replyToLabel"),
+                cancelReplyBtn: document.getElementById("cancelReplyBtn"),
+                commentInput: document.getElementById("commentInput"),
+                commentSubmitBtn: document.getElementById("commentSubmitBtn"),
+                commentSpinner: document.getElementById("commentSpinner"),
+                commentError: document.getElementById("commentError"),
+
+                postFabWrap: document.getElementById("postFabWrap"),
+                createPostBtn: document.getElementById("createPostBtn"),
+                bottomNav: document.getElementById("bottomNav"),
+                navNotifBadge: document.getElementById("navNotifBadge"),
+                navProfileAvatar: document.getElementById("navProfileAvatar"),
+
+                sheetOverlay: document.getElementById("sheetOverlay"),
+                sheetBackdrop: document.getElementById("sheetBackdrop"),
+                sheetPanel: document.getElementById("sheetPanel"),
+                sheetHandle: document.getElementById("sheetHandle"),
+                sheetTitle: document.getElementById("sheetTitle"),
+                sheetCharCount: document.getElementById("sheetCharCount"),
+                sheetTextarea: document.getElementById("sheetTextarea"),
+                sheetError: document.getElementById("sheetError"),
+                sheetCancelBtn: document.getElementById("sheetCancelBtn"),
+                sheetSubmitBtn: document.getElementById("sheetSubmitBtn"),
+                sheetSpinner: document.getElementById("sheetSpinner"),
+                sheetSubmitText: document.getElementById("sheetSubmitText"),
+
+                menuOverlay: document.getElementById("menuOverlay"),
+                menuBackdrop: document.getElementById("menuBackdrop"),
+                menuPanel: document.getElementById("menuPanel"),
+                menuEditBtn: document.getElementById("menuEditBtn"),
+                menuDeleteBtn: document.getElementById("menuDeleteBtn"),
+                menuCancelBtn: document.getElementById("menuCancelBtn"),
+
+                confirmOverlay: document.getElementById("confirmOverlay"),
+                confirmCancelBtn: document.getElementById("confirmCancelBtn"),
+                confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
+                confirmSpinner: document.getElementById("confirmSpinner"),
+                confirmDeleteText: document.getElementById("confirmDeleteText"),
+                toast: document.getElementById("toast")
+            };
+
+            let toastTimer = null;
+
+            const UI = {
+                toast(message, kind = "info") {
+                    clearTimeout(toastTimer);
+                    dom.toast.textContent = message;
+                    dom.toast.className = "fixed left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full text-sm font-medium shadow-2xl border max-w-[90vw] text-center truncate fade-slide";
+                    if (kind === "error") {
+                        dom.toast.classList.add("bg-red-950/95", "border-red-800", "text-red-200");
+                    } else if (kind === "ok") {
+                        dom.toast.classList.add("bg-zinc-900/95", "border-zinc-700", "text-white");
+                    } else {
+                        dom.toast.classList.add("bg-zinc-900/95", "border-zinc-800", "text-zinc-100");
+                    }
+                    dom.toast.style.top = "calc(16px + var(--safe-top))";
+                    dom.toast.classList.remove("hidden");
+                    toastTimer = setTimeout(() => dom.toast.classList.add("hidden"), 3000);
+                },
+
+                setUnreadBadge(count) {
+                    const num = Math.max(0, Number(count || 0));
+                    state.unreadCount = num;
+                    if (num > 0) {
+                        dom.navNotifBadge.textContent = num > 99 ? "99+" : String(num);
+                        dom.navNotifBadge.classList.remove("hidden");
+                    } else {
+                        dom.navNotifBadge.classList.add("hidden");
+                    }
+                },
+
+                setConnectionStatus(online) {
+                    dom.connectionDot.className = `w-2 h-2 rounded-full transition-colors ${online ? "bg-emerald-500" : "bg-zinc-700"}`;
+                },
+
+                updateNavAvatar() {
+                    if (!state.currentUser) return;
+                    const avatar = Utils.createAvatar(state.currentUser, "w-full h-full");
+                    avatar.classList.remove("border");
+                    dom.navProfileAvatar.replaceChildren(avatar);
+                },
+
+                setActiveNav(tab) {
+                    dom.bottomNav.querySelectorAll("button[data-nav]").forEach((btn) => {
+                        const isActive = btn.dataset.nav === tab;
+                        btn.classList.toggle("text-white", isActive);
+                        btn.classList.toggle("text-zinc-400", !isActive);
+                        const label = btn.querySelector("span");
+                        if (label) {
+                            label.classList.toggle("font-semibold", isActive);
+                            label.classList.toggle("font-medium", !isActive);
+                        }
+                    });
+                },
+
+                showView(view) {
+                    state.activeView = view;
+                    dom.homeView.classList.toggle("hidden", view !== "home");
+                    dom.searchView.classList.toggle("hidden", view !== "search");
+                    dom.detailView.classList.toggle("hidden", view !== "detail");
+
+                    dom.mainHeader.classList.toggle("hidden", view === "detail");
+                    dom.detailHeader.classList.toggle("hidden", view !== "detail");
+                    dom.bottomNav.classList.toggle("hidden", view === "detail");
+                    dom.postFabWrap.classList.toggle("hidden", view !== "home");
+
+                    if (view === "detail") {
+                        TelegramBridge.setBackButton(true, () => PostDetail.close());
+                    } else if (view === "search") {
+                        this.setActiveNav("search");
+                        TelegramBridge.setBackButton(true, () => Navigation.goHome());
+                    } else {
+                        this.setActiveNav("home");
+                        TelegramBridge.setBackButton(false);
+                    }
+                }
+            };
+
+            const Navigation = {
+                goHome() {
+                    if (state.activeView === "detail") {
+                        PostDetail.close();
+                        return;
+                    }
+                    UI.showView("home");
+                    requestAnimationFrame(() => window.scrollTo(0, state.savedScrollY));
+                },
+
+                goSearch() {
+                    if (state.activeView === "home") {
+                        state.savedScrollY = window.scrollY;
+                    }
+                    UI.showView("search");
+                    window.scrollTo(0, 0);
+                    setTimeout(() => dom.searchInput.focus(), 120);
+                }
+            };
+
+            // Ko'rishlar (Views) kuzatuvchisi — ekranda >=50% ko'ringanda, atomik server tekshiruvi bilan
+            const ViewTracker = {
+                observer: null,
+
+                init() {
+                    if (!("IntersectionObserver" in window)) return;
+                    this.observer = new IntersectionObserver((entries) => {
+                        for (const entry of entries) {
+                            const postId = entry.target.dataset.postId;
+                            if (!postId) continue;
+
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                                this.schedule(postId);
+                            } else {
+                                this.cancel(postId);
+                            }
+                        }
+                    }, { threshold: [0.5] });
+                },
+
+                observe(el) {
+                    if (this.observer && el.dataset.postId) {
+                        this.observer.observe(el);
+                    }
+                },
+
+                schedule(postId) {
+                    if (state.seenPostIds.has(postId) || this.viewTimers?.has(postId)) return;
+                    const post = state.postsById.get(postId);
+                    if (!post || !state.currentUser) return;
+                    // O'z postini ko'rish hisoblanmaydi (serverda ham bloklanadi)
+                    if (post.author && post.author.id === state.currentUser.id) return;
+                    if (state.viewTimers.has(postId)) return;
+
+                    const timer = setTimeout(() => {
+                        state.viewTimers.delete(postId);
+                        state.seenPostIds.add(postId);
+                        state.pendingViewIds.add(postId);
+                        this.queueFlush();
+                    }, APP_CONFIG.viewDwellMs);
+
+                    state.viewTimers.set(postId, timer);
+                },
+
+                cancel(postId) {
+                    const timer = state.viewTimers.get(postId);
+                    if (timer) {
+                        clearTimeout(timer);
+                        state.viewTimers.delete(postId);
+                    }
+                },
+
+                queueFlush() {
+                    if (state.viewFlushTimer) return;
+                    state.viewFlushTimer = setTimeout(() => {
+                        state.viewFlushTimer = null;
+                        this.flush();
+                    }, APP_CONFIG.viewFlushMs);
+                },
+
+                async flush() {
+                    if (state.pendingViewIds.size === 0 || !state.token) return;
+                    const ids = Array.from(state.pendingViewIds);
+                    state.pendingViewIds.clear();
+
+                    try {
+                        const data = await ApiClient.request("/posts/views", {
+                            method: "POST",
+                            body: { postIds: ids }
+                        });
+                        if (data && Array.isArray(data.results)) {
+                            for (const item of data.results) {
+                                const post = state.postsById.get(item.postId);
+                                if (post && typeof item.viewsCount === "number") {
+                                    post.viewsCount = item.viewsCount;
+                                    PostRenderer.syncUI(item.postId);
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        // Server xatosida qayta urinish uchun sessiya seen holatidan olib tashlash
+                        ids.forEach((id) => state.seenPostIds.delete(id));
+                        console.warn("View yuborishda xatolik:", err);
+                    }
+                }
+            };
+
+            
+            // Post kartasi yaratuvchi va sinxronlovchi modul
+            const PostRenderer = {
+                build(post, { isDetail = false } = {}) {
+                    const isOwner = Boolean(state.currentUser && post.author && post.author.id === state.currentUser.id);
+                    const article = document.createElement("article");
+                    article.dataset.postId = post.id;
+                    article.className = isDetail
+                        ? "px-4 pt-4 pb-3 flex flex-col gap-3"
+                        : "px-4 py-3.5 flex gap-3 hover:bg-zinc-950/60 transition-colors cursor-pointer";
+
+                    const headerMeta = document.createElement("div");
+                    headerMeta.className = "flex items-center justify-between gap-2 min-w-0";
+
+                    const authorInfo = document.createElement("div");
+                    authorInfo.className = "flex items-center gap-1.5 min-w-0 flex-wrap";
+
+                    const nameEl = document.createElement("span");
+                    nameEl.className = "font-semibold text-[15px] text-white truncate";
+                    nameEl.textContent = (post.author && post.author.displayName) || "Foydalanuvchi";
+                    authorInfo.appendChild(nameEl);
+
+                    if (post.author && post.author.verified) {
+                        authorInfo.appendChild(Utils.verifiedBadge());
+                    }
+
+                    const usernameEl = document.createElement("span");
+                    usernameEl.className = "text-zinc-500 text-[14px] truncate";
+                    usernameEl.textContent = (post.author && post.author.username) ? `@${post.author.username}` : "";
+                    if (usernameEl.textContent) authorInfo.appendChild(usernameEl);
+
+                    const dot = document.createElement("span");
+                    dot.className = "text-zinc-600 text-[13px]";
+                    dot.textContent = "·";
+                    authorInfo.appendChild(dot);
+
+                    const timeEl = document.createElement("span");
+                    timeEl.className = "text-zinc-500 text-[13px] shrink-0";
+                    timeEl.textContent = Utils.relativeTime(post.createdAt);
+                    authorInfo.appendChild(timeEl);
+
+                    if (Utils.isPostEdited(post)) {
+                        const editedEl = document.createElement("span");
+                        editedEl.className = "post-edited-flag text-zinc-600 text-[12px]";
+                        editedEl.textContent = "(tahrirlangan)";
+                        authorInfo.appendChild(editedEl);
+                    }
+
+                    headerMeta.appendChild(authorInfo);
+
+                    if (isOwner) {
+                        const menuBtn = document.createElement("button");
+                        menuBtn.type = "button";
+                        menuBtn.dataset.action = "menu";
+                        menuBtn.setAttribute("aria-label", "Post menyusi");
+                        menuBtn.className = "p-1.5 -mr-1.5 rounded-full text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900 shrink-0 tap";
+                        menuBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>`;
+                        headerMeta.appendChild(menuBtn);
+                    }
+
+                    const textEl = document.createElement("p");
+                    textEl.className = `post-text ${isDetail ? "text-[16px]" : "text-[15px]"} leading-relaxed text-zinc-100 whitespace-pre-wrap break-words`;
+                    textEl.textContent = post.text || "";
+
+                    const actionsBar = this.buildActions(post, isDetail);
+
+                    if (isDetail) {
+                        const topRow = document.createElement("div");
+                        topRow.className = "flex items-center gap-3";
+                        topRow.appendChild(Utils.createAvatar(post.author, "w-11 h-11"));
+                        headerMeta.classList.add("flex-1");
+                        topRow.appendChild(headerMeta);
+                        article.append(topRow, textEl, actionsBar);
+                    } else {
+                        const avatar = Utils.createAvatar(post.author, "w-10 h-10");
+                        const contentCol = document.createElement("div");
+                        contentCol.className = "flex-1 min-w-0 flex flex-col gap-1.5";
+                        contentCol.append(headerMeta, textEl, actionsBar);
+                        article.append(avatar, contentCol);
+                    }
+
+                    return article;
+                },
+
+                buildActions(post, isDetail) {
+                    const bar = document.createElement("div");
+                    bar.className = `flex items-center justify-between pt-2 text-zinc-500 ${isDetail ? "border-t border-zinc-900 mt-1" : "pr-1"}`;
+
+                    const likeBtn = this.actionButton("like", post.liked ? "text-red-500" : "hover:text-red-400",
+                        `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="${post.liked ? "currentColor" : "none"}" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
+                        Utils.formatCount(post.likesCount), "like-count", "Like"
+                    );
+
+                    const commentBtn = this.actionButton("comment", "hover:text-sky-400",
+                        `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" class="-scale-x-100"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+                        Utils.formatCount(post.commentsCount), "comment-count", "Izoh"
+                    );
+
+                    const viewStat = document.createElement("span");
+                    viewStat.className = "flex items-center gap-1.5 text-[13px] tabular-nums select-none";
+                    viewStat.setAttribute("aria-label", "Ko'rishlar");
+                    viewStat.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+                    const viewCount = document.createElement("span");
+                    viewCount.className = "view-count";
+                    viewCount.textContent = Utils.formatCount(post.viewsCount);
+                    viewStat.appendChild(viewCount);
+
+                    const shareBtn = this.actionButton("share", "hover:text-emerald-400",
+                        `<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+                        null, null, "Ulashish"
+                    );
+
+                    const saveBtn = this.actionButton("save", post.saved ? "text-white" : "hover:text-zinc-200",
+                        `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="${post.saved ? "currentColor" : "none"}" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`,
+                        null, null, "Saqlash"
+                    );
+
+                    bar.append(likeBtn, commentBtn, viewStat, shareBtn, saveBtn);
+                    return bar;
+                },
+
+                actionButton(action, extraClass, svgMarkup, countText, countClass, ariaLabel) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.dataset.action = action;
+                    btn.setAttribute("aria-label", ariaLabel);
+                    btn.className = `flex items-center gap-1.5 py-1 pr-1 text-[13px] tabular-nums transition-colors tap ${extraClass}`;
+                    btn.innerHTML = svgMarkup;
+                    if (countText !== null) {
+                        const span = document.createElement("span");
+                        span.className = countClass;
+                        span.textContent = countText;
+                        btn.appendChild(span);
+                    }
+                    return btn;
+                },
+
+                syncUI(postId) {
+                    const post = state.postsById.get(postId);
+                    if (!post) return;
+                    const escapedId = CSS.escape(postId);
+                    document.querySelectorAll(`article[data-post-id="${escapedId}"]`).forEach((el) => {
+                        const textEl = el.querySelector(".post-text");
+                        if (textEl) textEl.textContent = post.text || "";
+
+                        const likeBtn = el.querySelector('[data-action="like"]');
+                        if (likeBtn) {
+                            likeBtn.classList.toggle("text-red-500", Boolean(post.liked));
+                            likeBtn.classList.toggle("hover:text-red-400", !post.liked);
+                            const svg = likeBtn.querySelector("svg");
+                            if (svg) svg.setAttribute("fill", post.liked ? "currentColor" : "none");
+                            const count = likeBtn.querySelector(".like-count");
+                            if (count) count.textContent = Utils.formatCount(post.likesCount);
+                        }
+
+                        const commentCount = el.querySelector(".comment-count");
+                        if (commentCount) commentCount.textContent = Utils.formatCount(post.commentsCount);
+
+                        const viewCount = el.querySelector(".view-count");
+                        if (viewCount) viewCount.textContent = Utils.formatCount(post.viewsCount);
+
+                        const saveBtn = el.querySelector('[data-action="save"]');
+                        if (saveBtn) {
+                            saveBtn.classList.toggle("text-white", Boolean(post.saved));
+                            saveBtn.classList.toggle("hover:text-zinc-200", !post.saved);
+                            const svg = saveBtn.querySelector("svg");
+                            if (svg) svg.setAttribute("fill", post.saved ? "currentColor" : "none");
+                        }
+                    });
+
+                    if (state.detailPostId === postId) {
+                        dom.detailCommentsCount.textContent = `${post.commentsCount || 0} ta`;
+                    }
+                },
+
+                removeFromDOM(postId) {
+                    const escapedId = CSS.escape(postId);
+                    document.querySelectorAll(`article[data-post-id="${escapedId}"]`).forEach((el) => el.remove());
+                    state.postsById.delete(postId);
+                    state.feedOrder = state.feedOrder.filter((id) => id !== postId);
+                    if (state.feedOrder.length === 0) {
+                        dom.feedEmpty.classList.remove("hidden");
+                    }
+                }
+            };
+
+            // Post amallari (Like, Save, Share, Menu)
+            const PostActions = {
+                async handleClick(e) {
+                    const article = e.target.closest("article[data-post-id]");
+                    if (!article) return;
+                    const postId = article.dataset.postId;
+                    const post = state.postsById.get(postId);
+                    if (!post) return;
+
+                    const actionBtn = e.target.closest("[data-action]");
+                    if (!actionBtn) {
+                        if (state.activeView !== "detail") {
+                            PostDetail.open(postId);
+                        }
+                        return;
+                    }
+
+                    e.stopPropagation();
+                    const action = actionBtn.dataset.action;
+
+                    if (action === "like") await this.toggleLike(post);
+                    else if (action === "save") await this.toggleSave(post);
+                    else if (action === "share") {
+                        TelegramBridge.haptic("impact", "light");
+                        TelegramBridge.sharePost(post);
+                    } else if (action === "comment") {
+                        if (state.activeView !== "detail") {
+                            PostDetail.open(postId, { focusInput: true });
+                        } else {
+                            dom.commentInput.focus();
+                        }
+                    } else if (action === "menu") {
+                        Menu.open(postId);
+                    }
+                },
+
+                async toggleLike(post) {
+                    if (state.inFlightLikes.has(post.id)) return;
+                    state.inFlightLikes.add(post.id);
+
+                    const prevLiked = Boolean(post.liked);
+                    const prevCount = Number(post.likesCount || 0);
+
+                    // Optimistic UI
+                    post.liked = !prevLiked;
+                    post.likesCount = Math.max(0, prevCount + (post.liked ? 1 : -1));
+                    PostRenderer.syncUI(post.id);
+                    if (post.liked) TelegramBridge.haptic("impact", "light");
+
+                    try {
+                        const res = await ApiClient.request(`/posts/${encodeURIComponent(post.id)}/like`, {
+                            method: post.liked ? "POST" : "DELETE"
+                        });
+                        if (res && typeof res.liked === "boolean") post.liked = res.liked;
+                        if (res && typeof res.likesCount === "number") post.likesCount = res.likesCount;
+                        PostRenderer.syncUI(post.id);
+                    } catch (err) {
+                        // Server xatosida avvalgi holat tiklanadi
+                        post.liked = prevLiked;
+                        post.likesCount = prevCount;
+                        PostRenderer.syncUI(post.id);
+                        UI.toast(err.message || "Like bajarilmadi", "error");
+                        console.error("Like xatosi:", err);
+                    } finally {
+                        state.inFlightLikes.delete(post.id);
+                    }
+                },
+
+                async toggleSave(post) {
+                    if (state.inFlightSaves.has(post.id)) return;
+                    state.inFlightSaves.add(post.id);
+
+                    const prevSaved = Boolean(post.saved);
+                    post.saved = !prevSaved;
+                    PostRenderer.syncUI(post.id);
+                    TelegramBridge.haptic("selection");
+
+                    try {
+                        const res = await ApiClient.request(`/posts/${encodeURIComponent(post.id)}/save`, {
+                            method: post.saved ? "POST" : "DELETE"
+                        });
+                        if (res && typeof res.saved === "boolean") post.saved = res.saved;
+                        PostRenderer.syncUI(post.id);
+                        UI.toast(post.saved ? "Post saqlandi" : "Saqlashdan olib tashlandi", "ok");
+                    } catch (err) {
+                        post.saved = prevSaved;
+                        PostRenderer.syncUI(post.id);
+                        UI.toast(err.message || "Saqlashda xatolik", "error");
+                        console.error("Save xatosi:", err);
+                    } finally {
+                        state.inFlightSaves.delete(post.id);
+                    }
+                }
+            };
+
+            
+            // Lenta boshqaruvi (Cursor Pagination + Infinite Scroll)
+            const Feed = {
+                sentinelObserver: null,
+
+                init() {
+                    if ("IntersectionObserver" in window) {
+                        this.sentinelObserver = new IntersectionObserver((entries) => {
+                            if (entries[0].isIntersecting && state.activeView === "home" && state.feedHasMore && !state.feedLoading) {
+                                this.loadMore();
+                            }
+                        }, { rootMargin: "220px 0px" });
+                        this.sentinelObserver.observe(dom.feedSentinel);
+                    }
+                },
+
+                async loadInitial() {
+                    state.feedCursor = null;
+                    state.feedHasMore = true;
+                    state.feedOrder = [];
+                    state.pendingNewPosts = [];
+                    dom.newPostsBannerWrap.classList.add("hidden");
+                    dom.feedList.replaceChildren();
+                    dom.feedError.classList.add("hidden");
+                    dom.feedEmpty.classList.add("hidden");
+                    dom.feedSkeleton.classList.remove("hidden");
+
+                    await this.fetchPage(true);
+                    dom.feedSkeleton.classList.add("hidden");
+                },
+
+                async loadMore() {
+                    if (state.feedLoading || !state.feedHasMore) return;
+                    dom.feedMoreLoader.classList.remove("hidden");
+                    await this.fetchPage(false);
+                    dom.feedMoreLoader.classList.add("hidden");
+                },
+
+                async fetchPage(isFirst) {
+                    state.feedLoading = true;
+                    try {
+                        const params = new URLSearchParams({ limit: String(APP_CONFIG.pageSize) });
+                        if (state.feedCursor && !isFirst) params.set("cursor", state.feedCursor);
+
+                        const data = await ApiClient.request(`/posts?${params.toString()}`);
+                        const items = Array.isArray(data.items) ? data.items : [];
+
+                        for (const post of items) {
+                            if (state.postsById.has(post.id)) {
+                                Object.assign(state.postsById.get(post.id), post);
+                                PostRenderer.syncUI(post.id);
+                                continue;
+                            }
+                            state.postsById.set(post.id, post);
+                            state.feedOrder.push(post.id);
+                            const el = PostRenderer.build(post);
+                            dom.feedList.appendChild(el);
+                            ViewTracker.observe(el);
+                        }
+
+                        state.feedCursor = data.nextCursor || null;
+                        state.feedHasMore = Boolean(data.nextCursor);
+                        if (state.feedOrder.length === 0) {
+                            dom.feedEmpty.classList.remove("hidden");
+                        }
+                    } catch (err) {
+                        console.error("Lentani yuklashda xato:", err);
+                        if (isFirst) {
+                            dom.feedErrorText.textContent = err.message || "Lentani yuklab bo‘lmadi.";
+                            dom.feedError.classList.remove("hidden");
+                        } else {
+                            UI.toast(err.message || "Qo‘shimcha postlar yuklanmadi", "error");
+                        }
+                    } finally {
+                        state.feedLoading = false;
+                    }
+                },
+
+                prependPost(post, { forceScrollTop = false } = {}) {
+                    if (state.postsById.has(post.id)) return;
+                    state.postsById.set(post.id, post);
+                    state.feedOrder.unshift(post.id);
+                    dom.feedEmpty.classList.add("hidden");
+
+                    const el = PostRenderer.build(post);
+                    el.classList.add("fade-slide");
+                    dom.feedList.prepend(el);
+                    ViewTracker.observe(el);
+
+                    if (forceScrollTop) {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                },
+
+                queueIncomingPost(post) {
+                    if (state.postsById.has(post.id) || state.pendingNewPosts.some((p) => p.id === post.id)) return;
+                    // Foydalanuvchi tepada bo'lsa darhol ko'rsatish, aks holda scrollni buzmaslik uchun tugma chiqarish
+                    if (state.activeView === "home" && window.scrollY < 80) {
+                        this.prependPost(post);
+                        return;
+                    }
+                    state.pendingNewPosts.unshift(post);
+                    dom.newPostsText.textContent = `${state.pendingNewPosts.length} ta yangi post`;
+                    dom.newPostsBannerWrap.classList.remove("hidden");
+                },
+
+                flushPendingPosts() {
+                    const list = state.pendingNewPosts.slice().reverse();
+                    state.pendingNewPosts = [];
+                    dom.newPostsBannerWrap.classList.add("hidden");
+                    list.forEach((p) => this.prependPost(p));
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+            };
+
+            // Post yaratish / tahrirlash Bottom Sheet
+            const PostSheet = {
+                openCreate() {
+                    if (state.sheetSubmitting) return;
+                    state.sheetMode = "create";
+                    state.editingPostId = null;
+                    dom.sheetTitle.textContent = "Yangi post";
+                    dom.sheetSubmitText.textContent = "Post yaratish";
+                    dom.sheetTextarea.value = "";
+                    this.open();
+                },
+
+                openEdit(post) {
+                    if (state.sheetSubmitting) return;
+                    state.sheetMode = "edit";
+                    state.editingPostId = post.id;
+                    dom.sheetTitle.textContent = "Postni tahrirlash";
+                    dom.sheetSubmitText.textContent = "Saqlash";
+                    dom.sheetTextarea.value = post.text || "";
+                    this.open();
+                },
+
+                open() {
+                    clearTimeout(state.sheetCloseTimer);
+                    state.sheetOpen = true;
+                    dom.sheetError.classList.add("hidden");
+                    this.updateState();
+                    TelegramBridge.haptic("impact", "light");
+
+                    dom.sheetOverlay.classList.remove("pointer-events-none");
+                    dom.sheetOverlay.setAttribute("aria-hidden", "false");
+                    document.body.classList.add("overflow-hidden");
+
+                    requestAnimationFrame(() => {
+                        dom.sheetBackdrop.classList.replace("opacity-0", "opacity-100");
+                        dom.sheetPanel.classList.replace("translate-y-full", "translate-y-0");
+                    });
+
+                    setTimeout(() => {
+                        if (state.sheetOpen) dom.sheetTextarea.focus();
+                    }, 260);
+                },
+
+                close(force = false) {
+                    if (!state.sheetOpen || (state.sheetSubmitting && !force)) return;
+                    state.sheetOpen = false;
+                    dom.sheetTextarea.blur();
+                    dom.sheetBackdrop.classList.replace("opacity-100", "opacity-0");
+                    dom.sheetPanel.style.transform = "";
+                    dom.sheetPanel.classList.replace("translate-y-0", "translate-y-full");
+                    document.body.classList.remove("overflow-hidden");
+
+                    clearTimeout(state.sheetCloseTimer);
+                    state.sheetCloseTimer = setTimeout(() => {
+                        if (!state.sheetOpen) {
+                            dom.sheetOverlay.classList.add("pointer-events-none");
+                            dom.sheetOverlay.setAttribute("aria-hidden", "true");
+                        }
+                    }, 350);
+                },
+
+                updateState() {
+                    const len = dom.sheetTextarea.value.length;
+                    const valid = dom.sheetTextarea.value.trim().length > 0 && len <= APP_CONFIG.maxPostLength;
+                    dom.sheetCharCount.textContent = `${len} / ${APP_CONFIG.maxPostLength}`;
+                    dom.sheetSubmitBtn.disabled = !valid || state.sheetSubmitting;
+                    if (valid) dom.sheetError.classList.add("hidden");
+                },
+
+                setSubmitting(active) {
+                    state.sheetSubmitting = active;
+                    dom.sheetTextarea.disabled = active;
+                    dom.sheetCancelBtn.disabled = active;
+                    dom.sheetSubmitBtn.disabled = active || dom.sheetTextarea.value.trim().length === 0;
+                    dom.sheetSpinner.classList.toggle("hidden", !active);
+                    dom.sheetSubmitText.textContent = active
+                        ? "Yuborilmoqda..."
+                        : (state.sheetMode === "edit" ? "Saqlash" : "Post yaratish");
+                },
+
+                async submit() {
+                    if (state.sheetSubmitting) return;
+                    const text = dom.sheetTextarea.value.trim();
+                    if (!text) {
+                        dom.sheetError.textContent = "Post matni bo‘sh bo‘lishi mumkin emas.";
+                        dom.sheetError.classList.remove("hidden");
+                        dom.sheetTextarea.classList.remove("shake");
+                        void dom.sheetTextarea.offsetWidth;
+                        dom.sheetTextarea.classList.add("shake");
+                        dom.sheetTextarea.focus();
+                        return;
+                    }
+
+                    this.setSubmitting(true);
+                    try {
+                        if (state.sheetMode === "create") {
+                            const data = await ApiClient.request("/posts", {
+                                method: "POST",
+                                body: { text }
+                            });
+                            if (!data || !data.post) throw new Error("Server noto‘g‘ri javob qaytardi.");
+                            Feed.prependPost(data.post, { forceScrollTop: true });
+                            dom.sheetTextarea.value = "";
+                            TelegramBridge.haptic("notification", "success");
+                            UI.toast("Post joylandi", "ok");
+                        } else if (state.sheetMode === "edit" && state.editingPostId) {
+                            const data = await ApiClient.request(`/posts/${encodeURIComponent(state.editingPostId)}`, {
+                                method: "PATCH",
+                                body: { text }
+                            });
+                            if (!data || !data.post) throw new Error("Server noto‘g‘ri javob qaytardi.");
+                            const existing = state.postsById.get(state.editingPostId);
+                            if (existing) Object.assign(existing, data.post);
+                            else state.postsById.set(data.post.id, data.post);
+                            PostRenderer.syncUI(data.post.id);
+                            if (state.detailPostId === data.post.id) {
+                                dom.detailPostContainer.replaceChildren(PostRenderer.build(data.post, { isDetail: true }));
+                            }
+                            TelegramBridge.haptic("notification", "success");
+                            UI.toast("Post yangilandi", "ok");
+                        }
+                        this.setSubmitting(false);
+                        this.close(true);
+                    } catch (err) {
+                        console.error("Post yuborishda xato:", err);
+                        dom.sheetError.textContent = err.message || "Saqlab bo‘lmadi. Qayta urinib ko‘ring.";
+                        dom.sheetError.classList.remove("hidden");
+                        TelegramBridge.haptic("notification", "error");
+                        this.setSubmitting(false);
+                    }
+                }
+            };
+
+            // Owner post menyusi (Edit / Delete)
+            const Menu = {
+                open(postId) {
+                    const post = state.postsById.get(postId);
+                    if (!post || !state.currentUser || !post.author || post.author.id !== state.currentUser.id) return;
+                    state.menuPostId = postId;
+                    dom.menuOverlay.classList.remove("pointer-events-none");
+                    dom.menuOverlay.setAttribute("aria-hidden", "false");
+                    requestAnimationFrame(() => {
+                        dom.menuBackdrop.classList.replace("opacity-0", "opacity-100");
+                        dom.menuPanel.classList.replace("translate-y-full", "translate-y-0");
+                    });
+                },
+
+                close() {
+                    dom.menuBackdrop.classList.replace("opacity-100", "opacity-0");
+                    dom.menuPanel.classList.replace("translate-y-0", "translate-y-full");
+                    setTimeout(() => {
+                        dom.menuOverlay.classList.add("pointer-events-none");
+                        dom.menuOverlay.setAttribute("aria-hidden", "true");
+                    }, 280);
+                },
+
+                editSelected() {
+                    const post = state.postsById.get(state.menuPostId);
+                    this.close();
+                    if (post) PostSheet.openEdit(post);
+                },
+
+                askDeleteSelected() {
+                    const postId = state.menuPostId;
+                    this.close();
+                    if (!postId) return;
+                    state.deletePostId = postId;
+                    dom.confirmOverlay.classList.remove("hidden");
+                    dom.confirmOverlay.setAttribute("aria-hidden", "false");
+                },
+
+                cancelDelete() {
+                    if (state.deleting) return;
+                    state.deletePostId = null;
+                    dom.confirmOverlay.classList.add("hidden");
+                    dom.confirmOverlay.setAttribute("aria-hidden", "true");
+                },
+
+                async confirmDelete() {
+                    if (state.deleting || !state.deletePostId) return;
+                    const postId = state.deletePostId;
+                    state.deleting = true;
+                    dom.confirmCancelBtn.disabled = true;
+                    dom.confirmDeleteBtn.disabled = true;
+                    dom.confirmSpinner.classList.remove("hidden");
+                    dom.confirmDeleteText.textContent = "O‘chirilmoqda...";
+
+                    try {
+                        await ApiClient.request(`/posts/${encodeURIComponent(postId)}`, { method: "DELETE" });
+                        PostRenderer.removeFromDOM(postId);
+                        if (state.detailPostId === postId) {
+                            PostDetail.close();
+                        }
+                        TelegramBridge.haptic("notification", "success");
+                        UI.toast("Post o‘chirildi", "ok");
+                    } catch (err) {
+                        console.error("Post o'chirishda xato:", err);
+                        UI.toast(err.message || "Postni o‘chirib bo‘lmadi", "error");
+                    } finally {
+                        state.deleting = false;
+                        dom.confirmCancelBtn.disabled = false;
+                        dom.confirmDeleteBtn.disabled = false;
+                        dom.confirmSpinner.classList.add("hidden");
+                        dom.confirmDeleteText.textContent = "O‘chirish";
+                        this.cancelDelete();
+                    }
+                }
+            };
+
+            // Post Detail & daraxtsimon izohlar / javoblar (Replies)
+            const PostDetail = {
+                async open(postId, { focusInput = false, highlightCommentId = null } = {}) {
+                    if (state.activeView === "home") {
+                        state.savedScrollY = window.scrollY;
+                    }
+                    state.detailPostId = postId;
+                    state.highlightCommentId = highlightCommentId;
+                    state.commentsById.clear();
+                    state.commentsCursor = null;
+                    state.commentsHasMore = false;
+                    this.clearReply();
+
+                    dom.commentError.classList.add("hidden");
+                    dom.commentsEmpty.classList.add("hidden");
+                    dom.commentsError.classList.add("hidden");
+                    dom.commentsMoreWrap.classList.add("hidden");
+                    dom.commentsList.replaceChildren();
+
+                    UI.showView("detail");
+                    window.scrollTo(0, 0);
+
+                    let post = state.postsById.get(postId);
+                    if (post) {
+                        dom.detailPostContainer.replaceChildren(PostRenderer.build(post, { isDetail: true }));
+                        dom.detailCommentsCount.textContent = `${post.commentsCount || 0} ta`;
+                        ViewTracker.schedule(postId);
+                    } else {
+                        dom.detailPostContainer.innerHTML = `<div class="px-4 py-5 space-y-3"><div class="flex gap-3 items-center"><div class="w-11 h-11 rounded-full skeleton"></div><div class="h-4 w-40 rounded skeleton"></div></div><div class="h-4 w-full rounded skeleton"></div><div class="h-4 w-3/4 rounded skeleton"></div></div>`;
+                    }
+
+                    // Serverdan yangilangan postni olish
+                    try {
+                        const res = await ApiClient.request(`/posts/${encodeURIComponent(postId)}`);
+                        if (state.detailPostId !== postId) return;
+                        if (res && res.post) {
+                            post = res.post;
+                            state.postsById.set(post.id, post);
+                            dom.detailPostContainer.replaceChildren(PostRenderer.build(post, { isDetail: true }));
+                            dom.detailCommentsCount.textContent = `${post.commentsCount || 0} ta`;
+                            ViewTracker.schedule(postId);
+                        }
+                    } catch (err) {
+                        console.error("Post detalini yuklashda xato:", err);
+                        if (!post) {
+                            dom.detailPostContainer.innerHTML = `<div class="px-6 py-12 text-center text-sm text-zinc-400">Post topilmadi yoki o‘chirilgan.</div>`;
+                            return;
+                        }
+                    }
+
+                    await this.loadComments(true);
+                    if (focusInput) dom.commentInput.focus();
+                },
+
+                close() {
+                    if (state.activeView !== "detail") return;
+                    state.detailPostId = null;
+                    state.highlightCommentId = null;
+                    this.clearReply();
+                    dom.commentInput.value = "";
+                    dom.commentSubmitBtn.disabled = true;
+
+                    
+                    // URL query paramlarini tozalash (deep linkdan ochilgan bo'lsa)
+                    if (window.location.search.includes("post=")) {
+                        window.history.replaceState({}, "", window.location.pathname);
+                    }
+
+                    UI.showView("home");
+                    requestAnimationFrame(() => window.scrollTo(0, state.savedScrollY));
+                },
+
+                async loadComments(isFirst) {
+                    if (!state.detailPostId || state.commentsLoading) return;
+                    state.commentsLoading = true;
+                    if (isFirst) dom.commentsSkeleton.classList.remove("hidden");
+                    dom.commentsError.classList.add("hidden");
+
+                    try {
+                        const params = new URLSearchParams({ limit: String(APP_CONFIG.commentsPageSize) });
+                        if (state.commentsCursor && !isFirst) params.set("cursor", state.commentsCursor);
+
+                        const data = await ApiClient.request(`/posts/${encodeURIComponent(state.detailPostId)}/comments?${params.toString()}`);
+                        const items = Array.isArray(data.items) ? data.items : [];
+                        items.forEach((c) => state.commentsById.set(c.id, c));
+
+                        state.commentsCursor = data.nextCursor || null;
+                        state.commentsHasMore = Boolean(data.nextCursor);
+                        dom.commentsMoreWrap.classList.toggle("hidden", !state.commentsHasMore);
+
+                        this.renderCommentsTree();
+
+                        if (state.highlightCommentId) {
+                            const target = dom.commentsList.querySelector(`[data-comment-id="${CSS.escape(state.highlightCommentId)}"]`);
+                            if (target) {
+                                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                                target.classList.add("comment-highlight");
+                                state.highlightCommentId = null;
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Izohlarni yuklashda xato:", err);
+                        dom.commentsErrorText.textContent = err.message || "Izohlarni yuklab bo‘lmadi.";
+                        dom.commentsError.classList.remove("hidden");
+                    } finally {
+                        state.commentsLoading = false;
+                        dom.commentsSkeleton.classList.add("hidden");
+                    }
+                },
+
+                renderCommentsTree() {
+                    dom.commentsList.replaceChildren();
+                    const all = Array.from(state.commentsById.values());
+                    if (all.length === 0) {
+                        dom.commentsEmpty.classList.remove("hidden");
+                        return;
+                    }
+                    dom.commentsEmpty.classList.add("hidden");
+
+                    const childrenMap = new Map();
+                    const roots = [];
+
+                    for (const c of all) {
+                        if (c.parentId && state.commentsById.has(c.parentId)) {
+                            if (!childrenMap.has(c.parentId)) childrenMap.set(c.parentId, []);
+                            childrenMap.get(c.parentId).push(c);
+                        } else {
+                            roots.push(c);
+                        }
+                    }
+
+                    const appendNode = (comment, parentEl, depth) => {
+                        const node = document.createElement("div");
+                        node.dataset.commentId = comment.id;
+                        node.className = depth === 0 ? "px-4 py-3.5" : "pt-3 pb-1";
+
+                        const row = document.createElement("div");
+                        row.className = "flex gap-2.5";
+
+                        const avatar = Utils.createAvatar(comment.author, depth === 0 ? "w-8 h-8" : "w-7 h-7");
+                        const body = document.createElement("div");
+                        body.className = "flex-1 min-w-0";
+
+                        const meta = document.createElement("div");
+                        meta.className = "flex items-center gap-1.5 flex-wrap";
+
+                        const name = document.createElement("span");
+                        name.className = "font-semibold text-[14px] text-white";
+                        name.textContent = (comment.author && comment.author.displayName) || "Foydalanuvchi";
+                        meta.appendChild(name);
+
+                        if (comment.author && comment.author.verified) {
+                            meta.appendChild(Utils.verifiedBadge());
+                        }
+
+                        if (comment.author && comment.author.username) {
+                            const uname = document.createElement("span");
+                            uname.className = "text-zinc-500 text-[13px]";
+                            uname.textContent = `@${comment.author.username}`;
+                            meta.appendChild(uname);
+                        }
+
+                        const time = document.createElement("span");
+                        time.className = "text-zinc-600 text-[12px]";
+                        time.textContent = `· ${Utils.relativeTime(comment.createdAt)}`;
+                        meta.appendChild(time);
+
+                        const text = document.createElement("p");
+                        text.className = "text-[14.5px] leading-relaxed text-zinc-200 whitespace-pre-wrap break-words mt-0.5";
+                        text.textContent = comment.text || "";
+
+                        const replyBtn = document.createElement("button");
+                        replyBtn.type = "button";
+                        replyBtn.className = "mt-1.5 text-[12.5px] font-medium text-zinc-500 hover:text-zinc-200 tap";
+                        replyBtn.textContent = "Javob yozish";
+                        replyBtn.addEventListener("click", () => {
+                            this.setReply(comment);
+                        });
+
+                        body.append(meta, text, replyBtn);
+                        row.append(avatar, body);
+                        node.appendChild(row);
+
+                        const children = childrenMap.get(comment.id) || [];
+                        if (children.length > 0) {
+                            const branch = document.createElement("div");
+                            branch.className = depth < 2 ? "thread-children mt-1" : "mt-1";
+                            children.forEach((child) => appendNode(child, branch, depth + 1));
+                            node.appendChild(branch);
+                        }
+
+                        parentEl.appendChild(node);
+                    };
+
+                    roots.forEach((root) => appendNode(root, dom.commentsList, 0));
+                },
+
+                setReply(comment) {
+                    const label = (comment.author && comment.author.username)
+                        ? `@${comment.author.username}`
+                        : ((comment.author && comment.author.displayName) || "izoh");
+                    state.replyTo = { id: comment.id, label };
+                    dom.replyToLabel.textContent = `${label} ga javob yozilmoqda`;
+                    dom.replyIndicator.classList.remove("hidden");
+                    dom.commentInput.placeholder = `${label} ga javob...`;
+                    dom.commentInput.focus();
+                },
+
+                clearReply() {
+                    state.replyTo = null;
+                    dom.replyIndicator.classList.add("hidden");
+                    dom.commentInput.placeholder = "Izoh yozing...";
+                },
+
+                async submitComment(e) {
+                    e.preventDefault();
+                    if (state.submittingComment || !state.detailPostId) return;
+
+                    const text = dom.commentInput.value.trim();
+                    if (!text) return;
+
+                    state.submittingComment = true;
+                    dom.commentSubmitBtn.disabled = true;
+                    dom.commentInput.disabled = true;
+                    dom.commentSpinner.classList.remove("hidden");
+                    dom.commentError.classList.add("hidden");
+
+                    try {
+                        const res = await ApiClient.request(`/posts/${encodeURIComponent(state.detailPostId)}/comments`, {
+                            method: "POST",
+                            body: {
+                                text,
+                                parentId: state.replyTo ? state.replyTo.id : null
+                            }
+                        });
+                        if (!res || !res.comment) throw new Error("Izoh saqlanmadi.");
+
+                        state.commentsById.set(res.comment.id, res.comment);
+                        const post = state.postsById.get(state.detailPostId);
+                        if (post && typeof res.commentsCount === "number") {
+                            post.commentsCount = res.commentsCount;
+                            PostRenderer.syncUI(post.id);
+                        }
+
+                        dom.commentInput.value = "";
+                        dom.commentInput.style.height = "";
+                        this.clearReply();
+                        this.renderCommentsTree();
+                        TelegramBridge.haptic("notification", "success");
+                    } catch (err) {
+                        console.error("Izoh yuborishda xato:", err);
+                        dom.commentError.textContent = err.message || "Izoh yuborilmadi.";
+                        dom.commentError.classList.remove("hidden");
+                    } finally {
+                        state.submittingComment = false;
+                        dom.commentInput.disabled = false;
+                        dom.commentSpinner.classList.add("hidden");
+                        dom.commentSubmitBtn.disabled = dom.commentInput.value.trim().length === 0;
+                    }
+                }
+            };
+
+            // Qidiruv (foydalanuvchilar va postlar)
+            const Search = {
+                setTab(tab) {
+                    state.searchTab = tab;
+                    dom.searchView.querySelectorAll("[data-search-tab]").forEach((btn) => {
+                        const active = btn.dataset.searchTab === tab;
+                        btn.classList.toggle("border-white", active);
+                        btn.classList.toggle("text-white", active);
+                        btn.classList.toggle("border-transparent", !active);
+                        btn.classList.toggle("text-zinc-500", !active);
+                    });
+                    if (state.searchQuery) this.execute(state.searchQuery);
+                },
+
+                onInput() {
+                    const q = dom.searchInput.value.trim();
+                    state.searchQuery = q;
+                    dom.searchClearBtn.classList.toggle("hidden", q.length === 0);
+                    clearTimeout(state.searchDebounce);
+
+                    if (!q) {
+                        dom.searchResults.replaceChildren();
+                        dom.searchSkeleton.classList.add("hidden");
+                        dom.searchStatus.textContent = "Qidirish uchun kalit so‘z kiriting.";
+                        dom.searchStatus.classList.remove("hidden");
+                        return;
+                    }
+
+                    state.searchDebounce = setTimeout(() => this.execute(q), 320);
+                },
+
+                async execute(query) {
+                    if (state.searchAbort) state.searchAbort.abort();
+                    state.searchAbort = new AbortController();
+
+                    dom.searchResults.replaceChildren();
+                    dom.searchStatus.classList.add("hidden");
+                    dom.searchSkeleton.classList.remove("hidden");
+
+                    try {
+                        const params = new URLSearchParams({ q: query, type: state.searchTab, limit: "20" });
+                        const data = await ApiClient.request(`/search?${params.toString()}`, { signal: state.searchAbort.signal });
+
+                        if (state.searchTab === "posts") {
+                            const posts = Array.isArray(data.posts) ? data.posts : [];
+                            if (posts.length === 0) {
+                                dom.searchStatus.textContent = "Hech qanday post topilmadi.";
+                                dom.searchStatus.classList.remove("hidden");
+                            } else {
+                                posts.forEach((p) => {
+                                    state.postsById.set(p.id, p);
+                                    const el = PostRenderer.build(p);
+                                    dom.searchResults.appendChild(el);
+                                    ViewTracker.observe(el);
+                                });
+                            }
+                        } else {
+                            const users = Array.isArray(data.users) ? data.users : [];
+                            if (users.length === 0) {
+                                dom.searchStatus.textContent = "Hech qanday foydalanuvchi topilmadi.";
+                                dom.searchStatus.classList.remove("hidden");
+                            } else {
+                                users.forEach((u) => dom.searchResults.appendChild(this.buildUserRow(u)));
+                            }
+                        }
+                    } catch (err) {
+                        if (err.name === "AbortError") return;
+                        console.error("Qidiruv xatosi:", err);
+                        dom.searchStatus.textContent = err.message || "Qidiruvda xatolik yuz berdi.";
+                        dom.searchStatus.classList.remove("hidden");
+                    } finally {
+                        dom.searchSkeleton.classList.add("hidden");
+                    }
+                },
+
+                buildUserRow(user) {
+                    const row = document.createElement("div");
+                    row.className = "px-4 py-3.5 flex items-center justify-between gap-3";
+
+                    const link = document.createElement("a");
+                    link.href = `profil.html?id=${encodeURIComponent(user.id)}`;
+                    link.className = "flex items-center gap-3 min-w-0 flex-1";
+                    link.appendChild(Utils.createAvatar(user, "w-10 h-10"));
+
+                    const info = document.createElement("div");
+                    info.className = "min-w-0";
+
+                    const nameLine = document.createElement("div");
+                    nameLine.className = "flex items-center gap-1 min-w-0";
+                    const name = document.createElement("span");
+                    name.className = "font-semibold text-[15px] text-white truncate";
+                    name.textContent = user.displayName || "Foydalanuvchi";
+                    nameLine.appendChild(name);
+                    if (user.verified) nameLine.appendChild(Utils.verifiedBadge());
+
+                    const uname = document.createElement("div");
+                    uname.className = "text-xs text-zinc-500 truncate";
+                    uname.textContent = user.username ? `@${user.username}` : "";
+
+                    info.append(nameLine, uname);
+                    link.appendChild(info);
+                    row.appendChild(link);
+
+                    if (state.currentUser && user.id !== state.currentUser.id) {
+                        const followBtn = document.createElement("button");
+                        followBtn.type = "button";
+                        const updateBtn = (following) => {
+                            followBtn.textContent = following ? "Kuzatilmoqda" : "Kuzatish";
+                            followBtn.className = following
+                                ? "px-4 py-1.5 rounded-full border border-zinc-700 text-zinc-200 text-xs font-semibold shrink-0 tap"
+                                : "px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold shrink-0 tap";
+                        };
+                        updateBtn(Boolean(user.isFollowing));
+
+                        followBtn.addEventListener("click", async () => {
+                            if (state.inFlightFollows.has(user.id)) return;
+                            state.inFlightFollows.add(user.id);
+                            const prev = Boolean(user.isFollowing);
+                            user.isFollowing = !prev;
+                            updateBtn(user.isFollowing);
+                            try {
+                                const res = await ApiClient.request(`/users/${encodeURIComponent(user.id)}/follow`, {
+                                    method: user.isFollowing ? "POST" : "DELETE"
+                                });
+                                if (res && typeof res.following === "boolean") user.isFollowing = res.following;
+                                updateBtn(user.isFollowing);
+                                TelegramBridge.haptic("selection");
+                            } catch (err) {
+                                user.isFollowing = prev;
+                                updateBtn(prev);
+                                UI.toast(err.message || "Amal bajarilmadi", "error");
+                                console.error("Follow xatosi:", err);
+                            } finally {
+                                state.inFlightFollows.delete(user.id);
+                            }
+                        });
+                        row.appendChild(followBtn);
+                    }
+
+                    return row;
+                }
+            };
+
+        
+            // Real-time stream (fetch SSE + ko'rinishga bog'liq polling zaxirasi)
+            const Realtime = {
+                start() {
+                    this.connectStream();
+                    this.startPolling();
+                    document.addEventListener("visibilitychange", () => {
+                        if (document.hidden) {
+                            this.stopPolling();
+                        } else {
+                            this.refreshUnread();
+                            this.startPolling();
+                        }
+                    });
+                },
+
+                async connectStream() {
+                    if (!state.token || !window.ReadableStream) return;
+                    if (state.streamAbort) state.streamAbort.abort();
+                    state.streamAbort = new AbortController();
+
+                    try {
+                        const res = await fetch(`${APP_CONFIG.apiBaseUrl}/notifications/stream`, {
+                            headers: {
+                                "Accept": "text/event-stream",
+                                "Authorization": `Bearer ${state.token}`
+                            },
+                            signal: state.streamAbort.signal
+                        });
+                        if (!res.ok || !res.body) {
+                            UI.setConnectionStatus(false);
+                            return;
+                        }
+                        UI.setConnectionStatus(true);
+                        const reader = res.body.getReader();
+                        const decoder = new TextDecoder();
+                        let buffer = "";
+
+                        while (true) {
+                            const { value, done } = await reader.read();
+                            if (done) break;
+                            buffer += decoder.decode(value, { stream: true });
+                            const chunks = buffer.split("\n\n");
+                            buffer = chunks.pop() || "";
+
+                            for (const chunk of chunks) {
+                                let event = "message";
+                                let dataLine = "";
+                                for (const line of chunk.split("\n")) {
+                                    if (line.startsWith("event:")) event = line.slice(6).trim();
+                                    else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+                                }
+                                if (!dataLine) continue;
+                                try {
+                                    const payload = JSON.parse(dataLine);
+                                    if (event === "unread" && typeof payload.unreadCount === "number") {
+                                        UI.setUnreadBadge(payload.unreadCount);
+                                    } else if (event === "notification") {
+                                        UI.setUnreadBadge(
+                                            typeof payload.unreadCount === "number" ? payload.unreadCount : state.unreadCount + 1
+                                        );
+                                    } else if (event === "post" && payload.post) {
+                                        Feed.queueIncomingPost(payload.post);
+                                    }
+                                } catch (parseErr) {
+                                    console.warn("SSE JSON parse xatosi:", parseErr);
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        if (err.name !== "AbortError") {
+                            UI.setConnectionStatus(false);
+                            console.warn("SSE aloqa uzildi (polling ishlaydi):", err);
+                        }
+                    }
+                },
+
+                async refreshUnread() {
+                    if (!state.token || document.hidden) return;
+                    try {
+                        const data = await ApiClient.request("/notifications/unread-count");
+                        if (data && typeof data.unreadCount === "number") {
+                            UI.setUnreadBadge(data.unreadCount);
+                        }
+                    } catch (err) {
+                        console.warn("Unread sonini yangilab bo'lmadi:", err);
+                    }
+                },
+
+                startPolling() {
+                    this.stopPolling();
+                    state.pollTimer = setInterval(() => this.refreshUnread(), APP_CONFIG.pollIntervalMs);
+                },
+
+                stopPolling() {
+                    if (state.pollTimer) {
+                        clearInterval(state.pollTimer);
+                        state.pollTimer = null;
+                    }
+                }
+            };
+
+            // Telegram initData server tekshiruvi bilan avtorizatsiya
+            async function authenticate() {
+                dom.authOverlay.classList.remove("hidden");
+                dom.authSpinner.classList.remove("hidden");
+                dom.authRetryBtn.classList.add("hidden");
+                dom.authMessage.textContent = "Telegram orqali tekshirilmoqda...";
+
+                const initData = TelegramBridge.getInitData();
+                if (!initData) {
+                    dom.authSpinner.classList.add("hidden");
+                    dom.authMessage.textContent = "Ilovani Telegram Mini App ichidan oching.";
+                    dom.authRetryBtn.classList.remove("hidden");
+                    return false;
+                }
 
                 try {
-                    // Yuborish jarayoni (server API ulanganda shu yerga fetch qo'yiladi)
-                    await new Promise((resolve) => setTimeout(resolve, 450));
-
-                    const postEl = createPostElement(text);
-                    if (emptyState && !emptyState.classList.contains("hidden")) {
-                        emptyState.classList.add("hidden");
-                    }
-                    feed.prepend(postEl);
-
-                    postInput.value = "";
-                    haptic("notification", "success");
-
-                    setSubmittingUI(false);
-                    closeSheet(true);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                } catch (err) {
-                    console.error("Post yaratishda xatolik:", err);
-                    setSubmittingUI(false);
-                }
-            }
-
-            // Hodisalar
-            openSheetBtn.addEventListener("click", openSheet);
-            cancelPostBtn.addEventListener("click", () => closeSheet());
-            sheetBackdrop.addEventListener("click", () => closeSheet());
-            submitPostBtn.addEventListener("click", handleSubmit);
-            postInput.addEventListener("input", updateSubmitState);
-
-            // Klaviatura qisqa tugmalari
-            document.addEventListener("keydown", (e) => {
-                if (!isSheetOpen) return;
-                if (e.key === "Escape") {
-                    closeSheet();
-                } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                    e.preventDefault();
-                    handleSubmit();
-                }
-            });
-
-            // Tutqichdan pastga tortib yopish (mobil uchun)
-            let dragStartY = 0;
-            let dragDeltaY = 0;
-            sheetHandle.addEventListener("touchstart", (e) => {
-                if (isSubmitting) return;
-                dragStartY = e.touches[0].clientY;
-                dragDeltaY = 0;
-                sheetPanel.style.transition = "none";
-            }, { passive: true });
-
-            sheetHandle.addEventListener("touchmove", (e) => {
-                if (isSubmitting || dragStartY === 0) return;
-                const delta = e.touches[0].clientY - dragStartY;
-                if (delta > 0) {
-                    dragDeltaY = delta;
-                    sheetPanel.style.transform = `translateY(${delta}px)`;
-                }
-            }, { passive: true });
-
-            sheetHandle.addEventListener("touchend", () => {
-                if (dragStartY === 0) return;
-                sheetPanel.style.transition = "";
-                if (dragDeltaY > 90) {
-                    closeSheet();
-                } else {
-                    sheetPanel.style.transform = "";
-                }
-                dragStartY = 0;
-                dragDeltaY = 0;
-            });
-
-            // Mobil klaviatura ochilganda oynani klaviatura ustida ushlab turish
-            if (window.visualViewport) {
-                const syncViewport = () => {
-                    const vv = window.visualViewport;
-                    const keyboardOffset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-                    sheetOverlay.style.paddingBottom = `${keyboardOffset}px`;
-                    if (keyboardOffset > 100) {
-                        sheetPanel.style.maxHeight = `${Math.max(220, vv.height - 20)}px`;
-                    } else {
-                        sheetPanel.style.maxHeight = "";
-                    }
-                };
-                window.visualViewport.addEventListener("resize", syncViewport);
-                window.visualViewport.addEventListener("scroll", syncViewport);
-            }
-
-            // Lentadagi like tugmasini ishlatish
-            feed.addEventListener("click", (e) => {
-                const likeBtn = e.target.closest(".like-btn");
-                if (!likeBtn) return;
-
-                const article = likeBtn.closest("article");
-                const svg = likeBtn.querySelector("svg");
-                const countEl = article.querySelector(".likes-count");
-                let count = Number(countEl.dataset.count || 0);
-                const liked = likeBtn.classList.toggle("text-red-500");
-
-                if (liked) {
-                    svg.setAttribute("fill", "currentColor");
-                    count += 1;
-                    haptic("impact", "light");
-                } else {
-                    svg.setAttribute("fill", "none");
-                    count = Math.max(0, count - 1);
-                }
-
-                countEl.dataset.count = String(count);
-                countEl.textContent = count === 1 ? "1 like" : `${count} likes`;
-            });
-
-            // Pastki navigatsiya faol holatini almashtirish
-            const navButtons = document.querySelectorAll("nav button[data-tab]");
-            navButtons.forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    navButtons.forEach((b) => {
-                        b.classList.remove("text-white");
-                        b.classList.add("text-zinc-400");
-                        b.querySelector("span").classList.replace("font-semibold", "font-medium");
+                    const data = await ApiClient.request("/auth/telegram", {
+                        method: "POST",
+                        body: { initData }
                     });
-                    btn.classList.remove("text-zinc-400");
-                    btn.classList.add("text-white");
-                    btn.querySelector("span").classList.replace("font-medium", "font-semibold");
-                    haptic("impact", "light");
+                    if (!data || !data.token || !data.user) {
+                        throw new Error("Server autentifikatsiya ma’lumotlarini qaytarmadi.");
+                    }
+                    state.token = data.token;
+                    state.currentUser = data.user;
+                    UI.updateNavAvatar();
+                    UI.setUnreadBadge(data.unreadNotifications || 0);
+                    dom.authOverlay.classList.add("hidden");
+                    return true;
+                } catch (err) {
+                    console.error("Avtorizatsiya xatosi:", err);
+                    dom.authSpinner.classList.add("hidden");
+                    dom.authMessage.textContent = err.message || "Server bilan bog‘lanib bo‘lmadi.";
+                    dom.authRetryBtn.classList.remove("hidden");
+                    return false;
+                }
+            }
+
+            // Deep link parametrlarini tekshirish (?post=...&comment=... yoki startapp=post_...)
+            function checkDeepLinks() {
+                const params = new URLSearchParams(window.location.search);
+                let postId = params.get("post");
+                const commentId = params.get("comment");
+                const tab = params.get("tab");
+
+                if (!postId && TelegramBridge.tg && TelegramBridge.tg.initDataUnsafe) {
+                    const startParam = TelegramBridge.tg.initDataUnsafe.start_param || "";
+                    if (startParam.startsWith("post_")) {
+                        postId = startParam.slice(5);
+                    }
+                }
+
+                if (postId) {
+                    PostDetail.open(postId, { highlightCommentId: commentId });
+                } else if (tab === "search") {
+                    Navigation.goSearch();
+                }
+            }
+
+            // Hodisalarni bog'lash
+            function bindEvents() {
+                dom.authRetryBtn.addEventListener("click", async () => {
+                    if (await authenticate()) {
+                        await Feed.loadInitial();
+                        Realtime.start();
+                        checkDeepLinks();
+                    }
                 });
+
+                dom.headerBrand.addEventListener("click", () => {
+                    Navigation.goHome();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+
+                dom.bottomNav.querySelectorAll("button[data-nav]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        TelegramBridge.haptic("selection");
+                        if (btn.dataset.nav === "home") Navigation.goHome();
+                        else if (btn.dataset.nav === "search") Navigation.goSearch();
+                    });
+                });
+
+                dom.feedList.addEventListener("click", (e) => PostActions.handleClick(e));
+                dom.searchResults.addEventListener("click", (e) => PostActions.handleClick(e));
+                dom.detailPostContainer.addEventListener("click", (e) => PostActions.handleClick(e));
+
+                dom.feedRetryBtn.addEventListener("click", () => Feed.loadInitial());
+                dom.newPostsBanner.addEventListener("click", () => Feed.flushPendingPosts());
+
+                dom.createPostBtn.addEventListener("click", () => PostSheet.openCreate());
+                dom.sheetCancelBtn.addEventListener("click", () => PostSheet.close());
+                dom.sheetBackdrop.addEventListener("click", () => PostSheet.close());
+                dom.sheetSubmitBtn.addEventListener("click", () => PostSheet.submit());
+                dom.sheetTextarea.addEventListener("input", () => PostSheet.updateState());
+
+                // Bottom Sheet pastga tortib yopish
+                let startY = 0;
+                let deltaY = 0;
+                dom.sheetHandle.addEventListener("touchstart", (e) => {
+                    if (state.sheetSubmitting) return;
+                    startY = e.touches[0].clientY;
+                    deltaY = 0;
+                    dom.sheetPanel.style.transition = "none";
+                }, { passive: true });
+                dom.sheetHandle.addEventListener("touchmove", (e) => {
+                    if (state.sheetSubmitting || startY === 0) return;
+                    const diff = e.touches[0].clientY - startY;
+                    if (diff > 0) {
+                        deltaY = diff;
+                        dom.sheetPanel.style.transform = `translateY(${diff}px)`;
+                    }
+                }, { passive: true });
+                dom.sheetHandle.addEventListener("touchend", () => {
+                    if (startY === 0) return;
+                    dom.sheetPanel.style.transition = "";
+                    if (deltaY > 90) PostSheet.close();
+                    else dom.sheetPanel.style.transform = "";
+                    startY = 0;
+                    deltaY = 0;
+                });
+
+                // Post menyu va o'chirish tasdiqlash
+                dom.menuBackdrop.addEventListener("click", () => Menu.close());
+                dom.menuCancelBtn.addEventListener("click", () => Menu.close());
+                dom.menuEditBtn.addEventListener("click", () => Menu.editSelected());
+                dom.menuDeleteBtn.addEventListener("click", () => Menu.askDeleteSelected());
+                dom.confirmCancelBtn.addEventListener("click", () => Menu.cancelDelete());
+                dom.confirmDeleteBtn.addEventListener("click", () => Menu.confirmDelete());
+
+                // Detail va izohlar
+                dom.detailBackBtn.addEventListener("click", () => PostDetail.close());
+                dom.commentsMoreBtn.addEventListener("click", () => PostDetail.loadComments(false));
+                dom.commentsRetryBtn.addEventListener("click", () => PostDetail.loadComments(true));
+                dom.cancelReplyBtn.addEventListener("click", () => PostDetail.clearReply());
+                dom.commentForm.addEventListener("submit", (e) => PostDetail.submitComment(e));
+                dom.commentInput.addEventListener("input", () => {
+                    dom.commentInput.style.height = "auto";
+                    dom.commentInput.style.height = `${Math.min(112, dom.commentInput.scrollHeight)}px`;
+                    dom.commentSubmitBtn.disabled = dom.commentInput.value.trim().length === 0 || state.submittingComment;
+                });
+
+                
+                // Search
+                dom.searchInput.addEventListener("input", () => Search.onInput());
+                dom.searchClearBtn.addEventListener("click", () => {
+                    dom.searchInput.value = "";
+                    Search.onInput();
+                    dom.searchInput.focus();
+                });
+                dom.searchView.querySelectorAll("[data-search-tab]").forEach((btn) => {
+                    btn.addEventListener("click", () => Search.setTab(btn.dataset.searchTab));
+                });
+
+                // Klaviatura qisqa tugmalari
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") {
+                        if (state.sheetOpen) PostSheet.close();
+                        else if (!dom.confirmOverlay.classList.contains("hidden")) Menu.cancelDelete();
+                        else if (!dom.menuOverlay.classList.contains("pointer-events-none")) Menu.close();
+                        else if (state.activeView === "detail") PostDetail.close();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && state.sheetOpen) {
+                        e.preventDefault();
+                        PostSheet.submit();
+                    }
+                });
+
+                // Mobil klaviatura ochilganda Bottom Sheetni yuqorida ushlab turish
+                if (window.visualViewport) {
+                    const syncVV = () => {
+                        const vv = window.visualViewport;
+                        const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+                        dom.sheetOverlay.style.paddingBottom = `${kb}px`;
+                        dom.commentForm.style.bottom = `${kb}px`;
+                        if (kb > 100) {
+                            dom.sheetPanel.style.maxHeight = `${Math.max(220, vv.height - 20)}px`;
+                        } else {
+                            dom.sheetPanel.style.maxHeight = "";
+                        }
+                    };
+                    window.visualViewport.addEventListener("resize", syncVV);
+                    window.visualViewport.addEventListener("scroll", syncVV);
+                }
+            }
+
+            // Ishga tushirish
+            document.addEventListener("DOMContentLoaded", async () => {
+                TelegramBridge.init();
+                ViewTracker.init();
+                Feed.init();
+                bindEvents();
+
+                const ok = await authenticate();
+                if (!ok) return;
+
+                await Feed.loadInitial();
+                Realtime.start();
+                checkDeepLinks();
             });
-        });
+        })();
     </script>
 </body>
 </html>
