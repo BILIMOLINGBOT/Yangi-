@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Barcha o'qish/yozishlar faqat autentifikatsiyalangan server (Admin SDK) orqali bajariladi
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
