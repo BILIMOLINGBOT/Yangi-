@@ -41,8 +41,11 @@ app.use(
       if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
         return cb(null, true);
       }
-      return cb(new Error("CORS ruxsat berilmagan"));
+      const err = new Error("CORS ruxsat berilmagan");
+      err.status = 403;
+      return cb(err);
     },
+    credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Telegram-Init-Data"],
   })
@@ -98,6 +101,8 @@ function formatPublicUser(id, data) {
   if (!data) {
     return {
       id,
+      firstName: "",
+      lastName: "",
       displayName: "O‘chirilgan foydalanuvchi",
       username: "",
       photoUrl: "",
@@ -106,7 +111,12 @@ function formatPublicUser(id, data) {
   }
   return {
     id,
-    displayName: data.displayName || "Foydalanuvchi",
+    firstName: data.firstName || "",
+    lastName: data.lastName || "",
+    displayName:
+      data.displayName ||
+      [data.firstName, data.lastName].filter(Boolean).join(" ") ||
+      "Foydalanuvchi",
     username: data.username || "",
     photoUrl: data.photoUrl || "",
     verified: Boolean(data.verified),
@@ -168,18 +178,24 @@ async function hydratePosts(postSnaps, currentUserId) {
     const authorSnap = authorsMap.get(d.authorId);
     const likeSnap = likesMap.get(`${snap.id}_${currentUserId}`);
     const saveSnap = savesMap.get(`${snap.id}_${currentUserId}`);
+    const isLiked = Boolean(likeSnap && likeSnap.exists);
+    const isSaved = Boolean(saveSnap && saveSnap.exists);
 
     return {
       id: snap.id,
+      authorId: d.authorId,
       author: formatPublicUser(d.authorId, authorSnap && authorSnap.exists ? authorSnap.data() : null),
       text: d.text || "",
       createdAt: toIso(d.createdAt),
       updatedAt: toIso(d.updatedAt),
+      editedAt: toIso(d.editedAt),
       likesCount: Number(d.likesCount || 0),
       commentsCount: Number(d.commentsCount || 0),
       viewsCount: Number(d.viewsCount || 0),
-      liked: Boolean(likeSnap && likeSnap.exists),
-      saved: Boolean(saveSnap && saveSnap.exists),
+      liked: isLiked,
+      likedByMe: isLiked,
+      saved: isSaved,
+      savedByMe: isSaved,
     };
   });
 }
@@ -271,6 +287,7 @@ app.post(
       token,
       user: formatFullUser(userId, userData),
       unreadNotifications,
+      unreadCount: unreadNotifications,
     });
   })
 );
@@ -355,15 +372,19 @@ app.post(
     const authorSnap = await userRef.get();
     const postPayload = {
       id: postRef.id,
+      authorId,
       author: formatPublicUser(authorId, authorSnap.exists ? authorSnap.data() : null),
       text,
       createdAt: nowIso,
       updatedAt: nowIso,
+      editedAt: null,
       likesCount: 0,
       commentsCount: 0,
       viewsCount: 0,
       liked: false,
+      likedByMe: false,
       saved: false,
+      savedByMe: false,
     };
 
     // Boshqa foydalanuvchilarga "yangi post" banneri uchun SSE xabar
@@ -373,7 +394,7 @@ app.post(
   })
 );
 
-// Ko'rishlar sonini atomik hisoblash (MUHIM: /:id dan oldin turishi kerak)
+// Ko'rishlar sonini atomik hisoblash (batch) — /:id dan oldin turishi kerak
 app.post(
   "/api/posts/views",
   requireAuth,
@@ -391,14 +412,12 @@ app.post(
           const postRef = db.collection("posts").doc(postId);
           const viewRef = db.collection("views").doc(`${postId}_${userId}`);
 
-          // Avval barcha o'qishlar
           const [postSnap, viewSnap] = await Promise.all([tx.get(postRef), tx.get(viewRef)]);
           if (!postSnap.exists || postSnap.data().deleted === true) return null;
 
           const post = postSnap.data();
           const currentViews = Number(post.viewsCount || 0);
 
-          // Muallifning o'z postini ko'rishi yoki takroriy ko'rish hisoblanmaydi
           if (post.authorId === userId || viewSnap.exists) {
             return { postId, viewsCount: currentViews, counted: false };
           }
@@ -417,6 +436,48 @@ app.post(
     );
 
     res.json({ results: results.filter(Boolean) });
+  })
+);
+
+// Bitta post ko'rishini hisoblash (index.html mosligi)
+app.post(
+  "/api/posts/:id/view",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const postId = req.params.id;
+    if (!isValidId(postId)) return res.status(400).json({ error: "Post ID yaroqsiz" });
+
+    const userId = req.user.id;
+    const result = await db.runTransaction(async (tx) => {
+      const postRef = db.collection("posts").doc(postId);
+      const viewRef = db.collection("views").doc(`${postId}_${userId}`);
+
+      const [postSnap, viewSnap] = await Promise.all([tx.get(postRef), tx.get(viewRef)]);
+      if (!postSnap.exists || postSnap.data().deleted === true) {
+        const err = new Error("Post topilmadi");
+        err.status = 404;
+        throw err;
+      }
+
+      const post = postSnap.data();
+      const currentViews = Number(post.viewsCount || 0);
+
+      if (post.authorId === userId || viewSnap.exists) {
+        return { postId, viewsCount: currentViews, counted: false };
+      }
+
+      tx.set(viewRef, {
+        postId,
+        userId,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      tx.update(postRef, {
+        viewsCount: FieldValue.increment(1),
+      });
+      return { postId, viewsCount: currentViews + 1, counted: true };
+    });
+
+    res.json(result);
   })
 );
 
@@ -465,10 +526,12 @@ app.patch(
         throw err;
       }
 
+      const now = FieldValue.serverTimestamp();
       tx.update(postRef, {
         text,
         searchTokens: tokenizeText(text, 40),
-        updatedAt: FieldValue.serverTimestamp(),
+        updatedAt: now,
+        editedAt: now,
       });
       return snap;
     });
@@ -524,6 +587,7 @@ app.delete(
   })
 );
 
+
 /* ============================================================
  * 3. LIKE & SAVE
  * ============================================================ */
@@ -564,7 +628,6 @@ app.post(
         tx.update(postRef, { likesCount: FieldValue.increment(1) });
         likesCount += 1;
 
-        // O'z postiga bildirishnoma yuborilmaydi; deterministik ID dublikatni bloklaydi
         if (post.authorId !== userId && !notifSnap.exists) {
           notifCreated = {
             recipientId: post.authorId,
@@ -636,7 +699,6 @@ app.delete(
         }
       }
 
-      // Like bekor qilinganda tegishli Like bildirishnomasi izchil ravishda o'chiriladi
       if (notifSnap.exists) {
         notifDeletedFor = notifSnap.data().recipientId;
         tx.delete(notifRef);
@@ -868,6 +930,7 @@ app.post(
   })
 );
 
+
 /* ============================================================
  * 5. SEARCH (Foydalanuvchilar va postlar)
  * ============================================================ */
@@ -876,67 +939,180 @@ app.get(
   requireAuth,
   asyncHandler(async (req, res) => {
     const q = sanitizeText(req.query.q || "", 80).replace(/^@/, "");
-    const type = req.query.type === "users" ? "users" : "posts";
+    const typeParam = typeof req.query.type === "string" ? req.query.type.trim() : "";
+    const wantUsers = !typeParam || typeParam === "users";
+    const wantPosts = !typeParam || typeParam === "posts";
     const limit = parseLimit(req.query.limit, 20, 30);
 
     if (!q) {
-      return res.json(type === "users" ? { users: [] } : { posts: [] });
+      if (typeParam === "users") return res.json({ users: [] });
+      if (typeParam === "posts") return res.json({ posts: [] });
+      return res.json({ posts: [], users: [] });
     }
 
     const tokens = tokenizeText(q, 5);
     const primaryToken = tokens[0] || q.toLowerCase();
     if (primaryToken.length < 2) {
-      return res.json(type === "users" ? { users: [] } : { posts: [] });
+      if (typeParam === "users") return res.json({ users: [] });
+      if (typeParam === "posts") return res.json({ posts: [] });
+      return res.json({ posts: [], users: [] });
     }
-
-    if (type === "users") {
-      const snap = await db
-        .collection("users")
-        .where("searchTokens", "array-contains", primaryToken)
-        .limit(limit)
-        .get();
-
-      const followRefs = snap.docs.map((d) => db.collection("follows").doc(`${req.user.id}_${d.id}`));
-      const followsMap = await batchGetDocs(followRefs);
-
-      const lowerQ = q.toLowerCase();
-      const users = snap.docs
-        .map((d) => {
-          const u = d.data();
-          const followSnap = followsMap.get(`${req.user.id}_${d.id}`);
-          return {
-            ...formatPublicUser(d.id, u),
-            isFollowing: Boolean(followSnap && followSnap.exists),
-          };
-        })
-        .filter(
-          (u) =>
-            u.username.toLowerCase().includes(lowerQ) ||
-            u.displayName.toLowerCase().includes(lowerQ)
-        );
-
-      return res.json({ users });
-    }
-
-    const snap = await db
-      .collection("posts")
-      .where("deleted", "==", false)
-      .where("searchTokens", "array-contains", primaryToken)
-      .orderBy("createdAt", "desc")
-      .limit(limit)
-      .get();
 
     const lowerQ = q.toLowerCase();
-    const matchedDocs = snap.docs.filter((d) => (d.data().text || "").toLowerCase().includes(lowerQ));
-    const posts = await hydratePosts(matchedDocs, req.user.id);
-    return res.json({ posts });
+
+    const usersPromise = wantUsers
+      ? db
+          .collection("users")
+          .where("searchTokens", "array-contains", primaryToken)
+          .limit(limit)
+          .get()
+          .then(async (snap) => {
+            const followRefs = snap.docs.map((d) => db.collection("follows").doc(`${req.user.id}_${d.id}`));
+            const followsMap = await batchGetDocs(followRefs);
+            return snap.docs
+              .map((d) => {
+                const u = d.data();
+                const followSnap = followsMap.get(`${req.user.id}_${d.id}`);
+                return {
+                  ...formatPublicUser(d.id, u),
+                  isFollowing: Boolean(followSnap && followSnap.exists),
+                };
+              })
+              .filter(
+                (u) =>
+                  u.username.toLowerCase().includes(lowerQ) ||
+                  u.displayName.toLowerCase().includes(lowerQ)
+              );
+          })
+      : Promise.resolve(undefined);
+
+    const postsPromise = wantPosts
+      ? db
+          .collection("posts")
+          .where("deleted", "==", false)
+          .where("searchTokens", "array-contains", primaryToken)
+          .orderBy("createdAt", "desc")
+          .limit(limit)
+          .get()
+          .then((snap) => {
+            const matchedDocs = snap.docs.filter((d) => (d.data().text || "").toLowerCase().includes(lowerQ));
+            return hydratePosts(matchedDocs, req.user.id);
+          })
+      : Promise.resolve(undefined);
+
+    const [users, posts] = await Promise.all([usersPromise, postsPromise]);
+    if (typeParam === "users") return res.json({ users });
+    if (typeParam === "posts") return res.json({ posts });
+    return res.json({ posts, users });
   })
 );
 
-
 /* ============================================================
- * 6. FOLLOW / UNFOLLOW
+ * 6. PROFIL, SAQLANGANLAR & FOLLOW / UNFOLLOW
  * ============================================================ */
+
+// Mening saqlangan postlarim (statik yo'l /:id dan oldin!)
+app.get(
+  "/api/users/me/saved",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const limit = parseLimit(req.query.limit, 20, 50);
+    const cursor = typeof req.query.cursor === "string" ? req.query.cursor.trim() : "";
+
+    let query = db
+      .collection("saves")
+      .where("userId", "==", req.user.id)
+      .orderBy("createdAt", "desc");
+
+    if (cursor) {
+      if (!isValidId(cursor)) return res.status(400).json({ error: "Cursor yaroqsiz" });
+      const cursorSnap = await db.collection("saves").doc(cursor).get();
+      if (cursorSnap.exists && cursorSnap.data().userId === req.user.id) {
+        query = query.startAfter(cursorSnap);
+      }
+    }
+
+    const saveSnap = await query.limit(limit + 1).get();
+    const hasMore = saveSnap.docs.length > limit;
+    const pageDocs = hasMore ? saveSnap.docs.slice(0, limit) : saveSnap.docs;
+
+    const postRefs = pageDocs.map((d) => db.collection("posts").doc(d.data().postId));
+    const postsMap = await batchGetDocs(postRefs);
+    const activePostSnaps = pageDocs
+      .map((d) => postsMap.get(d.data().postId))
+      .filter((s) => s && s.exists && s.data().deleted === false);
+
+    const items = await hydratePosts(activePostSnaps, req.user.id);
+    return res.json({
+      items,
+      nextCursor: hasMore && pageDocs.length > 0 ? pageDocs[pageDocs.length - 1].id : null,
+    });
+  })
+);
+
+// Foydalanuvchi profili
+app.get(
+  "/api/users/:id",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const userId = req.params.id;
+    if (!isValidId(userId)) return res.status(400).json({ error: "Foydalanuvchi ID yaroqsiz" });
+
+    const userRef = db.collection("users").doc(userId);
+    const followRef = db.collection("follows").doc(`${req.user.id}_${userId}`);
+    const [userSnap, followSnap] = await Promise.all([
+      userRef.get(),
+      userId === req.user.id ? Promise.resolve(null) : followRef.get(),
+    ]);
+
+    if (!userSnap.exists) {
+      return res.status(404).json({ error: "Foydalanuvchi topilmadi" });
+    }
+
+    return res.json({
+      user: formatFullUser(userSnap.id, userSnap.data()),
+      isFollowing: Boolean(followSnap && followSnap.exists),
+    });
+  })
+);
+
+// Foydalanuvchining postlari
+app.get(
+  "/api/users/:id/posts",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const targetId = req.params.id;
+    if (!isValidId(targetId)) return res.status(400).json({ error: "Foydalanuvchi ID yaroqsiz" });
+
+    const limit = parseLimit(req.query.limit, 20, 50);
+    const cursor = typeof req.query.cursor === "string" ? req.query.cursor.trim() : "";
+
+    let query = db
+      .collection("posts")
+      .where("authorId", "==", targetId)
+      .where("deleted", "==", false)
+      .orderBy("createdAt", "desc");
+
+    if (cursor) {
+      if (!isValidId(cursor)) return res.status(400).json({ error: "Cursor yaroqsiz" });
+      const cursorSnap = await db.collection("posts").doc(cursor).get();
+      if (cursorSnap.exists && cursorSnap.data().authorId === targetId && cursorSnap.data().deleted === false) {
+        query = query.startAfter(cursorSnap);
+      }
+    }
+
+    const snap = await query.limit(limit + 1).get();
+    const hasMore = snap.docs.length > limit;
+    const pageDocs = hasMore ? snap.docs.slice(0, limit) : snap.docs;
+    const items = await hydratePosts(pageDocs, req.user.id);
+
+    return res.json({
+      items,
+      nextCursor: hasMore && pageDocs.length > 0 ? pageDocs[pageDocs.length - 1].id : null,
+    });
+  })
+);
+
 app.post(
   "/api/users/:id/follow",
   requireAuth,
@@ -1243,6 +1419,11 @@ app.use((err, req, res, _next) => {
 });
 
 const PORT = Number(process.env.PORT || 3000);
-app.listen(PORT, () => {
-  console.log(`U API server ishga tushdi: http://localhost:${PORT}`);
-});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`U API server ishga tushdi: http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
